@@ -22,7 +22,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-3379714-20261201t19411796154064z",
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "simbad-identity-3379714-20261201t19421796154169z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -48,7 +50,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-2669393-20261201t19411796154064z",
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "simbad-identity-2669393-20261201t19421796154169z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -74,7 +78,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-1769389-20261201t19411796154064z",
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "simbad-identity-1769389-20261201t19421796154169z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -100,7 +106,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-1764001-20261201t19411796154064z",
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "simbad-identity-1764001-20261201t19421796154169z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -126,7 +134,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-1847655-20261201t19411796154064z",
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "simbad-identity-1847655-20261201t19421796154169z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -152,7 +162,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-643684-20261201t19411796154064z",
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "simbad-identity-643684-20261201t19421796154169z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -178,7 +190,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-1298185-20261201t19411796154064z",
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "simbad-identity-1298185-20261201t19421796154169z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -204,7 +218,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-837-20261201t19411796154064z",
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "simbad-identity-837-20261201t19421796154169z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -230,7 +246,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-676-20261201t19411796154064z",
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "simbad-identity-676-20261201t19421796154169z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     },
@@ -256,7 +274,9 @@
       "status": "confirmed",
       "source_ids": [
         "simbad-identity-1486570-20261201t19411796154064z",
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "simbad-identity-1486570-20261201t19421796154169z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "notes": "Stellar identity resolved through a SIMBAD cross-identification to one exact Gaia DR3 source. The Gaia source_id is release-specific; it is not assumed to be a permanent identifier across releases."
     }
@@ -280,7 +300,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -315,7 +336,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -349,7 +371,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -382,7 +405,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -414,7 +438,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -441,7 +466,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z"
+        "esa-gaia-dr3-5853498713190525696-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -469,7 +495,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -504,7 +531,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -538,7 +566,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -571,7 +600,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -603,7 +633,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -630,7 +661,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z"
+        "esa-gaia-dr3-4472832130942575872-20261201t19411796154064z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -658,7 +690,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -693,7 +726,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -727,7 +761,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -760,7 +795,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -792,7 +828,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -819,7 +856,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z"
+        "esa-gaia-dr3-3864972938605115520-20261201t19411796154064z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -847,7 +885,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -882,7 +921,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -916,7 +956,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -949,7 +990,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -981,7 +1023,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1008,7 +1051,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z"
+        "esa-gaia-dr3-762815470562110464-20261201t19411796154064z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1036,7 +1080,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1071,7 +1116,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1105,7 +1151,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1138,7 +1185,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1170,7 +1218,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1197,7 +1246,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z"
+        "esa-gaia-dr3-3796072592206250624-20261201t19411796154064z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1225,7 +1275,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1260,7 +1311,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1294,7 +1346,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1327,7 +1380,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1359,7 +1413,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1386,7 +1441,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z"
+        "esa-gaia-dr3-5164707970261890560-20261201t19411796154064z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1414,7 +1470,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1449,7 +1506,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1483,7 +1541,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1516,7 +1575,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1548,7 +1608,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1575,7 +1636,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z"
+        "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1603,7 +1665,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1638,7 +1701,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1672,7 +1736,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1705,7 +1770,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1737,7 +1803,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1764,7 +1831,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1792,7 +1860,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1827,7 +1896,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1861,7 +1931,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1894,7 +1965,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1926,7 +1998,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1953,7 +2026,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z"
+        "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -1981,7 +2055,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2016,7 +2091,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2050,7 +2126,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2083,7 +2160,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2115,7 +2193,8 @@
         "method_description": "Published Gaia DR3 astrometric catalog parameter; no distance inversion or additional correction applied."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2142,7 +2221,8 @@
         "method_description": "Published Gaia DR3 radial-velocity catalog parameter."
       },
       "source_ids": [
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "uncertainty_status": "reported",
       "uncertainty": {
@@ -2414,6 +2494,266 @@
       "peer_review_status": "not_applicable",
       "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
       "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=31; RUWE=1.304289698600769; visibility_periods_used=13."
+    },
+    {
+      "source_id": "simbad-identity-3379714-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: NAME Proxima Centauri",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Proxima+Centauri%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Proxima Centauri' to SIMBAD OID 3379714 and Gaia DR3 source 5853498713190525696."
+    },
+    {
+      "source_id": "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 5853498713190525696",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 5853498713190525696",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=0.9714532494544983; visibility_periods_used=26."
+    },
+    {
+      "source_id": "simbad-identity-2669393-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: NAME Barnard's star",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Barnard%27%27s+Star%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier \"Barnard's Star\" to SIMBAD OID 2669393 and Gaia DR3 source 4472832130942575872."
+    },
+    {
+      "source_id": "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 4472832130942575872",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 4472832130942575872",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=31; RUWE=1.084850549697876; visibility_periods_used=17."
+    },
+    {
+      "source_id": "simbad-identity-1769389-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: Wolf  359",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Wolf+359%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Wolf 359' to SIMBAD OID 1769389 and Gaia DR3 source 3864972938605115520."
+    },
+    {
+      "source_id": "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 3864972938605115520",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 3864972938605115520",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=0.835335373878479; visibility_periods_used=15."
+    },
+    {
+      "source_id": "simbad-identity-1764001-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: HD  95735",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Lalande+21185%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Lalande 21185' to SIMBAD OID 1764001 and Gaia DR3 source 762815470562110464."
+    },
+    {
+      "source_id": "esa-gaia-dr3-762815470562110464-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 762815470562110464",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 762815470562110464",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=0.9638494253158569; visibility_periods_used=16."
+    },
+    {
+      "source_id": "simbad-identity-1847655-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: Ross  128",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Ross+128%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Ross 128' to SIMBAD OID 1847655 and Gaia DR3 source 3796072592206250624."
+    },
+    {
+      "source_id": "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 3796072592206250624",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 3796072592206250624",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=31; RUWE=1.082581877708435; visibility_periods_used=16."
+    },
+    {
+      "source_id": "simbad-identity-643684-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: * eps Eri",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Epsilon+Eridani%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Epsilon Eridani' to SIMBAD OID 643684 and Gaia DR3 source 5164707970261890560."
+    },
+    {
+      "source_id": "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 5164707970261890560",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 5164707970261890560",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=2.7166147232055664; visibility_periods_used=15."
+    },
+    {
+      "source_id": "simbad-identity-1298185-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: * tau Cet",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Tau+Ceti%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier 'Tau Ceti' to SIMBAD OID 1298185 and Gaia DR3 source 2452378776434477184."
+    },
+    {
+      "source_id": "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 2452378776434477184",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 2452378776434477184",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=2.63434100151062; visibility_periods_used=18."
+    },
+    {
+      "source_id": "simbad-identity-837-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: *  61 Cyg A",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%2761+Cygni+A%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier '61 Cygni A' to SIMBAD OID 837 and Gaia DR3 source 1872046609345556480."
+    },
+    {
+      "source_id": "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 1872046609345556480",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 1872046609345556480",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=95; RUWE=1.2043179273605347; visibility_periods_used=24."
+    },
+    {
+      "source_id": "simbad-identity-676-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: *  61 Cyg B",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%2761+Cygni+B%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier '61 Cygni B' to SIMBAD OID 676 and Gaia DR3 source 1872046574983497216."
+    },
+    {
+      "source_id": "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 1872046574983497216",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 1872046574983497216",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=31; RUWE=0.9611461162567139; visibility_periods_used=25."
+    },
+    {
+      "source_id": "simbad-identity-1486570-20261201t19421796154169z",
+      "source_type": "catalog",
+      "title": "SIMBAD identity and cross-identification: NAME Teegarden's Star",
+      "responsible_institution": "Centre de Donnees astronomiques de Strasbourg (CDS); Harvard-Smithsonian mirror",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT+DISTINCT+b.oid%2C+b.main_id%2C+g.id+AS+gaia_dr3_identifier+FROM+ident+AS+requested+JOIN+basic+AS+b+ON+b.oid+%3D+requested.oidref+JOIN+ident+AS+g+ON+g.oidref+%3D+b.oid+WHERE+requested.id+%3D+%27Teegarden%27%27s+Star%27+AND+g.id+LIKE+%27Gaia+DR3+%25%27",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Name resolution and catalog cross-identification only; SIMBAD values are not used as Gaia astrometric measurements.",
+      "notes": "Resolved requested identifier \"Teegarden's Star\" to SIMBAD OID 1486570 and Gaia DR3 source 35227046884571776."
+    },
+    {
+      "source_id": "esa-gaia-dr3-35227046884571776-20261201t19421796154169z",
+      "source_type": "dataset",
+      "title": "Gaia DR3 astrometry: Gaia DR3 35227046884571776",
+      "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+      "release_date": "2022-06-13",
+      "accessed_at": "2026-12-01T19:42:49.500182+00:00",
+      "uri": "https://gaia.aip.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=votable&QUERY=SELECT+source_id%2C+designation%2C+astrometric_params_solved%2C+ref_epoch%2C+ra%2C+ra_error%2C+dec%2C+dec_error%2C+parallax%2C+parallax_error%2C+pmra%2C+pmra_error%2C+pmdec%2C+pmdec_error%2C+ra_dec_corr%2C+ra_parallax_corr%2C+ra_pmra_corr%2C+ra_pmdec_corr%2C+dec_parallax_corr%2C+dec_pmra_corr%2C+dec_pmdec_corr%2C+parallax_pmra_corr%2C+parallax_pmdec_corr%2C+pmra_pmdec_corr%2C+radial_velocity%2C+radial_velocity_error%2C+phot_g_mean_mag%2C+ruwe%2C+astrometric_excess_noise%2C+visibility_periods_used+FROM+gaiadr3.gaia_source+WHERE+source_id+IN+%281872046574983497216%2C+1872046609345556480%2C+2452378776434477184%2C+35227046884571776%2C+3796072592206250624%2C+3864972938605115520%2C+4472832130942575872%2C+5164707970261890560%2C+5853498713190525696%2C+762815470562110464%29",
+      "catalog_identifier": "Gaia DR3 35227046884571776",
+      "dataset_version": "Gaia DR3",
+      "instrument_or_mission": "ESA Gaia",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+      "notes": "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. Formal uncertainties and published correlation coefficients are preserved. astrometric_params_solved=31; RUWE=1.304289698600769; visibility_periods_used=13."
     }
   ],
   "reference_frames": [
@@ -2437,7 +2777,17 @@
         "esa-gaia-dr3-2452378776434477184-20261201t19411796154064z",
         "esa-gaia-dr3-1872046609345556480-20261201t19411796154064z",
         "esa-gaia-dr3-1872046574983497216-20261201t19411796154064z",
-        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z"
+        "esa-gaia-dr3-35227046884571776-20261201t19411796154064z",
+        "esa-gaia-dr3-5853498713190525696-20261201t19421796154169z",
+        "esa-gaia-dr3-4472832130942575872-20261201t19421796154169z",
+        "esa-gaia-dr3-3864972938605115520-20261201t19421796154169z",
+        "esa-gaia-dr3-762815470562110464-20261201t19421796154169z",
+        "esa-gaia-dr3-3796072592206250624-20261201t19421796154169z",
+        "esa-gaia-dr3-5164707970261890560-20261201t19421796154169z",
+        "esa-gaia-dr3-2452378776434477184-20261201t19421796154169z",
+        "esa-gaia-dr3-1872046609345556480-20261201t19421796154169z",
+        "esa-gaia-dr3-1872046574983497216-20261201t19421796154169z",
+        "esa-gaia-dr3-35227046884571776-20261201t19421796154169z"
       ],
       "notes": "Gaia DR3 astrometric parameters are barycentric and referred to ICRS at reference epoch J2016.0 in TCB. Proper motion is expressed in the local tangent-plane components mu_alpha*cos(dec) and mu_delta."
     }
