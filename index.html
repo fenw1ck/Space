@@ -122,7 +122,7 @@
       <div class="stellar-intro">
         <p class="eyebrow">NEARBY STARS / GAIA DR3</p>
         <h2 id="stellar-title">A second scale: the nearest stars.</h2>
-        <p>Ten curated stellar targets, positioned from Gaia DR3 astrometry. Positions are Bayesian distance-posterior summaries in ICRS at J2016.0; arrows show the tangent-plane proper-motion direction over an illustrative 1,000 years.</p>
+        <p>Ten curated Gaia DR3 targets with correlated astrometric uncertainty, source-specific parallax calibration where valid, and epoch-dependent 3D motion. Explore the model by changing the Julian year.</p>
       </div>
       <div class="stellar-workspace">
         <div class="stellar-visual">
@@ -130,11 +130,16 @@
             <strong>Nearby-star spatial view</strong>
             <span id="stellar-frame-chip">ICRS · J2016.0 · pc</span>
           </div>
+          <div class="stellar-epoch-control">
+            <label for="stellar-epoch">Display epoch <output id="stellar-epoch-value" for="stellar-epoch">2016</output></label>
+            <input id="stellar-epoch" type="range" min="1800" max="2200" step="1" value="2016" />
+            <div class="stellar-epoch-range"><span>1800</span><span>J2016.0 Gaia reference</span><span>2200</span></div>
+          </div>
           <div class="stellar-canvas-wrap">
             <canvas id="stellar-canvas" aria-label="Three-dimensional projected positions of ten nearby stars. Select a star to inspect Gaia measurements."></canvas>
             <div class="stellar-loading" id="stellar-loading">Loading the independently built stellar catalog…</div>
           </div>
-          <p class="field-note">Schematic orthographic projection of ICRS Cartesian positions. Marker size is symbolic. Proper-motion arrows are scaled vectors, not measured trajectories; radial motion is not inferred.</p>
+          <p class="field-note">Schematic orthographic projection of ICRS Cartesian posterior samples. The selected star's 1σ projected uncertainty ellipse updates with epoch. Marker size is symbolic. Linear space motion is not a gravitational orbit.</p>
         </div>
         <aside class="stellar-inspector">
           <p class="eyebrow">SELECTED STAR</p>
