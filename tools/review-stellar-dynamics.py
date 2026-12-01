@@ -66,13 +66,15 @@ def proxima_bound() -> dict[str, Any]:
                   "a_uncertainty_kau": [-0.3, 0.4], "e_uncertainty": [-0.060, 0.057],
                   "period_uncertainty_kyr": [-30, 41],
                   "source": "https://doi.org/10.3847/1538-3881/abfaff"},
-        "interval": {"start_year": 2026, "end_year": 2038, "duration_years": dt},
+        "interval": {"playback_start_year": 2026, "playback_end_year": 2038,
+                     "state_reference_epoch": 2016, "years_from_reference_at_start": t_start,
+                     "years_from_reference_at_end": t_end},
         "assumptions": {"Alpha_Cen_AB_mass_solar": mass, "Proxima_distance_pc": distance_pc,
                         "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris"},
         "near_apastron_estimate": at(a*(1+e)),
         "worst_case_periastron_bound": at(a*(1-e)),
         "decision": "negligible_for_12_year_playback",
-        "note": "Even the periapsis bound gives sub-microarcsecond positional curvature over the playback window; no partial three-body correction is justified.",
+        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across the displayed 2026-2038 interval. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for the parsec-scale spatial playback, though not a replacement for precision astrometric modelling.",
     }
 
 def main():
