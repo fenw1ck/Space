@@ -8,6 +8,7 @@ from pathlib import Path
 from .ingest import merge_bundles, read_bundle, write_bundle
 from .validation import validate_bundle, validate_file
 from .sources.jpl_sbdb import fetch_sbdb, normalize_sbdb
+from .sources.jpl_horizons import fetch_vectors, normalize_vectors
 
 
 def _default_root() -> Path:
@@ -31,6 +32,22 @@ def main() -> int:
     sbdb_parser.add_argument("query", help="Object name or designation, e.g. Eros or 433")
     sbdb_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
 
+    horizons_parser = subparsers.add_parser("fetch-horizons", help="Fetch a JPL Horizons Cartesian state-vector series")
+    horizons_parser.add_argument("command", help="JPL Horizons target identifier")
+    horizons_parser.add_argument("--object-id", required=True, help="Stable Space object ID")
+    horizons_parser.add_argument("--name", required=True, help="Display name for the target")
+    horizons_parser.add_argument("--object-type", required=True, choices=[
+        "star", "planet", "dwarf_planet", "natural_satellite", "small_solar_system_body",
+        "exoplanet", "star_system", "star_cluster", "nebula", "galaxy", "galaxy_group",
+        "galaxy_cluster", "large_scale_structure", "black_hole", "neutron_star",
+        "supernova_remnant", "spacecraft", "other"
+    ])
+    horizons_parser.add_argument("--start", required=True, help="Start time accepted by Horizons")
+    horizons_parser.add_argument("--stop", required=True, help="Stop time accepted by Horizons")
+    horizons_parser.add_argument("--step", default="1 d", help="Output interval, e.g. '1 d' or '1 h'")
+    horizons_parser.add_argument("--center", default="500@0", help="Horizons center; default is Solar System barycenter")
+    horizons_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
+
     args = parser.parse_args()
     schema_dir = args.root / "model" / "schema"
 
@@ -46,7 +63,7 @@ def main() -> int:
                 write_bundle(merged, args.into)
                 print(f"Validated and merged into {args.into}")
                 return 0
-        else:
+        elif args.command == "fetch-sbdb":
             incoming = normalize_sbdb(fetch_sbdb(args.query))
             if args.into.exists():
                 existing = read_bundle(args.into)
@@ -58,6 +75,19 @@ def main() -> int:
                 write_bundle(merged, args.into)
                 imported_name = incoming["objects"][0]["canonical_name"]
                 print(f"Imported {imported_name} and validated {len(incoming['measurements'])} orbital elements into {args.into}")
+                return 0
+        else:
+            response = fetch_vectors(args.command, args.start, args.stop, args.step, args.center)
+            incoming = normalize_vectors(response, args.object_id, args.name, args.object_type)
+            if args.into.exists():
+                existing = read_bundle(args.into)
+            else:
+                existing = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            merged = merge_bundles(existing, incoming)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                print(f"Imported {args.name}: {len(incoming['measurements'])} state-vector components into {args.into}")
                 return 0
 
         if errors:
