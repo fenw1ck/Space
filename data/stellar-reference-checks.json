@@ -1,24 +1,112 @@
 {
-  "schema_version": "1.0.0",
-  "purpose": "Independent epoch-propagation and parallax validation fixtures; not inputs to the Gaia catalog or stellar posterior build.",
-  "reference_catalog": {
-    "name": "Hipparcos and Tycho Catalogues (ESA 1997), I/239/hip_main",
+  "schema_version": "2.0.0",
+  "purpose": "Independent astrometric and spectroscopic validation fixtures. These records are validation-only and are never used to fit or modify the Gaia stellar model.",
+  "astrometry_catalog": {
+    "name": "The Hipparcos and Tycho Catalogues, ESA 1997, I/239/hip_main",
     "reference_epoch": "J1991.25",
     "coordinate_frame": "ICRS",
     "source_uri": "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=I/239/hip_main",
     "accessed_at": "2026-12-01",
-    "notes": "Independent astrometric mission/catalog from Gaia DR3. Coordinates, parallax and proper motion are the Hipparcos catalog measurements at J1991.25."
+    "notes": "Eight of the ten Gaia targets have Hipparcos I/239 records. Wolf 359 and Teegarden's Star are not represented in the Hipparcos main catalogue. RA, Dec, parallax and proper motions below are the original I/239 values at J1991.25. Hipparcos formal parallax errors are retained. The compact extracted table used here does not contain the full Hipparcos five-parameter covariance for every row, so angular residuals are reported directly rather than assigned invented significance."
   },
-  "comparison_method": {
-    "position": "Propagate Gaia DR3 posterior state samples from J2016.0 to J1991.25 using the implemented rectilinear 3D motion model; compare the median ICRS direction to Hipparcos ICRS position.",
-    "parallax": "Compare Gaia DR3 posterior median distance converted to parallax with the Hipparcos trigonometric parallax.",
-    "caveat": "Hipparcos and Gaia observe different epochs and have different systematics. This is a broad independent sanity check, not a substitute for a joint astrometric solution or binary-orbit model.",
-    "tolerances": {
-      "angular_separation_arcsec": 1,
-      "parallax_difference_mas": 2
-    }
+  "astrometry_method": {
+    "position": "Propagate each Gaia DR3 posterior Cartesian state sample from J2016.0 to the Hipparcos J1991.25 epoch, convert each sample to ICRS direction, and compare the posterior median direction to the Hipparcos catalog position using great-circle separation.",
+    "parallax": "Compare the Gaia corrected-distance posterior median converted to parallax with the Hipparcos trigonometric parallax.",
+    "proper_motion": "Report the component-wise Gaia minus Hipparcos proper-motion differences. These are descriptive epoch/catalog residuals, not an orbit fit.",
+    "systematics": "For parallax residual context, combine the Hipparcos formal error, Gaia formal parallax error, and an explicitly illustrative 0.02 mas Gaia systematic-floor scenario in quadrature. The 0.02 mas scenario is not asserted to be a universal Gaia uncertainty.",
+    "caveat": "Hipparcos and Gaia are independent missions with different observing epochs, calibration, and treatment of acceleration/binary motion. Comparisons are diagnostics, not a joint astrometric solution."
   },
-  "references": [
+  "hipparcos_references": [
+    {
+      "name": "Proxima Centauri",
+      "hip_id": 70890,
+      "gaia_dr3_source_id": "5853498713190525696",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 217.44894751,
+      "dec_icrs_deg": -62.68135207,
+      "parallax_mas": 772.33,
+      "parallax_error_mas": 2.42,
+      "pmra_cosdec_mas_yr": -3775.64,
+      "pmdec_mas_yr": 768.16,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "Member of the Alpha Centauri triple system; Gaia source is a resolved Proxima component, but long-term system acceleration and photocentre effects remain possible model limitations."
+    },
+    {
+      "name": "Barnard's Star",
+      "hip_id": 87937,
+      "gaia_dr3_source_id": "4472832130942575872",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 269.45402305,
+      "dec_icrs_deg": 4.66828815,
+      "parallax_mas": 549.01,
+      "parallax_error_mas": 1.58,
+      "pmra_cosdec_mas_yr": -797.84,
+      "pmdec_mas_yr": 10326.93,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion."
+    },
+    {
+      "name": "Lalande 21185",
+      "hip_id": 54035,
+      "gaia_dr3_source_id": "762815470562110464",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 165.83588409,
+      "dec_icrs_deg": 35.98146424,
+      "parallax_mas": 392.4,
+      "parallax_error_mas": 0.91,
+      "pmra_cosdec_mas_yr": -580.2,
+      "pmdec_mas_yr": -4767.09,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion."
+    },
+    {
+      "name": "Ross 128",
+      "hip_id": 57548,
+      "gaia_dr3_source_id": "3796072592206250624",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 176.93351286,
+      "dec_icrs_deg": 0.80752617,
+      "parallax_mas": 299.58,
+      "parallax_error_mas": 2.2,
+      "pmra_cosdec_mas_yr": 605.62,
+      "pmdec_mas_yr": -1219.23,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion."
+    },
+    {
+      "name": "Epsilon Eridani",
+      "hip_id": 16537,
+      "gaia_dr3_source_id": "5164707970261890560",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 53.23509009,
+      "dec_icrs_deg": -9.45830584,
+      "parallax_mas": 310.75,
+      "parallax_error_mas": 0.85,
+      "pmra_cosdec_mas_yr": -976.44,
+      "pmdec_mas_yr": 17.97,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "Known planetary system; Gaia DR3 RUWE is high and requires astrometric-solution review. RUWE alone is not a binary diagnosis."
+    },
+    {
+      "name": "Tau Ceti",
+      "hip_id": 8102,
+      "gaia_dr3_source_id": "2452378776434477184",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 26.02136441,
+      "dec_icrs_deg": -15.93955597,
+      "parallax_mas": 274.17,
+      "parallax_error_mas": 0.8,
+      "pmra_cosdec_mas_yr": -1721.82,
+      "pmdec_mas_yr": 854.07,
+      "position_error_ra_cosdec_mas": null,
+      "position_error_dec_mas": null,
+      "multiplicity_note": "Gaia DR3 RUWE is high and requires astrometric-solution review. RUWE alone is not a binary diagnosis."
+    },
     {
       "name": "61 Cygni A",
       "hip_id": 104214,
@@ -31,7 +119,8 @@
       "pmra_cosdec_mas_yr": 4155.1,
       "pmdec_mas_yr": 3258.9,
       "position_error_ra_cosdec_mas": 0.84,
-      "position_error_dec_mas": 1.05
+      "position_error_dec_mas": 1.05,
+      "multiplicity_note": "Resolved component of the wide 61 Cygni A/B binary system; rectilinear motion omits the system's long-period orbital acceleration."
     },
     {
       "name": "61 Cygni B",
@@ -45,7 +134,88 @@
       "pmra_cosdec_mas_yr": 4107.4,
       "pmdec_mas_yr": 3143.72,
       "position_error_ra_cosdec_mas": 0.41,
-      "position_error_dec_mas": 0.5
+      "position_error_dec_mas": 0.5,
+      "multiplicity_note": "Resolved component of the wide 61 Cygni A/B binary system; rectilinear motion omits the system's long-period orbital acceleration."
     }
-  ]
+  ],
+  "radial_velocity_method": {
+    "comparison": "Compare Gaia DR3 RVS mean velocity with independent ground-based spectroscopic measurements. Preserve published velocity values and reported uncertainties; do not treat catalogue rounding precision as a physical uncertainty.",
+    "caveat": "Reference epochs, spectral line conventions, gravitational/convective shifts, and heliocentric versus barycentric conventions are not uniformly harmonized in the published sources. Residuals are diagnostic and are not used to alter Gaia measurements.",
+    "gaia_reference_uri": "https://arxiv.org/abs/2206.05902"
+  },
+  "radial_velocity_references": [
+    {
+      "name": "Proxima Centauri",
+      "gaia_dr3_source_id": "5853498713190525696",
+      "value_km_s": -21.7,
+      "uncertainty_km_s": 0.027,
+      "reference": "Kervella et al. 2017, Proxima's orbit around alpha Centauri",
+      "bibcode": "2017A&A...598L...7K",
+      "uri": "https://doi.org/10.1051/0004-6361/201629930",
+      "method": "HARPS optical spectroscopy; absolute radial velocity",
+      "epoch_note": "HARPS observations 2004–2016"
+    },
+    {
+      "name": "Barnard's Star",
+      "gaia_dr3_source_id": "4472832130942575872",
+      "value_km_s": -110.5,
+      "uncertainty_km_s": 0.1,
+      "reference": "Reiners et al. 2019, Prospects for detecting the astrometric signature of Barnard's Star b",
+      "bibcode": "2019A&A...623A..10R",
+      "uri": "https://www.aanda.org/articles/aa/full_html/2019/03/aa34643-18/aa34643-18.html",
+      "method": "Published center-of-mass radial velocity adopted from spectroscopy",
+      "epoch_note": "Reference is a systemic/center-of-mass value; not a contemporaneous Gaia epoch measurement"
+    },
+    {
+      "name": "Lalande 21185",
+      "gaia_dr3_source_id": "762815470562110464",
+      "value_km_s": -84.64,
+      "uncertainty_km_s": null,
+      "reference": "Feng et al. 2018, MNRAS 475, 1960",
+      "bibcode": "2018MNRAS.475.1960F",
+      "uri": "https://ui.adsabs.harvard.edu/abs/2018MNRAS.475.1960F/abstract",
+      "method": "Published optical spectroscopic radial velocity in the SPIC/M-dwarf sample",
+      "epoch_note": "Reference epoch and a defensible standard uncertainty were not available in the extracted record"
+    },
+    {
+      "name": "61 Cygni A",
+      "gaia_dr3_source_id": "1872046609345556480",
+      "value_km_s": -65.82,
+      "uncertainty_km_s": 0.06,
+      "reference": "High-precision spectroscopic radial-velocity reference reported for 61 Cygni A",
+      "bibcode": "2018A&A...619A..81H",
+      "uri": "https://ui.adsabs.harvard.edu/abs/2018A%26A...619A..81H/abstract",
+      "method": "Optical spectroscopy",
+      "epoch_note": "Published reference epoch not normalized to Gaia's RVS observation window"
+    },
+    {
+      "name": "61 Cygni B",
+      "gaia_dr3_source_id": "1872046574983497216",
+      "value_km_s": -64.248,
+      "uncertainty_km_s": 0.0009,
+      "reference": "Soubiran et al. 2018, Gaia DR2 catalogue of radial-velocity standard stars",
+      "bibcode": "2018A&A...616A...7S",
+      "uri": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/A%2BA/616/A7?format=html&tex=true",
+      "method": "Combined high-resolution ground-based spectroscopic standard-star velocity",
+      "epoch_note": "The very small published formal/catalogue uncertainty does not include all inter-survey and epoch-dependent systematics"
+    }
+  ],
+  "sensitivity_scenarios": {
+    "parallax_zero_point_uncertainty_mas": 0.02,
+    "common_mode_parallax_systematic_floor_mas": 0.02,
+    "common_mode_proper_motion_systematic_floor_mas_yr": 0.02,
+    "missing_radial_velocity_scenarios_km_s": [
+      -100,
+      -50,
+      50,
+      100
+    ],
+    "epoch_offsets_years": [
+      -200,
+      200
+    ],
+    "ruwe_review_threshold": 1.4,
+    "ruwe_high_review_threshold": 2,
+    "notes": "These are explicit sensitivity scenarios, not additional measured errors. The 0.02 mas common-mode parallax floor is an illustrative comparison floor; RUWE thresholds are review heuristics. Missing radial velocity is not assigned a probability distribution."
+  }
 }
