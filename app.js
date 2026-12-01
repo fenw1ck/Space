@@ -485,8 +485,9 @@
   }
 
   async function init() {
-    bindEvents();
     try {
+      bindEvents();
+      ui.loading.textContent = "Loading imported Horizons trajectories…";
       const response=await fetch("./data/trajectory-playback.json",{cache:"no-cache"});
       if(!response.ok) throw new Error("Browser trajectory data is not ready yet (HTTP "+response.status+").");
       state.data=await response.json();
@@ -497,7 +498,7 @@
       updateView(true);
       ui.loading.classList.add("hidden");
     } catch(error) {
-      ui.loading.textContent=error.message+" The data-generation workflow must finish before the visualization can load.";
+      ui.loading.textContent="Trajectory viewer failed: "+(error?.message || String(error))+". Open the browser console for details.";
       ui.sourceSummary.textContent="Trajectory data unavailable.";
       console.error(error);
     }
