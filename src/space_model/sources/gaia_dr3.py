@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import time
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -86,11 +87,19 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
             "Accept": "text/csv",
         },
     )
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8-sig")
-    except Exception as exc:
-        raise GaiaDR3Error(f"Could not query astronomical TAP service {endpoint}: {exc}") from exc
+    body = None
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                body = response.read().decode("utf-8-sig")
+            break
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    if body is None:
+        raise GaiaDR3Error(f"Could not query astronomical TAP service {endpoint}: {last_error}") from last_error
     if body.lstrip().startswith("ERROR") or ("QUERY_STATUS" in body[:500] and "ERROR" in body[:500]) or "<html" in body[:500].lower():
         raise GaiaDR3Error(f"TAP query failed at {endpoint}: {body[:500]}")
     try:
