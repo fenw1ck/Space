@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import os
 import time
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -16,8 +17,8 @@ from urllib.request import Request, urlopen
 from typing import Any
 
 SIMBAD_TAP_URL = "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
-# ARI Gaia service backend TAP endpoint; it exposes the standard Gaia DR3 schema.
-GAIA_TAP_URL = "https://gaia-backend.ari.uni-heidelberg.de/tap/sync"
+# Gaia@AIP hosts complete official Gaia releases and exposes the standard DR3 schema.
+GAIA_TAP_URL = "https://gaia.aip.de/tap/sync"
 GAIA_RELEASE = "Gaia DR3"
 GAIA_REFERENCE_EPOCH = "J2016.0"
 GAIA_FRAME_ID = "gaia-dr3-icrs-j2016-tcb"
@@ -81,13 +82,16 @@ def _finite_number(value: Any) -> float | None:
 def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[str, str]], str]:
     params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}
     url = f"{endpoint}?{urlencode(params)}"
-    request = Request(
-        url,
-        headers={
-            "User-Agent": "fenw1ck-space-model/0.1 (Gaia DR3 stellar catalog)",
-            "Accept": "text/csv",
-        },
-    )
+    headers = {
+        "User-Agent": "fenw1ck-space-model/0.1 (Gaia DR3 stellar catalog)",
+        "Accept": "text/csv",
+    }
+    # Gaia@AIP permits token-authenticated TAP access. Public queries may work
+    # without a token; when configured, use the documented Authorization scheme.
+    token = os.environ.get("GAIA_AIP_TOKEN")
+    if endpoint.startswith("https://gaia.aip.de/") and token:
+        headers["Authorization"] = f"Token {token}"
+    request = Request(url, headers=headers)
     body = None
     last_error: Exception | None = None
     last_detail: str | None = None
@@ -299,7 +303,7 @@ def normalize_gaia_star(
         "source_id": gaia_source_id,
         "source_type": "dataset",
         "title": f"{GAIA_RELEASE} astrometry: {designation}",
-        "responsible_institution": "Astronomisches Rechen-Institut, Heidelberg (Gaia TAP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+        "responsible_institution": "Leibniz Institute for Astrophysics Potsdam (Gaia@AIP mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
         "release_date": "2022-06-13",
         "accessed_at": timestamp,
         "uri": gaia_query_url or "https://gea.esac.esa.int/archive/",
@@ -309,7 +313,7 @@ def normalize_gaia_star(
         "peer_review_status": "not_applicable",
         "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
         "notes": (
-            "Numerical rows were retrieved from the ARI Gaia TAP mirror of Gaia DR3. "
+            "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. "
             "Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. "
             "Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point "
             "bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. "
