@@ -176,3 +176,20 @@ def test_gaia_bundle_passes_canonical_schema_validation(tmp_path):
     )
     schema_dir = Path(__file__).resolve().parents[1] / "model" / "schema"
     assert validate_bundle(bundle, schema_dir) == []
+
+def test_gaia_validator_rejects_missing_component_and_frame_mismatch():
+    from pathlib import Path
+    from space_model.validation import validate_bundle
+
+    bundle = gaia_dr3.normalize_gaia_star(
+        _identity(), _gaia_row(), accessed_at=RETRIEVED,
+        gaia_query_url="https://example.test/gaia-query",
+    )
+    bundle["measurements"] = [
+        item for item in bundle["measurements"] if not item["measurement_id"].endswith(".dec")
+    ]
+    bundle["reference_frames"][0]["time_standard"] = "UTC"
+    errors = validate_bundle(bundle, Path(__file__).resolve().parents[1] / "model" / "schema")
+    assert any("missing components .dec" in error for error in errors)
+    assert any("frame metadata must be ICRS, J2016.0, and TCB" in error for error in errors)
+
