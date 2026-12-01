@@ -2,11 +2,17 @@ import importlib.util
 import json
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "tools" / "build-stellar-playback.py"
 SPEC = importlib.util.spec_from_file_location("build_stellar_playback", MODULE_PATH)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+
+
+def source_bundle():
+    return json.loads((ROOT / "data" / "stellar-catalog.json").read_text(encoding="utf-8"))
 
 
 def test_distance_posterior_uses_parallax_likelihood_and_returns_ordered_interval():
@@ -15,23 +21,57 @@ def test_distance_posterior_uses_parallax_likelihood_and_returns_ordered_interva
     assert 9.9 < result["median_pc"] < 10.1
 
 
-def test_committed_stellar_playback_is_separate_and_provenanced():
-    source = json.loads((ROOT / "data" / "stellar-catalog.json").read_text(encoding="utf-8"))
-    artifact = MODULE.build_stellar_playback(source)
+def test_joint_gaia_covariance_uses_all_correlations_and_is_positive_definite():
+    bundle = source_bundle()
+    star = bundle["objects"][0]
+    rows = MODULE._rows_for_star(bundle, star["object_id"])
+    _, covariance = MODULE._astrometric_covariance(rows)
+    assert covariance.shape == (5, 5)
+    assert np.allclose(covariance, covariance.T)
+    assert np.linalg.eigvalsh(covariance).min() > 0
+    assert covariance[0, 1] != 0
+    assert covariance[2, 3] != 0
+
+
+def test_missing_zero_point_inputs_are_not_filled_with_global_constant():
+    result = MODULE.source_parallax_zero_point({}, 10.0, 20.0)
+    assert result["status"] == "not_applied_missing_calibration_inputs"
+    assert result["zero_point_mas"] is None
+
+
+def test_committed_stellar_playback_has_3d_posterior_state_samples():
+    artifact = MODULE.build_stellar_playback(source_bundle())
     assert len(artifact["stars"]) == 10
-    assert artifact["source_artifact"] == "data/stellar-catalog.json"
+    assert artifact["schema_version"] == "2.0.0"
     assert artifact["reference_frame"]["reference_epoch"] == "J2016.0"
     assert artifact["reference_frame"]["time_standard"] == "TCB"
-    assert artifact["distance_model"]["parallax_zero_point"].startswith("Not corrected")
-    assert all(star["gaia_dr3_source_id"] for star in artifact["stars"])
-    assert all(len(star["position_icrs_pc"]) == 3 for star in artifact["stars"])
-    assert all(star["distance_posterior"]["q16_pc"] < star["distance_posterior"]["median_pc"] < star["distance_posterior"]["q84_pc"] for star in artifact["stars"])
-    assert all(star["proper_motion"]["reference_epoch"] == "J2016.0" for star in artifact["stars"])
-    assert all(star["sources"] for star in artifact["stars"])
+    assert artifact["uncertainty_model"]["sample_count"] == MODULE.STATE_SAMPLE_COUNT
+    for star in artifact["stars"]:
+        assert star["gaia_dr3_source_id"]
+        assert len(star["position_icrs_pc"]) == 3
+        assert len(star["position_uncertainty_3d"]["position_covariance_pc2"]) == 3
+        assert len(star["position_uncertainty_3d"]["principal_axis_variances_pc2"]) == 3
+        assert len(star["state_samples_pc_pcyr"]) == MODULE.STATE_SAMPLE_COUNT
+        assert all(len(sample) == 6 for sample in star["state_samples_pc_pcyr"])
+        assert star["distance_posterior"]["q16_pc"] < star["distance_posterior"]["median_pc"] < star["distance_posterior"]["q84_pc"]
+        assert star["proper_motion"]["reference_epoch"] == "J2016.0"
+        assert star["sources"]
+
+
+def test_epoch_propagation_uses_3d_velocity_samples_and_radial_velocity_status():
+    artifact = MODULE.build_stellar_playback(source_bundle())
+    star = artifact["stars"][0]
+    states = np.asarray(star["state_samples_pc_pcyr"])
+    position_2016 = states[:, :3]
+    position_2116 = states[:, :3] + states[:, 3:] * 100.0
+    assert not np.allclose(position_2016.mean(axis=0), position_2116.mean(axis=0))
+    # A 0 +/- 0 placeholder is not treated as a measured zero radial velocity.
+    wolf = next(item for item in artifact["stars"] if item["display_name"] == "Wolf 359")
+    assert wolf["radial_velocity"]["status"] == "unavailable"
 
 
 def test_builder_output_is_deterministic():
-    source = json.loads((ROOT / "data" / "stellar-catalog.json").read_text(encoding="utf-8"))
-    first = MODULE.build_stellar_playback(source)
-    second = MODULE.build_stellar_playback(source)
+    bundle = source_bundle()
+    first = MODULE.build_stellar_playback(bundle)
+    second = MODULE.build_stellar_playback(bundle)
     assert first == second
