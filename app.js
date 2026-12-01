@@ -20,7 +20,7 @@
   const state = {
     data: null, mode: "ssb", parent: "earth", selected: null,
     jd: 0, minJD: 0, maxJD: 0, playing: false, raf: 0, lastTick: 0,
-    zoom: 1, hover: null, positions: new Map(), canvasScale: 1, origin: [0, 0],
+    zoom: 1, rotationX: -0.42, rotationY: 0.18, hover: null, positions: new Map(), canvasScale: 1, origin: [0, 0],
   };
 
   const COLORS = {
@@ -421,6 +421,7 @@
       draw();
     });
     ui.canvas.addEventListener("click",(event)=>{
+      if (state.suppressClick) { state.suppressClick = false; return; }
       const rect=ui.canvas.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
       let nearest=null,distance=Infinity;
@@ -430,6 +431,25 @@
       }
       if(nearest&&distance<28) selectBody(nearest);
     });
+    ui.canvas.addEventListener("pointerdown",(event)=>{
+      if (event.button !== 0) return;
+      state.pointerDown = {x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY};
+      state.dragMoved = false;
+      ui.canvas.setPointerCapture(event.pointerId);
+    });
+    ui.canvas.addEventListener("pointermove",(event)=>{
+      if (state.pointerDown && (event.buttons & 1)) {
+        const dx=event.clientX-state.pointerDown.lastX, dy=event.clientY-state.pointerDown.lastY;
+        if (Math.hypot(event.clientX-state.pointerDown.x,event.clientY-state.pointerDown.y)>3) state.dragMoved=true;
+        if (state.dragMoved) {
+          state.rotationY += dx*0.008;
+          state.rotationX = Math.max(-Math.PI/2,Math.min(Math.PI/2,state.rotationX+dy*0.008));
+          state.suppressClick=true;
+          draw();
+        }
+        state.pointerDown.lastX=event.clientX; state.pointerDown.lastY=event.clientY;
+        return;
+      }
     ui.canvas.addEventListener("mousemove",(event)=>{
       const rect=ui.canvas.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
@@ -441,6 +461,18 @@
       const next=distance<20?nearest:null;
       if(next!==state.hover){state.hover=next;ui.canvas.style.cursor=next?"pointer":"crosshair";draw();}
     });
+    ui.canvas.addEventListener("pointerup",()=>{
+      if(state.pointerDown && state.dragMoved) state.suppressClick=true;
+      state.pointerDown=null; state.dragMoved=false;
+    });
+    ui.canvas.addEventListener("pointercancel",()=>{state.pointerDown=null;state.dragMoved=false;});
+    ui.canvas.addEventListener("wheel",(event)=>{
+      event.preventDefault();
+      state.zoom=Math.max(0.5,Math.min(8,state.zoom*Math.exp(-event.deltaY*0.001)));
+      ui.magnification.value=String(state.zoom);
+      ui.magnificationValue.textContent=state.zoom.toFixed(1)+"×";
+      draw();
+    },{passive:false});
     ui.canvas.addEventListener("mouseleave",()=>{state.hover=null;draw();});
     window.addEventListener("resize",draw);
   }
