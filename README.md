@@ -2,11 +2,11 @@
 
 ## Live Solar System explorer
 
-The repository now includes a browser-based Solar System trajectory explorer at the GitHub Pages site. It reads the compact `data/trajectory-playback.json` projection generated from the full JPL Horizons source bundles.
+The repository now includes a [browser-based Solar System trajectory explorer](https://fenw1ck.github.io/Space/). It reads the compact `data/trajectory-playback.json` projection generated from the full JPL Horizons source bundles.
 
 The explorer has three explicitly named reference-frame modes:
 
-- **Barycentric:** Sun, planets, Pluto, and the imported major moons relative to the Solar System barycenter.
+- **Barycentric:** Sun and planets relative to the Solar System barycenter, using 147 monthly epochs across twelve years (December 2026–December 2038). This long baseline makes the Sun's barycentric motion visible without exaggerating it.
 - **Heliocentric:** planets relative to the Sun. The Sun is the origin in this frame; its motion relative to the barycenter is shown in barycentric mode.
 - **Planet-centered:** the Moon, Phobos/Deimos, Galilean moons, and selected Saturnian, Uranian, Neptunian, and Plutonian moons relative to their parent planets.
 
@@ -18,9 +18,9 @@ The browser downloads a compact trajectory file rather than parsing the full mul
 python tools/build-web-trajectories.py
 ```
 
-The builder uses the daily barycentric/heliocentric catalog for the broad Solar System view and prefers hourly parent-relative states for moon systems where available. It preserves the source bundles unchanged. `.github/workflows/browser-data.yml` rebuilds and commits the compact file whenever either source catalog or the builder changes.
+The builder uses the twelve-year monthly barycentric series for the broad SSB view, the daily catalog for heliocentric planet trajectories, and prefers hourly parent-relative states for moon systems where available. It preserves the source bundles unchanged. `.github/workflows/browser-data.yml` rebuilds and commits the compact file whenever either source catalog or the builder changes.
 
-The browser interpolates between source epochs with cubic-Hermite position/velocity interpolation. It refuses extrapolation. Exact source epochs and interpolated display samples are distinguished in the inspector. Interpolated positions are not additional Horizons measurements.
+The browser data file is approximately 411 KB. The long-baseline Horizons import has 147 monthly epochs and 11 JPL source records; the compact playback file links 60 source records across its three trajectory layers. The sampled maximum Sun-to-SSB distance is about 0.00775 AU in this interval. The browser interpolates between source epochs with cubic-Hermite position/velocity interpolation. It refuses extrapolation. Exact source epochs and interpolated display samples are distinguished in the inspector. Interpolated positions are not additional Horizons measurements.
 
 ## Project purpose
 
