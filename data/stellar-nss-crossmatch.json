@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "gaia-dr3-nss-ten-star-crossmatch",
+  "release": "Gaia DR3",
+  "retrieved_at_utc": "2026-12-01T20:34:48.903152+00:00",
+  "source_catalog": "data/stellar-catalog.json",
+  "source_id_count": 10,
+  "source_ids": [
+    "1872046574983497216",
+    "1872046609345556480",
+    "2452378776434477184",
+    "35227046884571776",
+    "3796072592206250624",
+    "3864972938605115520",
+    "4472832130942575872",
+    "5164707970261890560",
+    "5853498713190525696",
+    "762815470562110464"
+  ],
+  "tables": {
+    "nss_acceleration_astro": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0,
+      "solution_count_by_source": {
+        "1872046574983497216": 0,
+        "1872046609345556480": 0,
+        "2452378776434477184": 0,
+        "35227046884571776": 0,
+        "3796072592206250624": 0,
+        "3864972938605115520": 0,
+        "4472832130942575872": 0,
+        "5164707970261890560": 0,
+        "5853498713190525696": 0,
+        "762815470562110464": 0
+      }
+    },
+    "nss_two_body_orbit": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0,
+      "solution_count_by_source": {
+        "1872046574983497216": 0,
+        "1872046609345556480": 0,
+        "2452378776434477184": 0,
+        "35227046884571776": 0,
+        "3796072592206250624": 0,
+        "3864972938605115520": 0,
+        "4472832130942575872": 0,
+        "5164707970261890560": 0,
+        "5853498713190525696": 0,
+        "762815470562110464": 0
+      }
+    },
+    "nss_non_linear_spectro": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0,
+      "solution_count_by_source": {
+        "1872046574983497216": 0,
+        "1872046609345556480": 0,
+        "2452378776434477184": 0,
+        "35227046884571776": 0,
+        "3796072592206250624": 0,
+        "3864972938605115520": 0,
+        "4472832130942575872": 0,
+        "5164707970261890560": 0,
+        "5853498713190525696": 0,
+        "762815470562110464": 0
+      }
+    },
+    "nss_vim_fl": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0,
+      "solution_count_by_source": {
+        "1872046574983497216": 0,
+        "1872046609345556480": 0,
+        "2452378776434477184": 0,
+        "35227046884571776": 0,
+        "3796072592206250624": 0,
+        "3864972938605115520": 0,
+        "4472832130942575872": 0,
+        "5164707970261890560": 0,
+        "5853498713190525696": 0,
+        "762815470562110464": 0
+      }
+    }
+  },
+  "objects": [
+    {
+      "object_id": "simbad.oid.676",
+      "name": "61 Cygni B",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.837",
+      "name": "61 Cygni A",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.1298185",
+      "name": "Tau Ceti",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.1486570",
+      "name": "Teegarden's Star",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.1847655",
+      "name": "Ross 128",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.1769389",
+      "name": "Wolf 359",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.2669393",
+      "name": "Barnard's Star",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.643684",
+      "name": "Epsilon Eridani",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.3379714",
+      "name": "Proxima Centauri",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    },
+    {
+      "object_id": "simbad.oid.1764001",
+      "name": "Lalande 21185",
+      "tables": {
+        "nss_acceleration_astro": [],
+        "nss_two_body_orbit": [],
+        "nss_non_linear_spectro": [],
+        "nss_vim_fl": []
+      }
+    }
+  ],
+  "interpretation_policy": {
+    "multiple_solutions": "All returned rows are retained; no solution is silently selected.",
+    "no_match": "An empty table list means no row was returned for that exact source_id in a successfully queried table; it is not proof that the star is single.",
+    "propagation": "This cross-match is diagnostic only. It does not alter the rectilinear playback model. Orbit or acceleration propagation requires separate solution-level validation and epoch/frame compatibility checks.",
+    "ruwe": "RUWE is a review statistic, not a binary classification and not a substitute for an NSS source_id match."
+  },
+  "provenance": {
+    "archive": "ARI Gaia TAP service (Gaia DR3 mirror)",
+    "tables": [
+      "gaiadr3.nss_acceleration_astro",
+      "gaiadr3.nss_two_body_orbit",
+      "gaiadr3.nss_non_linear_spectro",
+      "gaiadr3.nss_vim_fl"
+    ],
+    "query_method": "SELECT * with exact source_id IN (...) predicate; all returned columns and rows retained",
+    "documentation": "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/",
+    "query_service": "https://gaia.ari.uni-heidelberg.de/tap"
+  }
+}
