@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "artifact": "gaia-dr3-nss-scientific-review",
-  "retrieved_at_utc": "2026-12-01T20:38:23.621067+00:00",
+  "retrieved_at_utc": "2026-12-01T20:39:07.027287+00:00",
   "sample_size": 10,
   "sample_expansion_permitted": false,
   "identity_verification": {
@@ -362,6 +362,15 @@
       "visibility_periods_used": 15,
       "ipd_frac_multi_peak": 0,
       "ipd_gof_harmonic_amplitude": 0.018614754,
+      "astrometric_binary_prefilter_review": {
+        "g_magnitude_below_19": true,
+        "ruwe_above_1_4": true,
+        "ipd_frac_multi_peak_at_most_2": true,
+        "ipd_gof_harmonic_amplitude_below_0_1": true,
+        "visibility_periods_above_11": true,
+        "corrected_flux_excess_Cstar_gate": "not_evaluated",
+        "interpretation": "Several published astrometric-binary input preconditions are met; the corrected BP/RP flux-excess gate and downstream NSS acceptance are not established by this cross-match."
+      },
       "nss_solution_count": 0,
       "assessment": "Strongly elevated single-source astrometric residual diagnostics, but no source-matched Gaia DR3 NSS solution. RUWE/excess noise do not identify the cause; do not infer a companion or apply an orbit correction."
     },
@@ -373,6 +382,15 @@
       "visibility_periods_used": 18,
       "ipd_frac_multi_peak": 0,
       "ipd_gof_harmonic_amplitude": 0.028922442,
+      "astrometric_binary_prefilter_review": {
+        "g_magnitude_below_19": true,
+        "ruwe_above_1_4": true,
+        "ipd_frac_multi_peak_at_most_2": true,
+        "ipd_gof_harmonic_amplitude_below_0_1": true,
+        "visibility_periods_above_11": true,
+        "corrected_flux_excess_Cstar_gate": "not_evaluated",
+        "interpretation": "Several published astrometric-binary input preconditions are met; the corrected BP/RP flux-excess gate and downstream NSS acceptance are not established by this cross-match."
+      },
       "nss_solution_count": 0,
       "assessment": "Strongly elevated single-source astrometric residual diagnostics, but no source-matched Gaia DR3 NSS solution. RUWE/excess noise do not identify the cause; do not infer a companion or apply an orbit correction."
     },
