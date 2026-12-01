@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+from decimal import Decimal, InvalidOperation
 import os
 import time
 from datetime import datetime, timezone
@@ -123,7 +124,7 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
         csv_lines = [line for line in body.splitlines() if not line.lstrip().startswith("#")]
         parsed = csv.DictReader(csv_lines)
         rows = [
-            {str(key).strip(): value for key, value in row.items() if key is not None}
+            {str(key).strip().lower(): value for key, value in row.items() if key is not None}
             for row in parsed
         ]
     except csv.Error as exc:
@@ -205,10 +206,28 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         f"WHERE source_id IN ({', '.join(normalized)})"
     )
     rows, url = _tap_csv(GAIA_TAP_URL, query, timeout=timeout)
-    by_id = {str(row.get("source_id") or "").strip(): row for row in rows}
+    def canonical_source_id(value: Any) -> str:
+        text = str(value or "").strip()
+        try:
+            number = Decimal(text)
+            if number.is_finite() and number == number.to_integral_value():
+                return str(int(number))
+        except (InvalidOperation, ValueError):
+            pass
+        return text
+
+    by_id = {
+        canonical_source_id(row.get("source_id")): row
+        for row in rows
+        if canonical_source_id(row.get("source_id"))
+    }
     missing = sorted(set(normalized) - set(by_id))
     if missing:
-        raise GaiaDR3Error(f"Gaia DR3 returned no source rows for source IDs: {', '.join(missing)}")
+        sample = rows[0] if rows else {}
+        raise GaiaDR3Error(
+            f"Gaia DR3 returned no source rows for source IDs: {', '.join(missing)}. "
+            f"Response columns: {sorted(sample)}; first row: {sample}"
+        )
     return [by_id[source_id] for source_id in normalized], url
 
 
