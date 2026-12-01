@@ -1,0 +1,435 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "gaia-dr3-nss-scientific-review",
+  "retrieved_at_utc": "2026-12-01T20:38:23.621067+00:00",
+  "sample_size": 10,
+  "sample_expansion_permitted": false,
+  "identity_verification": {
+    "table": "gaiadr3.gaia_source",
+    "verified_source_count": 10,
+    "status": "all_ten_exact_source_ids_resolved"
+  },
+  "nss_table_results": {
+    "nss_acceleration_astro": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0
+    },
+    "nss_two_body_orbit": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0
+    },
+    "nss_non_linear_spectro": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0
+    },
+    "nss_vim_fl": {
+      "query_status": "complete",
+      "row_count": 0,
+      "matched_source_count": 0
+    }
+  },
+  "objects": [
+    {
+      "name": "61 Cygni B",
+      "object_id": "simbad.oid.676",
+      "gaia_dr3_source_id": "1872046574983497216",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "0.9611461",
+        "astrometric_excess_noise": "0.2566724",
+        "astrometric_excess_noise_sig": "104.4348",
+        "visibility_periods_used": "25",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "5.4506445",
+        "bp_rp": "1.7153406",
+        "phot_bp_rp_excess_factor": "1.2990199",
+        "ipd_frac_multi_peak": "1",
+        "ipd_gof_harmonic_amplitude": "0.028972903",
+        "astrometric_params_solved": "31"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "61 Cygni A",
+      "object_id": "simbad.oid.837",
+      "gaia_dr3_source_id": "1872046609345556480",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "1.2043179",
+        "astrometric_excess_noise": "0.5273935",
+        "astrometric_excess_noise_sig": "438.7525",
+        "visibility_periods_used": "24",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "4.766713",
+        "bp_rp": "1.4625897",
+        "phot_bp_rp_excess_factor": "1.2611508",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.02393919",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Tau Ceti",
+      "object_id": "simbad.oid.1298185",
+      "gaia_dr3_source_id": "2452378776434477184",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "2.634341",
+        "astrometric_excess_noise": "1.1073081",
+        "astrometric_excess_noise_sig": "2114.046",
+        "visibility_periods_used": "18",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "3.3003998",
+        "bp_rp": "1.0512211",
+        "phot_bp_rp_excess_factor": "1.1578794",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.028922442",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": true,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Teegarden's Star",
+      "object_id": "simbad.oid.1486570",
+      "gaia_dr3_source_id": "35227046884571776",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "1.3042897",
+        "astrometric_excess_noise": "0.5613684",
+        "astrometric_excess_noise_sig": "282.95636",
+        "visibility_periods_used": "13",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "12.263103",
+        "bp_rp": "4.5285025",
+        "phot_bp_rp_excess_factor": "1.6780396",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.017829955",
+        "astrometric_params_solved": "31"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Ross 128",
+      "object_id": "simbad.oid.1847655",
+      "gaia_dr3_source_id": "3796072592206250624",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "1.0825819",
+        "astrometric_excess_noise": "0.2159712",
+        "astrometric_excess_noise_sig": "53.123463",
+        "visibility_periods_used": "16",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "9.601",
+        "bp_rp": "3.0332584",
+        "phot_bp_rp_excess_factor": "1.5032625",
+        "ipd_frac_multi_peak": "4",
+        "ipd_gof_harmonic_amplitude": "0.007634324",
+        "astrometric_params_solved": "31"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Wolf 359",
+      "object_id": "simbad.oid.1769389",
+      "gaia_dr3_source_id": "3864972938605115520",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "0.8353354",
+        "astrometric_excess_noise": "0.5361268",
+        "astrometric_excess_noise_sig": "315.54974",
+        "visibility_periods_used": "15",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "11.038391",
+        "bp_rp": "4.1848364",
+        "phot_bp_rp_excess_factor": "1.6632524",
+        "ipd_frac_multi_peak": "3",
+        "ipd_gof_harmonic_amplitude": "0.018037157",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Barnard's Star",
+      "object_id": "simbad.oid.2669393",
+      "gaia_dr3_source_id": "4472832130942575872",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "1.0848505",
+        "astrometric_excess_noise": "0.20481846",
+        "astrometric_excess_noise_sig": "21.045145",
+        "visibility_periods_used": "17",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "8.1939745",
+        "bp_rp": "2.8336968",
+        "phot_bp_rp_excess_factor": "1.4803807",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.024416974",
+        "astrometric_params_solved": "31"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Epsilon Eridani",
+      "object_id": "simbad.oid.643684",
+      "gaia_dr3_source_id": "5164707970261890560",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "2.7166147",
+        "astrometric_excess_noise": "1.0014182",
+        "astrometric_excess_noise_sig": "1968.9072",
+        "visibility_periods_used": "15",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "3.465752",
+        "bp_rp": "1.1402977",
+        "phot_bp_rp_excess_factor": "1.198171",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.018614754",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": true,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Proxima Centauri",
+      "object_id": "simbad.oid.3379714",
+      "gaia_dr3_source_id": "5853498713190525696",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "0.97145325",
+        "astrometric_excess_noise": "0.48888475",
+        "astrometric_excess_noise_sig": "395.84827",
+        "visibility_periods_used": "26",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "8.984749",
+        "bp_rp": "3.8045802",
+        "phot_bp_rp_excess_factor": "1.6316793",
+        "ipd_frac_multi_peak": "11",
+        "ipd_gof_harmonic_amplitude": "0.0073555144",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    },
+    {
+      "name": "Lalande 21185",
+      "object_id": "simbad.oid.1764001",
+      "gaia_dr3_source_id": "762815470562110464",
+      "nss_solution_count_by_table": {
+        "nss_acceleration_astro": 0,
+        "nss_two_body_orbit": 0,
+        "nss_non_linear_spectro": 0,
+        "nss_vim_fl": 0
+      },
+      "total_nss_solutions": 0,
+      "gaia_astrometric_quality": {
+        "ruwe": "0.9638494",
+        "astrometric_excess_noise": "0.19310217",
+        "astrometric_excess_noise_sig": "36.868797",
+        "visibility_periods_used": "16",
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "6.551172",
+        "bp_rp": "2.2156086",
+        "phot_bp_rp_excess_factor": "1.3874384",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.01042395",
+        "astrometric_params_solved": "95"
+      },
+      "review_flags": {
+        "high_ruwe_gt_1_4": false,
+        "excess_noise_significant_gt_2": true,
+        "nss_solution_present": false
+      },
+      "propagation_decision": "retain_rectilinear_no_Gaia_DR3_NSS_solution"
+    }
+  ],
+  "targeted_reviews": {
+    "epsilon_eridani": {
+      "gaia_dr3_source_id": "5164707970261890560",
+      "ruwe": 2.7166147,
+      "astrometric_excess_noise_mas": 1.0014182,
+      "astrometric_excess_noise_significance": 1968.9072,
+      "visibility_periods_used": 15,
+      "ipd_frac_multi_peak": 0,
+      "ipd_gof_harmonic_amplitude": 0.018614754,
+      "nss_solution_count": 0,
+      "assessment": "Strongly elevated single-source astrometric residual diagnostics, but no source-matched Gaia DR3 NSS solution. RUWE/excess noise do not identify the cause; do not infer a companion or apply an orbit correction."
+    },
+    "tau_ceti": {
+      "gaia_dr3_source_id": "2452378776434477184",
+      "ruwe": 2.634341,
+      "astrometric_excess_noise_mas": 1.1073081,
+      "astrometric_excess_noise_significance": 2114.046,
+      "visibility_periods_used": 18,
+      "ipd_frac_multi_peak": 0,
+      "ipd_gof_harmonic_amplitude": 0.028922442,
+      "nss_solution_count": 0,
+      "assessment": "Strongly elevated single-source astrometric residual diagnostics, but no source-matched Gaia DR3 NSS solution. RUWE/excess noise do not identify the cause; do not infer a companion or apply an orbit correction."
+    },
+    "proxima_centauri": {
+      "gaia_dr3_source_id": "5853498713190525696",
+      "nss_solution_count": 0,
+      "external_system_context": {
+        "system": "Alpha Centauri AB + Proxima Centauri",
+        "published_orbital_period_kyr": 511,
+        "published_semimajor_axis_kau": 8.2,
+        "published_eccentricity": 0.497,
+        "source": "https://doi.org/10.3847/1538-3881/abfaff"
+      },
+      "assessment": "The bound wide-triple orbit is established in external literature, but Alpha Centauri AB is not part of this ten-star sample and no Gaia DR3 NSS solution is source-matched to Proxima. Keep the current Gaia-based rectilinear state; do not add a partial three-body correction."
+    },
+    "61_cygni_pair": {
+      "component_source_ids": {
+        "A": "1872046609345556480",
+        "B": "1872046574983497216"
+      },
+      "nss_solution_count_A": 0,
+      "nss_solution_count_B": 0,
+      "gaia_dr3_angular_separation_arcsec": 31.59320733775611,
+      "relative_proper_motion_B_minus_A_mas_per_year": {
+        "pmra": -58.23226407517723,
+        "pmdec": -93.67224402123247,
+        "magnitude": 110.29726143152648
+      },
+      "mean_parallax_mas": 286.0001500787148,
+      "approximate_distance_pc": 3.4965016617116236,
+      "projected_relative_tangential_speed_km_per_s": 1.828183861981902,
+      "external_orbit_context": {
+        "period_description": "just under 700 years",
+        "source": "https://www.cosmos.esa.int/web/gaia/iow_20250115",
+        "recent_orbit_study": "https://doi.org/10.1002/asna.20230004"
+      },
+      "assessment": "A real visual binary with orbital motion. Gaia's own DR3-era review states that the A/B proper-motion difference agrees with the orbital motion near 2015. The Gaia DR3 NSS tables contain no source-matched solution for either component. The external orbit is a candidate for a separately validated two-component model, but its complete adopted elements, covariance, reference epoch, and component mass split must be ingested before changing propagation."
+    }
+  },
+  "global_decision": {
+    "gaia_dr3_nss_supports_non_rectilinear_propagation": false,
+    "orbital_or_acceleration_corrections_applied": false,
+    "current_model": "retain existing rectilinear Gaia DR3 state propagation for all ten stars",
+    "limitations": [
+      "Gaia DR3 NSS is not a complete census of binaries; zero NSS rows do not prove a star is single.",
+      "RUWE and astrometric excess noise are residual-quality diagnostics, not binary classifications.",
+      "Epsilon Eridani and Tau Ceti require further investigation of non-NSS causes and full astrometric/photometric diagnostics.",
+      "The external 61 Cygni orbit should be evaluated as a separate paired-component model, not fabricated from the absence of NSS rows.",
+      "Proxima's wide orbit is a three-star system context; Alpha Centauri AB is outside the fixed ten-star sample."
+    ]
+  },
+  "sources": [
+    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/",
+    "https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu4nss/sec_cu4nss_intro/ssec_cu4nss_intro_inputfiltering.html",
+    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
+    "https://www.cosmos.esa.int/web/gaia/iow_20250115",
+    "https://doi.org/10.1002/asna.20230004",
+    "https://doi.org/10.3847/1538-3881/abfaff"
+  ]
+}
