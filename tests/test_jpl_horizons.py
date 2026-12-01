@@ -30,7 +30,8 @@ def test_horizons_rows_require_markers_and_numeric_columns():
     with pytest.raises(HorizonsError, match="markers"):
         parse_vector_rows("no table")
     with pytest.raises(HorizonsError, match="Invalid numeric"):
-        parse_vector_rows("$SOE\nbad, date, x, y, z, vx, vy, vz\n$EOE")
+        marker = chr(36) * 2
+        parse_vector_rows(f"{marker}SOE\nbad, date, x, y, z, vx, vy, vz\n{marker}EOE")
 
 
 def test_horizons_normalization_records_frame_source_and_measurements():
