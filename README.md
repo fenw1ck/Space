@@ -363,7 +363,9 @@ space-data fetch-system-dynamics --start 2026-12-01 --stop 2026-12-08 --step "1 
 
 The initial target set includes the Sun, eight planets, Pluto, Earth's Moon, Phobos and Deimos, the four Galilean moons, seven major Saturnian moons, five major Uranian moons, Triton, and Charon. This is a starter dynamical sample, not a complete satellite catalog. `fetch-solar-system` remains available for the original 11-body barycentric-only import.
 
-A successful import validates the entire combined catalog before writing. The GitHub Actions workflow `.github/workflows/horizons-import.yml` runs the first live batch and commits the resulting `data/catalog.json`; its run log reports the imported body, source, frame, epoch, and measurement counts. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
+A successful import validates the entire combined catalog before writing. The first live batch is committed in `data/catalog.json`. It contains 32 objects (including the SSB), 31 JPL source snapshots, eight daily epochs, 1,488 barycentric state-component measurements, and 1,440 derived parent-relative measurements. The initial batch was inspected for Sun/SSB, Earth/Sun, Moon/Earth, and Io/Jupiter positions. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
+
+Daily samples do not resolve short-period moon orbits. A separate hourly dataset, `data/moon-dynamics-hourly.json`, samples the Earth, Mars, Jupiter, and Saturn systems for three days, with the Sun and parent planets queried at matching epochs. This provides higher temporal resolution for the Moon, Phobos, Deimos, the Galilean moons, and major Saturnian moons. The workflow `.github/workflows/moon-dynamics-import.yml` imports, inspects, and commits this additional dataset.
 
 
 ## Constellations and cultural sky patterns
