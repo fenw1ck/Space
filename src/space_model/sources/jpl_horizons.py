@@ -235,3 +235,28 @@ SOLAR_SYSTEM_TARGETS = (
     {"command": "899", "object_id": "neptune", "name": "Neptune", "object_type": "planet"},
     {"command": "999", "object_id": "pluto", "name": "Pluto", "object_type": "dwarf_planet"},
 )
+
+# Major moons are imported as barycentric targets too. Their parent-relative
+# states are derived later from same-epoch barycentric vectors.
+SYSTEM_DYNAMICS_TARGETS = SOLAR_SYSTEM_TARGETS + (
+    {"command": "401", "object_id": "phobos", "name": "Phobos", "object_type": "natural_satellite"},
+    {"command": "402", "object_id": "deimos", "name": "Deimos", "object_type": "natural_satellite"},
+    {"command": "501", "object_id": "io", "name": "Io", "object_type": "natural_satellite"},
+    {"command": "502", "object_id": "europa", "name": "Europa", "object_type": "natural_satellite"},
+    {"command": "503", "object_id": "ganymede", "name": "Ganymede", "object_type": "natural_satellite"},
+    {"command": "504", "object_id": "callisto", "name": "Callisto", "object_type": "natural_satellite"},
+    {"command": "601", "object_id": "mimas", "name": "Mimas", "object_type": "natural_satellite"},
+    {"command": "602", "object_id": "enceladus", "name": "Enceladus", "object_type": "natural_satellite"},
+    {"command": "603", "object_id": "tethys", "name": "Tethys", "object_type": "natural_satellite"},
+    {"command": "604", "object_id": "dione", "name": "Dione", "object_type": "natural_satellite"},
+    {"command": "605", "object_id": "rhea", "name": "Rhea", "object_type": "natural_satellite"},
+    {"command": "606", "object_id": "titan", "name": "Titan", "object_type": "natural_satellite"},
+    {"command": "608", "object_id": "iapetus", "name": "Iapetus", "object_type": "natural_satellite"},
+    {"command": "705", "object_id": "miranda", "name": "Miranda", "object_type": "natural_satellite"},
+    {"command": "701", "object_id": "ariel", "name": "Ariel", "object_type": "natural_satellite"},
+    {"command": "702", "object_id": "umbriel", "name": "Umbriel", "object_type": "natural_satellite"},
+    {"command": "703", "object_id": "titania", "name": "Titania", "object_type": "natural_satellite"},
+    {"command": "704", "object_id": "oberon", "name": "Oberon", "object_type": "natural_satellite"},
+    {"command": "801", "object_id": "triton", "name": "Triton", "object_type": "natural_satellite"},
+    {"command": "901", "object_id": "charon", "name": "Charon", "object_type": "natural_satellite"},
+)
