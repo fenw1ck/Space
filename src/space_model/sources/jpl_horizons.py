@@ -138,7 +138,7 @@ def normalize_vectors(
     step = str(request.get("step_size") or "not-recorded")
     retrieved = accessed_at or datetime.now(timezone.utc)
     now = retrieved.isoformat()
-    stamp = retrieved.strftime("%Y%m%dT%H%M%SZ")
+    stamp = retrieved.strftime("%Y%m%dt%H%M%sz")
     source_id = f"jpl-horizons-{object_id}-{start[:10]}-{stop[:10]}-{stamp}".lower().replace(" ", "-")
 
     target_record = {
