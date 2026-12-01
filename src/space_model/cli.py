@@ -8,7 +8,7 @@ from pathlib import Path
 from .ingest import merge_bundles, read_bundle, write_bundle
 from .validation import validate_bundle, validate_file
 from .sources.jpl_sbdb import fetch_sbdb, normalize_sbdb
-from .sources.jpl_horizons import fetch_vectors, normalize_vectors
+from .sources.jpl_horizons import fetch_vectors, normalize_vectors, SOLAR_SYSTEM_TARGETS
 
 
 def _default_root() -> Path:
@@ -48,6 +48,13 @@ def main() -> int:
     horizons_parser.add_argument("--center", default="500@0", help="Horizons center; default is Solar System barycenter")
     horizons_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
 
+    solar_parser = subparsers.add_parser("fetch-solar-system", help="Import barycentric vectors for the Sun, planets, Moon, and Pluto")
+    solar_parser.add_argument("--start", required=True, help="Start time accepted by Horizons")
+    solar_parser.add_argument("--stop", required=True, help="Stop time accepted by Horizons")
+    solar_parser.add_argument("--step", default="1 d", help="Output interval, e.g. '1 d' or '1 h'")
+    solar_parser.add_argument("--center", default="500@0", help="Horizons center; default is Solar System barycenter")
+    solar_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
+
     args = parser.parse_args()
     schema_dir = args.root / "model" / "schema"
 
@@ -76,7 +83,7 @@ def main() -> int:
                 imported_name = incoming["objects"][0]["canonical_name"]
                 print(f"Imported {imported_name} and validated {len(incoming['measurements'])} orbital elements into {args.into}")
                 return 0
-        else:
+        elif args.action == "fetch-horizons":
             response = fetch_vectors(args.target, args.start, args.stop, args.step, args.center)
             incoming = normalize_vectors(response, args.object_id, args.name, args.object_type)
             if args.into.exists():
@@ -88,6 +95,20 @@ def main() -> int:
             if not errors:
                 write_bundle(merged, args.into)
                 print(f"Imported {args.name}: {len(incoming['measurements'])} state-vector components into {args.into}")
+                return 0
+        else:
+            if args.into.exists():
+                merged = read_bundle(args.into)
+            else:
+                merged = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            for target in SOLAR_SYSTEM_TARGETS:
+                response = fetch_vectors(target["command"], args.start, args.stop, args.step, args.center)
+                incoming = normalize_vectors(response, target["object_id"], target["name"], target["object_type"])
+                merged = merge_bundles(merged, incoming)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                print(f"Imported {len(SOLAR_SYSTEM_TARGETS)} Solar System targets and validated {len(merged['measurements'])} total measurements into {args.into}")
                 return 0
 
         if errors:
