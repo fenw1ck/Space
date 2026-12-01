@@ -34,6 +34,8 @@ def test_sbdb_normalization_preserves_orbit_epoch_uncertainty_and_provenance():
     assert bundle["objects"][1]["object_id"] == "jpl.spk.2000433"
     assert bundle["objects"][1]["object_type"] == "small_solar_system_body"
     assert bundle["measurements"][0]["quantity"] == "semi_major_axis"
+    assert bundle["measurements"][0]["reference_frame_id"] == bundle["reference_frames"][0]["reference_frame_id"]
+    assert bundle["relationships"][0]["object_object_id"] == "sol"
     assert bundle["measurements"][0]["epoch"] == "2460000.5"
     assert bundle["measurements"][0]["uncertainty"]["upper"] == 0.00001
     assert bundle["measurements"][1]["uncertainty_status"] == "not_reported"
