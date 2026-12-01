@@ -2,76 +2,32 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fenw1ck.github.io/Space/model/schema/relationship.schema.json",
   "title": "Astronomical Object Relationship",
-  "description": "An explicit, sourced relationship between two project objects.",
+  "description": "An explicit, sourced relationship between two project objects. The domain distinguishes physical relationships from cultural and apparent-sky-pattern associations.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "relationship_id",
-    "subject_object_id",
-    "predicate",
-    "object_object_id",
-    "source_ids"
-  ],
+  "required": ["relationship_id", "subject_object_id", "predicate", "object_object_id", "source_ids"],
   "properties": {
-    "relationship_id": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9._:-]*$"
-    },
-    "subject_object_id": {
-      "type": "string"
-    },
+    "relationship_id": {"type": "string", "pattern": "^[a-z][a-z0-9._:-]*$"},
+    "subject_object_id": {"type": "string"},
     "predicate": {
       "type": "string",
-      "enum": [
-        "orbits",
-        "is_orbited_by",
-        "natural_satellite_of",
-        "member_of",
-        "contains",
-        "gravitationally_bound_to",
-        "located_within",
-        "host_star_of",
-        "observed_by",
-        "measured_relative_to",
-        "part_of_mission",
-        "associated_with",
-        "other"
-      ]
+      "enum": ["orbits", "is_orbited_by", "natural_satellite_of", "member_of", "contains", "gravitationally_bound_to", "located_within", "host_star_of", "observed_by", "measured_relative_to", "part_of_mission", "appears_in_constellation", "part_of_asterism", "culturally_associated_with", "other"]
     },
-    "object_object_id": {
-      "type": "string"
-    },
-    "directionality": {
+    "relationship_domain": {
       "type": "string",
-      "enum": [
-        "directed",
-        "symmetric"
-      ],
-      "default": "directed"
+      "enum": ["physical", "cultural", "apparent_sky_pattern", "observational", "operational", "other"],
+      "description": "Separates physical associations from cultural naming and observer-dependent sky-pattern membership."
     },
-    "valid_time_start": {
-      "type": "string"
-    },
-    "valid_time_end": {
-      "type": "string"
-    },
-    "reference_frame_id": {
-      "type": "string"
-    },
+    "object_object_id": {"type": "string"},
+    "directionality": {"type": "string", "enum": ["directed", "symmetric"], "default": "directed"},
+    "valid_time_start": {"type": "string"},
+    "valid_time_end": {"type": "string"},
+    "reference_frame_id": {"type": "string"},
     "qualifiers": {
       "type": "object",
-      "description": "Predicate-specific context such as orbit type, membership confidence, or system designation."
+      "description": "Predicate-specific context such as orbit type, membership convention, cultural tradition, apparent pattern, or membership confidence."
     },
-    "source_ids": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
-    },
-    "notes": {
-      "type": "string"
-    }
+    "source_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "notes": {"type": "string"}
   }
 }
