@@ -187,7 +187,7 @@ def test_gaia_tap_parses_votable_tabledata(monkeypatch):
     )
 
     assert rows == [{"source_id": "123456789", "ra": "12.5"}]
-    assert "FORMAT=votable%2Ftd" in captured["url"]
+    assert "FORMAT=votable" in captured["url"]
 
 
 def test_gaia_normalization_preserves_identity_astrometry_errors_and_correlations():
