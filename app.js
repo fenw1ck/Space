@@ -506,11 +506,12 @@
 
 
   // The Gaia layer is intentionally independent of the Solar System model.
-  const stellarState = { data: null, selected: null, positions: new Map() };
+  const stellarState = { data: null, selected: null, positions: new Map(), summaries: new Map(), epoch: 2016 };
   const stellarUI = {
     canvas: $("stellar-canvas"), loading: $("stellar-loading"),
     details: $("stellar-details"), list: $("stellar-list"),
     summary: $("stellar-source-summary"), method: $("stellar-method"),
+    epoch: $("stellar-epoch"), epochValue: $("stellar-epoch-value"),
   };
 
   function stellarProject(vector) {
@@ -531,6 +532,34 @@
     const ctx = stellarUI.canvas.getContext("2d");
     ctx.setTransform(dpr,0,0,dpr,0,0);
     return {ctx,width:rect.width,height:rect.height};
+  }
+
+  function stellarSummaryAtEpoch(star, epoch) {
+    const dt = epoch - 2016.0;
+    const states = star.state_samples_pc_pcyr;
+    const count = states.length;
+    const mean = [0,0,0];
+    const projected = new Array(count);
+    const projectedMean = [0,0];
+    for (let i=0;i<count;i++) {
+      const s = states[i];
+      const p = [s[0]+s[3]*dt,s[1]+s[4]*dt,s[2]+s[5]*dt];
+      mean[0]+=p[0]; mean[1]+=p[1]; mean[2]+=p[2];
+      const q = stellarProject(p);
+      projected[i]=[q[0],-q[1]];
+      projectedMean[0]+=q[0]; projectedMean[1]+=-q[1];
+    }
+    for (let k=0;k<3;k++) mean[k]/=count;
+    projectedMean[0]/=count; projectedMean[1]/=count;
+    const cov3 = [[0,0,0],[0,0,0],[0,0,0]];
+    let xx=0,xy=0,yy=0;
+    for (let i=0;i<count;i++) {
+      const s=states[i], dtp=[s[0]+s[3]*dt-mean[0],s[1]+s[4]*dt-mean[1],s[2]+s[5]*dt-mean[2]];
+      for(let r=0;r<3;r++) for(let c=0;c<3;c++) cov3[r][c]+=dtp[r]*dtp[c]/(count-1);
+      const dx=projected[i][0]-projectedMean[0],dy=projected[i][1]-projectedMean[1];
+      xx+=dx*dx/(count-1); xy+=dx*dy/(count-1); yy+=dy*dy/(count-1);
+    }
+    return {mean,cov3,projectedMean,cov2:[[xx,xy],[xy,yy]]};
   }
 
   function renderStellarList() {
@@ -556,17 +585,24 @@
   function renderStellarDetails() {
     const star = stellarState.data.stars.find(item => item.id === stellarState.selected);
     if (!star) return;
+    const current = stellarState.summaries.get(star.id) || stellarSummaryAtEpoch(star,stellarState.epoch);
     const root = stellarUI.details;
     root.innerHTML = "";
     const heading = document.createElement("h3");
     heading.textContent = star.display_name;
     const canonical = document.createElement("p");
-    canonical.textContent = "SIMBAD canonical identity: " + star.canonical_name + " · OID " + star.simbad_oid;
+    canonical.textContent = "SIMBAD identity: " + star.canonical_name + " · OID " + star.simbad_oid;
     const gaia = document.createElement("p");
     gaia.textContent = "Gaia DR3 source_id: " + star.gaia_dr3_source_id;
     const dist = star.distance_posterior;
     const distance = document.createElement("p");
-    distance.textContent = "Bayesian distance: " + fmt(dist.median_pc,4) + " pc (16–84%: " + fmt(dist.q16_pc,4) + "–" + fmt(dist.q84_pc,4) + " pc)";
+    distance.textContent = "Distance posterior: " + fmt(dist.median_pc,5) + " pc (16–84%: " + fmt(dist.q16_pc,5) + "–" + fmt(dist.q84_pc,5) + " pc)";
+    const epochPosition = document.createElement("p");
+    epochPosition.textContent = "ICRS Cartesian at Julian year " + stellarState.epoch + ": (" + current.mean.map(v=>fmt(v,6)).join(", ") + ") pc";
+    const sigma = current.cov3.map((row,i)=>Math.sqrt(Math.max(0,row[i])));
+    const uncertainty = document.createElement("p");
+    uncertainty.className = "stellar-uncertainty-note";
+    uncertainty.textContent = "1σ Cartesian position spread at this epoch: (" + sigma.map(v=>fmt(v,7)).join(", ") + ") pc. Correlations are retained in the sample cloud.";
     const measurements = document.createElement("div");
     measurements.className = "stellar-measurements";
     const labels = {
@@ -590,10 +626,19 @@
       cell.append(name,value);
       measurements.append(cell);
     }
+    const rv = document.createElement("p");
+    rv.className = "stellar-calibration-note";
+    rv.textContent = star.radial_velocity.status === "measured"
+      ? "Radial velocity: " + fmt(star.radial_velocity.value_km_s,4) + " ± " + fmt(star.radial_velocity.uncertainty_km_s,4) + " km/s. Included in the 3D motion samples."
+      : "Radial velocity: unavailable. The display omits the radial component; the resulting epoch path is incomplete in 3D and is not a measured zero velocity.";
+    const zp = document.createElement("p");
+    zp.className = "stellar-calibration-note";
+    const calibration = star.parallax_zero_point;
+    zp.textContent = "Parallax zero point: " + calibration.status.replaceAll("_"," ") +
+      (calibration.zero_point_mas === null ? "" : " (" + fmt(calibration.zero_point_mas,5) + " mas)") +
+      ". Corrected parallax used: " + fmt(star.corrected_parallax_mas,5) + " mas.";
     const frame = document.createElement("p");
-    frame.textContent = "Astrometry: ICRS · J2016.0 · TCB. Proper motion is μRA cos(dec), μDec; no radial motion is inferred for the plotted arrow.";
-    const note = document.createElement("p");
-    note.textContent = star.notes;
+    frame.textContent = "Reference: ICRS · J2016.0 · TCB. Epoch propagation uses constant barycentric space velocity; it does not model Galactic acceleration, binary motion, or light-time effects.";
     const links = document.createElement("p");
     links.className = "source-records";
     links.append(document.createTextNode("Source records: "));
@@ -606,7 +651,7 @@
       a.textContent = source.title;
       links.append(a);
     });
-    root.append(heading,canonical,gaia,distance,measurements,frame,note,links);
+    root.append(heading,canonical,gaia,distance,epochPosition,uncertainty,measurements,rv,zp,frame,links);
   }
 
   function drawStellar() {
@@ -614,9 +659,15 @@
     const {ctx,width,height} = stellarCanvasContext();
     ctx.clearRect(0,0,width,height);
     const stars = stellarState.data.stars;
-    const projected = stars.map(star => stellarProject(star.position_icrs_pc));
-    const maxX = Math.max(...projected.map(p => Math.abs(p[0])),1e-6);
-    const maxY = Math.max(...projected.map(p => Math.abs(p[1])),1e-6);
+    stellarState.summaries.clear();
+    const summaries = stars.map(star => {
+      const summary = stellarSummaryAtEpoch(star,stellarState.epoch);
+      stellarState.summaries.set(star.id,summary);
+      return summary;
+    });
+    const projected = summaries.map(s=>s.projectedMean);
+    const maxX = Math.max(...projected.map(p=>Math.abs(p[0])),1e-6);
+    const maxY = Math.max(...projected.map(p=>Math.abs(p[1])),1e-6);
     const scale = Math.min(width*0.40/maxX,height*0.38/maxY);
     const cx = width/2, cy = height/2;
     ctx.strokeStyle = "rgba(129,160,196,.16)";
@@ -625,66 +676,69 @@
     ctx.beginPath(); ctx.moveTo(cx,16); ctx.lineTo(cx,height-16); ctx.stroke();
     stellarState.positions.clear();
     stars.forEach((star,index) => {
-      const [x,y] = projected[index];
-      const sx = cx + x*scale, sy = cy - y*scale;
+      const summary=summaries[index], x=summary.projectedMean[0], y=summary.projectedMean[1];
+      const sx=cx+x*scale, sy=cy+y*scale;
       stellarState.positions.set(star.id,[sx,sy]);
-      const selected = star.id === stellarState.selected;
-      const radius = selected ? 6 : 4;
-      // Proper-motion vector over 1,000 years, in the same pc coordinate system.
-      const vector = stellarProject(star.proper_motion.display_vector_pc);
-      const ex = sx + vector[0]*scale, ey = sy - vector[1]*scale;
-      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey);
-      ctx.strokeStyle = selected ? "rgba(255,210,122,.95)" : "rgba(142,176,214,.55)";
-      ctx.lineWidth = selected ? 1.6 : 1;
-      ctx.stroke();
-      const angle = Math.atan2(ey-sy,ex-sx);
-      ctx.beginPath();
-      ctx.moveTo(ex,ey);
-      ctx.lineTo(ex-5*Math.cos(angle-.45),ey-5*Math.sin(angle-.45));
-      ctx.lineTo(ex-5*Math.cos(angle+.45),ey-5*Math.sin(angle+.45));
-      ctx.closePath();
-      ctx.fillStyle = selected ? "#ffd27a" : "#8eb0d6";
-      ctx.fill();
-      ctx.beginPath(); ctx.arc(sx,sy,radius,0,Math.PI*2);
-      ctx.fillStyle = selected ? "#ffd27a" : "#b8d4f0";
-      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = selected ? 14 : 6; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.font = selected ? "600 12px system-ui" : "10px system-ui";
-      ctx.fillStyle = selected ? "#ffffff" : "#bdcce0";
+      const selected=star.id===stellarState.selected;
+      if(selected) {
+        const a=summary.cov2[0][0], b=summary.cov2[0][1], d=summary.cov2[1][1];
+        const trace=a+d, root=Math.sqrt(Math.max(0,(a-d)*(a-d)+4*b*b));
+        const l1=Math.max(0,(trace+root)/2), l2=Math.max(0,(trace-root)/2);
+        const angle=.5*Math.atan2(2*b,a-d);
+        ctx.save(); ctx.translate(sx,sy); ctx.rotate(angle);
+        ctx.beginPath(); ctx.ellipse(0,0,Math.max(.8,Math.sqrt(l1)*scale),Math.max(.8,Math.sqrt(l2)*scale),0,0,Math.PI*2);
+        ctx.strokeStyle="rgba(255,210,122,.9)"; ctx.lineWidth=1.3; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(sx,sy,selected?6:4,0,Math.PI*2);
+      ctx.fillStyle=selected?"#ffd27a":"#b8d4f0";
+      ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=selected?14:6; ctx.fill(); ctx.shadowBlur=0;
+      ctx.font=selected?"600 12px system-ui":"10px system-ui";
+      ctx.fillStyle=selected?"#ffffff":"#bdcce0";
       ctx.fillText(star.display_name,sx+8,sy-7);
     });
-    ctx.fillStyle = "#8fa5be";
-    ctx.font = "9px ui-monospace,monospace";
-    ctx.fillText("ICRS Cartesian · pc · proper-motion direction (1 kyr)",12,height-12);
+    ctx.fillStyle="#8fa5be";
+    ctx.font="9px ui-monospace,monospace";
+    ctx.fillText("ICRS Cartesian · pc · epoch " + stellarState.epoch + " · selected 1σ projected ellipse",12,height-12);
   }
 
   async function initStellarExplorer() {
     try {
-      const response = await fetch("./data/stellar-playback.json",{cache:"no-cache"});
-      if (!response.ok) throw new Error("Stellar browser artifact unavailable (HTTP " + response.status + ").");
-      stellarState.data = await response.json();
-      if (stellarState.data.stars.length !== 10) throw new Error("Expected ten curated stellar records.");
-      stellarState.selected = stellarState.data.stars[0].id;
+      const response=await fetch("./data/stellar-playback.json",{cache:"no-cache"});
+      if(!response.ok) throw new Error("Stellar browser artifact unavailable (HTTP "+response.status+").");
+      stellarState.data=await response.json();
+      if(stellarState.data.stars.length!==10) throw new Error("Expected ten curated stellar records.");
+      stellarState.selected=stellarState.data.stars[0].id;
+      stellarState.epoch=Number(stellarUI.epoch.value);
       renderStellarList();
-      renderStellarDetails();
       drawStellar();
-      stellarUI.summary.textContent = stellarState.data.stars.length + " stars · " + stellarState.data.sources.length + " linked provenance records · independent of Solar System trajectories.";
-      const model = stellarState.data.distance_model;
-      stellarUI.method.textContent = model.method + "; " + model.likelihood + ". Prior scale length: " + model.prior_scale_length_pc + " pc. " + model.parallax_zero_point + " " + model.limitations;
+      renderStellarDetails();
+      stellarUI.summary.textContent=stellarState.data.stars.length+" stars · "+stellarState.data.sources.length+" linked provenance records · "+stellarState.data.uncertainty_model.sample_count+" correlated posterior samples per star.";
+      const motion=stellarState.data.epoch_motion_model;
+      const zp=stellarState.data.parallax_zero_point_model;
+      stellarUI.method.textContent=stellarState.data.uncertainty_model.method+". "+motion.method+" "+motion.limitations+" Parallax calibration: "+zp.reference+"; valid-domain-only correction; no extrapolation. "+stellarState.data.uncertainty_model.limitations;
       stellarUI.loading.classList.add("hidden");
-      stellarUI.canvas.addEventListener("click",event => {
-        const rect = stellarUI.canvas.getBoundingClientRect();
-        const x = event.clientX-rect.left, y = event.clientY-rect.top;
-        let nearest = null, distance = Infinity;
-        for (const [id,[px,py]] of stellarState.positions) {
-          const d = Math.hypot(x-px,y-py);
-          if (d < distance) { distance=d; nearest=id; }
+      stellarUI.epoch.addEventListener("input",()=>{
+        stellarState.epoch=Number(stellarUI.epoch.value);
+        stellarUI.epochValue.value=String(stellarState.epoch);
+        stellarUI.epochValue.textContent=String(stellarState.epoch);
+        drawStellar();
+        renderStellarDetails();
+      });
+      stellarUI.canvas.addEventListener("click",event=>{
+        const rect=stellarUI.canvas.getBoundingClientRect();
+        const x=event.clientX-rect.left,y=event.clientY-rect.top;
+        let nearest=null,distance=Infinity;
+        for(const [id,[px,py]] of stellarState.positions) {
+          const d=Math.hypot(x-px,y-py);
+          if(d<distance){distance=d;nearest=id;}
         }
-        if (nearest && distance < 24) selectStar(nearest);
+        if(nearest&&distance<24) selectStar(nearest);
       });
       window.addEventListener("resize",drawStellar);
     } catch(error) {
-      stellarUI.loading.textContent = "Stellar viewer failed: " + (error?.message || String(error));
-      stellarUI.summary.textContent = "Stellar browser artifact unavailable; Solar System viewer remains independent.";
+      stellarUI.loading.textContent="Stellar viewer failed: "+(error?.message||String(error));
+      stellarUI.summary.textContent="Stellar browser artifact unavailable; Solar System viewer remains independent.";
       console.error(error);
     }
   }
