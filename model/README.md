@@ -110,3 +110,15 @@ The daily catalog provides the broad planetary trajectory. Daily samples do not 
 For display between sampled epochs, `src/space_model/trajectory.py` implements cubic-Hermite interpolation from position and velocity at adjacent epochs. It returns exact source states at sampled epochs, refuses extrapolation, and labels interpolated results as display-only values. It does not create or overwrite scientific source measurements.
 
 The corresponding commands are documented in [Data tools](../tools/README.md). The source API settings are documented by [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html).
+
+## Stellar astrometry: Gaia DR3
+
+The initial stellar adapter in `src/space_model/sources/gaia_dr3.py` resolves named objects through SIMBAD cross-identifications, then retrieves exact Gaia DR3 source IDs from the ESA archive. SIMBAD is identity provenance only; the astrometric measurements come from Gaia. Ambiguous or missing cross-identifications are rejected rather than replaced by a nearest-neighbour guess.
+
+Gaia DR3 positions, parallax, and proper motion are stored at reference epoch J2016.0 (TCB) in ICRS. The right-ascension parameter is the local tangent-plane component alpha*cos(dec); its formal error is therefore stored in milliarcseconds with its definition made explicit. Parallax and proper-motion errors retain their native units. Gaia's ten pairwise astrometric correlation coefficients are preserved across the five astrometric measurements.
+
+The measurement uncertainty object therefore supports an optional `unit` independent of the measurement's value unit, and an optional `correlations` map of dimensionless coefficients in [-1, 1]. This is necessary for measurements such as right ascension in degrees with a formal alpha*cos(dec) error in milliarcseconds, and for preserving the joint covariance information of a Gaia astrometric solution.
+
+The published Gaia DR3 parallax zero point is documented but not automatically corrected. A distance is not produced by blindly calculating 1/parallax; a later distance inference must explicitly model parallax uncertainty, zero-point treatment, and any prior assumptions. Optional radial velocity is included only when Gaia DR3 publishes it.
+
+The Gaia validator requires a complete five-parameter astrometric group for each star, the documented ICRS/J2016.0/TCB frame, component-specific units, formal uncertainty units, and traceable Gaia dataset provenance. These checks establish structural consistency, not independent scientific validation of the Gaia solution.
