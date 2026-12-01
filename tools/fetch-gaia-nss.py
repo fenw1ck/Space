@@ -26,6 +26,12 @@ TABLES = (
     "nss_non_linear_spectro",
     "nss_vim_fl",
 )
+GAIA_SOURCE_TABLE = "gaia_source"
+GAIA_SOURCE_COLUMNS = (
+    "source_id,ra,dec,ref_epoch,parallax,pmra,pmdec,radial_velocity,"
+    "ruwe,astrometric_excess_noise,visibility_periods_used,"
+    "duplicated_source,phot_variable_flag"
+)
 
 
 def sample_source_ids(catalog: dict[str, Any]) -> list[str]:
@@ -55,11 +61,12 @@ def parse_csv_rows(payload: str, expected_ids: set[str]) -> list[dict[str, str |
 
 
 def query_table(table: str, source_ids: list[str], opener: Callable[..., Any] = urlopen) -> list[dict[str, str | None]]:
-    if table not in TABLES:
-        raise ValueError(f"Unsupported Gaia NSS table: {table}")
+    if table not in (*TABLES, GAIA_SOURCE_TABLE):
+        raise ValueError(f"Unsupported Gaia DR3 table: {table}")
     ids = set(source_ids)
+    columns = GAIA_SOURCE_COLUMNS if table == GAIA_SOURCE_TABLE else "*"
     adql = (
-        "SELECT * FROM gaiadr3." + table +
+        "SELECT " + columns + " FROM gaiadr3." + table +
         " WHERE source_id IN (" + ",".join(source_ids) + ")"
     )
     form = urlencode({
@@ -110,6 +117,12 @@ def build_crossmatch(
             "tables": {table: [] for table in TABLES},
         }
 
+    gaia_source_rows = fetcher(GAIA_SOURCE_TABLE, source_ids)
+    source_rows_by_id = {str(row["source_id"]): row for row in gaia_source_rows}
+    if len(source_rows_by_id) != len(source_ids):
+        missing = sorted(set(source_ids) - set(source_rows_by_id))
+        raise ValueError(f"Gaia DR3 gaia_source identity check failed; missing source IDs: {missing}")
+
     table_summaries = {}
     for table in TABLES:
         rows = fetcher(table, source_ids)
@@ -133,6 +146,12 @@ def build_crossmatch(
         "source_catalog": "data/stellar-catalog.json",
         "source_id_count": len(source_ids),
         "source_ids": source_ids,
+        "gaia_source_identity_check": {
+            "table": "gaiadr3.gaia_source",
+            "query_status": "complete",
+            "matched_source_count": len(source_rows_by_id),
+            "rows_by_source_id": source_rows_by_id,
+        },
         "tables": table_summaries,
         "objects": [objects_by_source[sid] for sid in source_ids],
         "interpretation_policy": {
@@ -144,7 +163,7 @@ def build_crossmatch(
         "provenance": {
             "archive": "ARI Gaia TAP service (Gaia DR3 mirror)",
             "tables": [f"gaiadr3.{table}" for table in TABLES],
-            "query_method": "SELECT * with exact source_id IN (...) predicate; all returned columns and rows retained",
+            "query_method": "Exact source_id IN (...) predicate; all NSS columns and rows retained; a limited Gaia source identity/quality query verifies all ten IDs in the same mirror",
             "documentation": "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/",
             "query_service": "https://gaia.ari.uni-heidelberg.de/tap",
         },
