@@ -235,6 +235,49 @@
     return { ctx, width: rect.width, height: rect.height };
   }
 
+  function drawSunBarycenterInset(ctx, view, width) {
+    const sun = view.bodies.find((body) => body.id === "sol");
+    if (!sun || sun.states.length < 2) return;
+    const boxW = Math.min(158, Math.max(126, width * 0.42));
+    const boxH = 124;
+    const x0 = width - boxW - 12;
+    const y0 = 12;
+    const pad = 15;
+    const points = sun.states.map((row) => project(row.slice(1,4)));
+    const maxRadius = Math.max(1e-12, ...points.map(([x,y]) => Math.hypot(x,y)));
+    const insetScale = (boxH - 2*pad) * 0.43 / maxRadius;
+    const cx = x0 + boxW/2;
+    const cy = y0 + boxH/2 + 4;
+    ctx.fillStyle = "rgba(7,15,28,.94)";
+    ctx.fillRect(x0,y0,boxW,boxH);
+    ctx.strokeStyle = "rgba(142,176,214,.5)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0+.5,y0+.5,boxW-1,boxH-1);
+    ctx.beginPath();
+    points.forEach(([px,py],i) => {
+      const sx=cx+px*insetScale, sy=cy-py*insetScale;
+      if(i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy);
+    });
+    ctx.strokeStyle = "rgba(255,210,122,.82)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,2.2,0,Math.PI*2);
+    ctx.fillStyle = "#a8bdd4"; ctx.fill();
+    const current=sample(sun,state.jd);
+    if(current) {
+      const [px,py]=project(current.position);
+      ctx.beginPath(); ctx.arc(cx+px*insetScale,cy-py*insetScale,4,0,Math.PI*2);
+      ctx.fillStyle=COLORS.sun; ctx.shadowColor=COLORS.sun; ctx.shadowBlur=8; ctx.fill(); ctx.shadowBlur=0;
+    }
+    const ratio=insetScale/Math.max(state.canvasScale,1e-12);
+    ctx.fillStyle="#e3edf8";
+    ctx.font="600 9px system-ui";
+    ctx.fillText("SUN / SSB · MAGNIFIED",x0+8,y0+12);
+    ctx.fillStyle="#8fa5be";
+    ctx.font="8px system-ui";
+    ctx.fillText("independent scale · ×"+Math.round(ratio),x0+8,y0+boxH-7);
+  }
+
   function draw() {
     if (!state.data) return;
     const {ctx,width,height} = setupCanvas();
@@ -287,6 +330,7 @@
     const originLabel = state.mode==="ssb" ? "SSB" : state.mode==="heliocentric" ? "SUN" : view.parent_name.toUpperCase();
     ctx.fillStyle="#90a8c2"; ctx.font="10px ui-monospace,monospace";
     ctx.fillText(originLabel,centerX+8,centerY+15);
+    if (state.mode === "ssb") drawSunBarycenterInset(ctx, view, width);
     ui.epoch.textContent = formatJD(state.jd);
   }
 
