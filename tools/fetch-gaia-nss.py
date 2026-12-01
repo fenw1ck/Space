@@ -62,17 +62,32 @@ def query_table(table: str, source_ids: list[str], opener: Callable[..., Any] = 
         "SELECT * FROM gaiadr3." + table +
         " WHERE source_id IN (" + ",".join(source_ids) + ")"
     )
-    url = TAP_SYNC + "?" + urlencode({
+    form = urlencode({
         "REQUEST": "doQuery",
         "LANG": "ADQL",
         "FORMAT": "csv",
         "QUERY": adql,
-    })
-    request = Request(url, headers={"User-Agent": "fenw1ck-Space/stellar-nss-crossmatch"})
+        "MAXREC": "100000",
+    }).encode("ascii")
+    request = Request(
+        TAP_SYNC,
+        data=form,
+        headers={
+            "User-Agent": "fenw1ck-Space/stellar-nss-crossmatch",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "text/csv",
+        },
+        method="POST",
+    )
     with opener(request, timeout=120) as response:
         payload = response.read().decode("utf-8-sig")
-    if payload.lstrip().startswith("<"):
-        raise RuntimeError(f"Gaia TAP returned a non-CSV response for {table}")
+        content_type = response.headers.get("Content-Type", "")
+    if payload.lstrip().startswith("<") or "csv" not in content_type.lower():
+        excerpt = " ".join(payload[:500].split())
+        raise RuntimeError(
+            f"Gaia TAP returned a non-CSV response for {table} "
+            f"(Content-Type={content_type!r}): {excerpt}"
+        )
     return parse_csv_rows(payload, ids)
 
 
