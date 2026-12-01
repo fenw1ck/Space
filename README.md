@@ -311,3 +311,10 @@ A first release is successful when a learner can:
 - Distinguish established findings from active research questions and unsupported speculation.
 
 The project should expand only when the scientific data, provenance, and explanatory material are strong enough to support the next level of detail.
+
+
+## Initial astronomical data model
+
+The first renderer-independent data model is in [`model/`](model/README.md). It separates object identity, measurements, relationships, scientific sources, and reference frames. This keeps multiple measurements and their methods, uncertainties, epochs, and provenance intact rather than collapsing them into a single unqualified value.
+
+The schemas are an initial foundation, not a populated or scientifically validated catalog. The Solar System example is structural only; numerical measurements and production source records will be added after the source and validation workflow is established.
