@@ -139,7 +139,7 @@ def test_gaia_tap_adds_documented_aip_token_when_configured(monkeypatch):
             return False
 
         def read(self):
-            return b"source_id\\n123\\n"
+            return b"source_id\n123\n"
 
     def fake_urlopen(request, timeout=60):
         captured["authorization"] = request.get_header("Authorization")
