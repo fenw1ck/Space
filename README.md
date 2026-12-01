@@ -341,3 +341,16 @@ space-data fetch-sbdb Eros --into data/catalog.json
 The SBDB adapter preserves JPL identifiers, element names, units, orbit epoch, source URL, retrieval time, and reported uncertainties. It does not infer missing values. See [Data tools](tools/README.md) and the [JPL SBDB API documentation](https://ssd-api.jpl.nasa.gov/doc/sbdb.html).
 
 Automated tests run on pushes and pull requests through [GitHub Actions](.github/workflows/python-tests.yml).
+
+
+### Solar System state vectors
+
+The JPL Horizons adapter imports geometric Cartesian state vectors for the Sun, planets, Moon, and Pluto relative to the Solar System barycenter. The coordinate frame is ICRF, the time scale is TDB, and the output units are AU and AU/day. These settings are explicit in the request and retained in source provenance.
+
+For a first one-week daily sample:
+
+```bash
+space-data fetch-solar-system --start 2026-12-01 --stop 2026-12-08 --step "1 d"
+```
+
+The command fetches all 11 targets, validates the combined data, and writes only after the complete batch passes. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
