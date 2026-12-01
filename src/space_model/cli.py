@@ -8,7 +8,7 @@ from pathlib import Path
 from .ingest import merge_bundles, read_bundle, write_bundle
 from .validation import validate_bundle, validate_file
 from .sources.jpl_sbdb import fetch_sbdb, normalize_sbdb
-from .sources.jpl_horizons import fetch_vectors, normalize_vectors, SOLAR_SYSTEM_TARGETS, SYSTEM_DYNAMICS_TARGETS
+from .sources.jpl_horizons import fetch_vectors, normalize_vectors, SOLAR_SYSTEM_TARGETS, SYSTEM_DYNAMICS_TARGETS, FAST_MOON_DYNAMICS_TARGETS
 from .dynamics import derive_relative_states
 
 
@@ -64,6 +64,15 @@ def main() -> int:
     dynamics_parser.add_argument("--stop", required=True, help="Stop time accepted by Horizons")
     dynamics_parser.add_argument("--step", default="1 d", help="Output interval, e.g. '1 d' or '1 h'")
     dynamics_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
+
+    moon_parser = subparsers.add_parser(
+        "fetch-moon-dynamics",
+        help="Import hourly vectors for rapidly orbiting moons and derive their parent-relative trajectories",
+    )
+    moon_parser.add_argument("--start", required=True, help="Start time accepted by Horizons")
+    moon_parser.add_argument("--stop", required=True, help="Stop time accepted by Horizons")
+    moon_parser.add_argument("--step", default="1 h", help="High-cadence interval, e.g. '1 h'")
+    moon_parser.add_argument("--into", type=Path, default=Path("data/moon-dynamics-hourly.json"))
 
     args = parser.parse_args()
     schema_dir = args.root / "model" / "schema"
@@ -126,6 +135,28 @@ def main() -> int:
                     f"Imported {len(SYSTEM_DYNAMICS_TARGETS)} bodies; "
                     f"validated {raw_count} barycentric and {derived_count} parent-relative "
                     f"measurements across {len(merged['sources'])} source records into {args.into}"
+                )
+                return 0
+        elif args.action == "fetch-moon-dynamics":
+            if args.into.exists():
+                merged = read_bundle(args.into)
+            else:
+                merged = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            for target in FAST_MOON_DYNAMICS_TARGETS:
+                response = fetch_vectors(target["command"], args.start, args.stop, args.step, "500@0")
+                incoming = normalize_vectors(response, target["object_id"], target["name"], target["object_type"])
+                merged = merge_bundles(merged, incoming)
+            derived = derive_relative_states(merged)
+            merged = merge_bundles(merged, derived)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                raw_count = sum(1 for m in merged["measurements"] if m.get("reference_frame_id") == "jpl-horizons-ssb-icrf-tdb")
+                derived_count = len(merged["measurements"]) - raw_count
+                print(
+                    f"Imported {len(FAST_MOON_DYNAMICS_TARGETS)} high-cadence bodies; "
+                    f"validated {raw_count} barycentric and {derived_count} parent-relative "
+                    f"measurements into {args.into}"
                 )
                 return 0
         else:
