@@ -14,8 +14,10 @@ on:
       - "tools/validate-stellar-references.py"
       - "tools/fetch-gaia-nss.py"
       - "tools/review-stellar-nss.py"
+      - "tools/review-stellar-dynamics.py"
       - "data/stellar-nss-crossmatch.json"
       - "data/stellar-nss-review.json"
+      - "data/stellar-dynamics-review.json"
       - ".github/workflows/stellar-browser-data.yml"
       - "pyproject.toml"
   workflow_dispatch:
@@ -37,6 +39,23 @@ jobs:
         run: python tools/fetch-gaia-nss.py
       - name: Build conservative NSS scientific review
         run: python tools/review-stellar-nss.py
+      - name: Build non-NSS stellar dynamics review
+        run: python tools/review-stellar-dynamics.py
+      - name: Validate non-NSS dynamics review invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/stellar-dynamics-review.json").read_text())
+          assert report["sample_size"] == 10
+          assert report["sample_expansion_permitted"] is False
+          assert report["propagation_changed"] is False
+          assert report["high_ruwe_targets"]["epsilon_eridani"]["corrected_flux_excess"]["sigma_gate_applicable"] is False
+          assert report["high_ruwe_targets"]["tau_ceti"]["corrected_flux_excess"]["sigma_gate_applicable"] is False
+          assert report["proxima_wide_orbit"]["decision"] == "negligible_for_parsec_scale_playback"
+          assert report["sixty_one_cygni"]["orbit_review"]["status"] == "not_validated_for_propagation"
+          print("Validated C* applicability, conservative Proxima curvature bound, and fail-closed 61 Cyg orbit status.")
+          PY
       - name: Validate complete NSS table coverage
         run: |
           python - <<'PY'
@@ -99,7 +118,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git add data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json
+          git add data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json data/stellar-dynamics-review.json
           if git diff --cached --quiet; then
             echo "Stellar browser artifact is already current."
             exit 0
