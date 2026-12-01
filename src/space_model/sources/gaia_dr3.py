@@ -16,7 +16,9 @@ from urllib.request import Request, urlopen
 from typing import Any
 
 SIMBAD_TAP_URL = "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
-GAIA_TAP_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
+# STScI hosts a Gaia DR3 copy and provides a stable TAP endpoint. The release
+# and measurement semantics remain Gaia DR3; the mirror is recorded in provenance.
+GAIA_TAP_URL = "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync"
 GAIA_RELEASE = "Gaia DR3"
 GAIA_REFERENCE_EPOCH = "J2016.0"
 GAIA_FRAME_ID = "gaia-dr3-icrs-j2016-tcb"
@@ -298,7 +300,7 @@ def normalize_gaia_star(
         "source_id": gaia_source_id,
         "source_type": "dataset",
         "title": f"{GAIA_RELEASE} astrometry: {designation}",
-        "responsible_institution": "European Space Agency; Gaia Data Processing and Analysis Consortium",
+        "responsible_institution": "Space Telescope Science Institute MAST (Gaia DR3 mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
         "release_date": "2022-06-13",
         "accessed_at": timestamp,
         "uri": gaia_query_url or "https://gea.esac.esa.int/archive/",
@@ -308,6 +310,7 @@ def normalize_gaia_star(
         "peer_review_status": "not_applicable",
         "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
         "notes": (
+            "Numerical rows were retrieved from the STScI MAST-hosted copy of Gaia DR3. "
             "Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. "
             "Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point "
             "bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. "
