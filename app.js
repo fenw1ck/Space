@@ -435,7 +435,7 @@
       state.data=await response.json();
       populateParents();
       for(const element of [ui.date,ui.timeline,ui.play,ui.back,ui.forward,ui.speed,ui.magnification,ui.parentSelect]) element.disabled=false;
-      ui.sourceSummary.textContent=state.data.sources.length+" JPL Horizons query records are linked to the imported trajectory datasets. Daily planetary series and hourly inner-moon series are kept separate.";
+      ui.sourceSummary.textContent=state.data.sources.length+" JPL Horizons query records are linked to the imported trajectory datasets. Monthly barycentric and heliocentric series, daily outer-moon series, and hourly inner-moon series remain separately sampled.";
       state.jd=0;
       updateView(true);
       ui.loading.classList.add("hidden");
