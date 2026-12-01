@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -68,6 +69,15 @@ def test_epoch_propagation_uses_3d_velocity_samples_and_radial_velocity_status()
     # A 0 +/- 0 placeholder is not treated as a measured zero radial velocity.
     wolf = next(item for item in artifact["stars"] if item["display_name"] == "Wolf 359")
     assert wolf["radial_velocity"]["status"] == "unavailable"
+
+
+def test_artifact_records_exact_canonical_source_bundle_fingerprint():
+    bundle = source_bundle()
+    artifact = MODULE.build_stellar_playback(bundle)
+    expected = hashlib.sha256(
+        json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    assert artifact["source_bundle_sha256"] == expected
 
 
 def test_builder_output_is_deterministic():
