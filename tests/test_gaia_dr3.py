@@ -123,9 +123,36 @@ def test_gaia_fetch_uses_official_esa_dr3_table_and_exact_source_ids(monkeypatch
     rows, _ = gaia_dr3.fetch_gaia_dr3_sources([SOURCE_ID])
 
     assert rows[0]["source_id"] == SOURCE_ID
-    assert captured["endpoint"] == "https://gaia-backend.ari.uni-heidelberg.de/tap/sync"
+    assert captured["endpoint"] == "https://gaia.aip.de/tap/sync"
     assert "FROM gaiadr3.gaia_source" in captured["query"]
     assert f"WHERE source_id IN ({SOURCE_ID})" in captured["query"]
+
+
+def test_gaia_tap_adds_documented_aip_token_when_configured(monkeypatch):
+    captured = {}
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"source_id\\n123\\n"
+
+    def fake_urlopen(request, timeout=60):
+        captured["authorization"] = request.get_header("Authorization")
+        return FakeResponse()
+
+    monkeypatch.setenv("GAIA_AIP_TOKEN", "test-token")
+    monkeypatch.setattr(gaia_dr3, "urlopen", fake_urlopen)
+    rows, _ = gaia_dr3._tap_csv(
+        gaia_dr3.GAIA_TAP_URL, "SELECT source_id FROM gaiadr3.gaia_source"
+    )
+
+    assert rows == [{"source_id": "123"}]
+    assert captured["authorization"] == "Token test-token"
 
 
 def test_gaia_normalization_preserves_identity_astrometry_errors_and_correlations():
