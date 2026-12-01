@@ -92,3 +92,8 @@ def test_long_baseline_cycle_replaces_short_barycentric_window():
     assert barycentric["sample_interval"] == "30 d"
     assert all(len(body["states"]) == 3 for body in barycentric["bodies"])
     assert {body["id"] for body in barycentric["bodies"]} == {"sol", "earth", "jupiter"}
+    heliocentric = result["views"]["heliocentric"]
+    assert heliocentric["sample_interval"] == "30 d"
+    jupiter = next(body for body in heliocentric["bodies"] if body["id"] == "jupiter")
+    assert len(jupiter["states"]) == 3
+    assert jupiter["states"][0][1] == 20.0
