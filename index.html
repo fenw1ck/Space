@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the motion of the Sun, planets, and moons using reproducible NASA/JPL Horizons ephemeris data.">
+  <meta name="theme-color" content="#080e1b">
+  <title>Solar System Motion — Space</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./">SPACE <span>/ SOLAR SYSTEM LAB</span></a>
+    <a class="repo-link" href="https://github.com/fenw1ck/Space" target="_blank" rel="noreferrer">Data and model repository ↗</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">INTERACTIVE EPHEMERIS EXPLORER</p>
+      <h1>Nothing in the Solar System is standing still.</h1>
+      <p class="lede">Explore the Sun, planets, and moons in different reference frames. Every path is built from JPL Horizons state vectors; the selected frame, time scale, and visual magnification are stated explicitly.</p>
+    </section>
+
+    <section class="workspace" aria-label="Solar System trajectory explorer">
+      <div class="visual-column">
+        <div class="mode-bar" role="group" aria-label="Reference frame">
+          <button class="mode-button active" data-mode="ssb" aria-pressed="true">Barycentric</button>
+          <button class="mode-button" data-mode="heliocentric" aria-pressed="false">Heliocentric</button>
+          <button class="mode-button" data-mode="planet_centered" aria-pressed="false">Planet-centered</button>
+        </div>
+
+        <div class="scene-heading">
+          <div>
+            <p class="eyebrow" id="scene-kicker">REFERENCE FRAME 01</p>
+            <h2 id="scene-title">Solar System barycentric</h2>
+          </div>
+          <span class="frame-chip" id="frame-chip">SSB origin · ICRF</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="orbit-canvas" aria-label="Interactive projected trajectories of Solar System bodies. Select a body to inspect its position."></canvas>
+          <div class="loading" id="loading">Loading imported Horizons trajectories…</div>
+          <div class="canvas-legend" id="canvas-legend">
+            <span><i class="dot sun"></i>Sun</span>
+            <span><i class="dot planet"></i>Planets</span>
+            <span><i class="dot moon"></i>Moons</span>
+            <span><i class="line-key"></i>Sampled path</span>
+          </div>
+          <div class="projection-note">Oblique 2D projection of 3D ICRF coordinates · marker sizes are symbolic</div>
+        </div>
+
+        <div class="time-panel">
+          <div class="time-topline">
+            <label for="date-input">Calendar date <span id="time-standard-label">· TDB ephemeris</span></label>
+            <input id="date-input" type="date" disabled>
+          </div>
+          <div class="timeline-row">
+            <button class="transport" id="step-back" aria-label="Step backward" disabled>−1</button>
+            <button class="play-button" id="play-button" aria-label="Play" disabled>▶ Play</button>
+            <button class="transport" id="step-forward" aria-label="Step forward" disabled>+1</button>
+            <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Time position" disabled>
+            <span class="epoch-readout" id="epoch-readout">—</span>
+          </div>
+          <div class="time-bottomline">
+            <span id="range-start">—</span>
+            <label class="speed-control" for="speed-select">Playback
+              <select id="speed-select" disabled>
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="5">5×</option>
+                <option value="10">10×</option>
+              </select>
+            </label>
+            <span id="range-end">—</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector">
+        <div class="inspector-section">
+          <p class="eyebrow">VIEW SETTINGS</p>
+          <div class="field" id="parent-field" hidden>
+            <label for="parent-select">Planetary system</label>
+            <select id="parent-select" disabled></select>
+          </div>
+          <div class="field">
+            <label for="magnification">View magnification <output id="magnification-value">1.0×</output></label>
+            <input id="magnification" type="range" min="0.5" max="4" value="1" step="0.1" disabled>
+            <p class="field-note">Changes camera zoom only. Relative distances are not stretched or compressed.</p>
+          </div>
+        </div>
+
+        <div class="inspector-section object-section">
+          <p class="eyebrow">SELECTED OBJECT</p>
+          <div id="object-details" class="object-details">
+            <h3>Choose a body</h3>
+            <p>Select a point in the diagram or a name in the list to inspect its state vector.</p>
+          </div>
+          <div id="body-list" class="body-list" aria-label="Objects in this view"></div>
+        </div>
+
+        <div class="inspector-section">
+          <p class="eyebrow">MODEL AND PROVENANCE</p>
+          <div class="model-facts">
+            <div><span>Position</span><strong>AU</strong></div>
+            <div><span>Velocity</span><strong>AU / day</strong></div>
+            <div><span>Axes</span><strong>ICRF</strong></div>
+            <div><span>Time standard</span><strong>TDB</strong></div>
+            <div><span>Interpolation</span><strong>Cubic Hermite</strong></div>
+          </div>
+          <p class="field-note" id="source-summary">Source records loading…</p>
+          <a class="source-link" href="https://ssd.jpl.nasa.gov/api/horizons.html" target="_blank" rel="noreferrer">JPL Horizons API documentation ↗</a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="explanation">
+      <article>
+        <p class="eyebrow">01 / BARYCENTRIC</p>
+        <h2>The Sun moves too.</h2>
+        <p>The Solar System barycenter is the center of mass of the Sun and all the Solar System's bodies. It is not permanently located at the Sun's center. The Sun's position changes as the planets move, especially the massive outer planets.</p>
+      </article>
+      <article>
+        <p class="eyebrow">02 / HELIOCENTRIC</p>
+        <h2>Change the origin, not the physics.</h2>
+        <p>In a heliocentric frame, the Sun is the coordinate origin and planets move relative to it. The Sun's barycentric motion is shown in the barycentric view; a coordinate origin cannot simultaneously be fixed at the Sun and display its motion relative to the barycenter.</p>
+      </article>
+      <article>
+        <p class="eyebrow">03 / PLANET-CENTERED</p>
+        <h2>Zoom into a moon system.</h2>
+        <p>Moon trajectories use planet-centered state vectors. Hourly samples are used for the Earth, Mars, Jupiter, and Saturn systems; daily samples are used where hourly coverage is not yet available.</p>
+      </article>
+    </section>
+
+    <footer class="site-footer">
+      <p>Scientific source: NASA/JPL Horizons · Geometric vectors · ICRF axes · TDB epochs · No light-time correction</p>
+      <p>Interpolated positions are for continuous display only. They are not additional Horizons measurements. The plotted view is a projection; point sizes are not to scale.</p>
+    </footer>
+  </main>
+</body>
+</html>
