@@ -88,7 +88,8 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
         },
     )
     body = None
-    last_error = None
+    last_error: Exception | None = None
+    last_detail: str | None = None
     for attempt in range(3):
         try:
             with urlopen(request, timeout=timeout) as response:
@@ -104,11 +105,14 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
                 error_body = ""
             if error_body:
                 detail = f"{detail}: {error_body[:1200]}"
-            last_error = detail
+            last_error = exc
+            last_detail = detail
             if attempt < 2:
                 time.sleep(2 ** attempt)
     if body is None:
-        raise GaiaDR3Error(f"Could not query astronomical TAP service {endpoint}: {last_error}") from last_error
+        raise GaiaDR3Error(
+            f"Could not query astronomical TAP service {endpoint}: {last_detail or last_error}"
+        ) from last_error
     if body.lstrip().startswith("ERROR") or ("QUERY_STATUS" in body[:500] and "ERROR" in body[:500]) or "<html" in body[:500].lower():
         raise GaiaDR3Error(f"TAP query failed at {endpoint}: {body[:500]}")
     try:
