@@ -222,8 +222,10 @@ def _sample_state(
 
     ra = float(rows["ra"]["value"]) + draws[:, 0] / max(math.cos(math.radians(float(rows["dec"]["value"]))), 1e-8) / 3_600_000.0
     dec = float(rows["dec"]["value"]) + draws[:, 1] / 3_600_000.0
-    pmra = float(rows["pmra"]["value"]) + draws[:, 2]
-    pmdec = float(rows["pmdec"]["value"]) + draws[:, 3]
+    # Conditional draws for proper motion are absolute parameter samples;
+    # only the position components above are offsets from their catalog values.
+    pmra = draws[:, 2]
+    pmdec = draws[:, 3]
 
     if radial_velocity is None:
         rv_draws = np.zeros(STATE_SAMPLE_COUNT)
