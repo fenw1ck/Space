@@ -1,0 +1,313 @@
+# Space — Project Notes
+
+## Project purpose
+
+Build an evidence-led, interactive learning environment in which learners can explore the known universe and understand **why scientists think it works the way it does**.
+
+This is not a science-fiction universe simulator, a speculative alien-life forum, or a collection of attractive but ungrounded space images. Its purpose is to connect scientific models to observations, measurements, physical laws, assumptions, uncertainties, and the history of how explanations have changed.
+
+The guiding question for each subject:
+
+> What do we observe, how do we measure it, what model explains it, what assumptions does that model use, and what evidence could challenge or refine it?
+
+## Website structure
+
+The proposed site has five main learning tabs.
+
+### 1. Interactive universe
+
+A navigable, layered map of astronomical objects and structures. Learners should move between scales, from Earth and the Moon through the Solar System, nearby stars, the Milky Way, and larger observable-universe structures.
+
+Core interactions:
+
+- Zoom and pan between explicitly identified scales.
+- Select an object to open a factual panel: name, object type, distance, size, motion, relevant observations, and source links.
+- Toggle independently sourced data and imagery layers.
+- Compare an apparent view with a scale-aware or coordinate-based representation.
+- Follow the trajectory of a real imaging or survey spacecraft where suitable orbit and ephemeris data are available.
+- Inspect a spacecraft path over a selectable time interval, with the reference frame stated.
+- Move between the map and explanatory material without losing the selected object or current scale.
+
+Astronomical distances span too many orders of magnitude for one literal, screen-sized scale to show the Solar System and observable universe usefully at once. A zoom transition may change scale or projection, but must not imply that a schematic layout is a literal photograph or a uniform-scale rendering.
+
+### 2. Historical and superseded models
+
+Explain how people have described the heavens, what observations those models addressed, and why later evidence led to revision.
+
+Initial topics:
+
+- Geocentric models, including the Ptolemaic system.
+- Heliocentric models and the historical transition to them.
+- The development of modern astronomy through telescopic observation, mechanics, spectroscopy, relativity, and cosmology.
+- Flat-Earth claims, treated accurately as claims that conflict with extensive measurements—not presented as an equivalent scientific model competing with modern astronomy.
+
+For each historical model, explain its context, explanatory successes, limitations, and the observations or conceptual developments that displaced it. Avoid caricaturing earlier thinkers: a model can be historically sophisticated and useful within its context while still being superseded.
+
+Use precise labels. Ptolemaic geocentrism was a historical mathematical model; contemporary flat-Earth advocacy is not a viable scientific theory supported by modern evidence. Do not imply that these have the same historical or scientific status.
+
+### 3. Evidence and assumptions in the current model
+
+This tab is the project's epistemic core. It should make the chain from observation to interpretation visible.
+
+For each major claim, show:
+
+1. **Claim:** what the current scientific model says.
+2. **Observation:** what was measured or observed.
+3. **Method:** how the measurement was made, including instrument and technique where known.
+4. **Inference:** how the observation supports the claim.
+5. **Assumptions and model dependencies:** what must be assumed to interpret the data.
+6. **Uncertainty:** measurement error, model uncertainty, limitations, and open questions.
+7. **Alternatives and tests:** serious competing explanations, if any, and what observations distinguish them.
+8. **Sources:** traceable primary research, data, and expert institutional explanations.
+
+Distinguish direct observation from model-dependent inference. A distance may be inferred from parallax, standard candles, redshift within a cosmological model, or another method; these are not interchangeable measurements. State the method and its limitations rather than presenting every distance as exact.
+
+Include the difference between a well-tested physical principle, a parameter estimated from data, a simplifying assumption, an active research question, and a speculative proposal.
+
+### 4. Origins and evolution of the universe
+
+Introduce the evidence and models used to understand the early universe and its subsequent evolution.
+
+Potential topics:
+
+- Expansion of the universe and the observational history behind it.
+- The cosmic microwave background.
+- Primordial nucleosynthesis and the abundance of light elements.
+- Structure formation and the growth of galaxies.
+- Dark matter and dark energy: what observations motivate these concepts, what the standard cosmological model uses them to explain, and what remains unknown.
+- The limits of what current observations can establish about the earliest moments and any proposed account of what preceded the hot Big Bang phase.
+
+Avoid describing the Big Bang as an explosion from a central point into pre-existing empty space. In the standard cosmological account, expansion is a change in the scale of space; no observed central point of the universe is established by the model.
+
+### 5. Black holes and other space phenomena
+
+A modular collection of evidence-led explanations, including:
+
+- Black holes, event horizons, accretion disks, and gravitational effects.
+- Neutron stars, pulsars, and supernovae.
+- Gravitational waves.
+- Nebulae, star formation, and stellar evolution.
+- Galaxies, galaxy interactions, and active galactic nuclei.
+- Exoplanets and planetary system formation.
+- Other phenomena as reliable observations and suitable sources become available.
+
+For each topic, distinguish what has been directly detected, what is inferred from its effects, what is predicted by theory, and what remains uncertain.
+
+## Scientific accuracy and source standards
+
+Source quality is a core product requirement, not a final editorial check.
+
+### Source hierarchy
+
+Prefer sources in roughly this order, while evaluating each source for the particular claim:
+
+1. **Primary scientific literature:** peer-reviewed research papers reporting observations, methods, analysis, and results.
+2. **Systematic reviews and specialist textbooks:** useful for consensus, established methods, and context. Identify the publication date because scientific understanding can change.
+3. **Authoritative mission and research institutions:** NASA, JPL, ESA, major observatories, national laboratories, space agencies, and university research groups. Prefer pages that identify underlying data, methods, instruments, or publications.
+4. **Curated scientific data archives:** documented datasets and catalogs with provenance, units, coordinate systems, calibration information, and versioning.
+5. **Science communication by relevant specialists:** useful for explanation, but trace important claims back to underlying research where possible.
+
+JSTOR and other scholarly indexes can help locate academic work, but inclusion in a database alone does not make an item authoritative. Check whether a work is peer-reviewed research, a review, a historical source, an editorial, or an opinion piece. A scholarly article in history may be an excellent source for the history of astronomy but not the best source for a current astrophysical measurement.
+
+### Evaluate expertise by relevance
+
+Assess expertise in relation to the claim being made. Astrophysicists, astronomers, cosmologists, planetary scientists, heliophysicists, and relevant instrumentation or orbital-dynamics specialists are appropriate expert sources for their respective domains. A credential in an unrelated profession—dentistry, for example—does not establish expertise in astrophysics.
+
+Do not use profession as a substitute for evaluating evidence. A person with an unrelated credential may accurately quote a source, but their credential should not be treated as specialist authority. Likewise, a famous scientist's opinion outside their field should not outweigh relevant research. Prefer evidence, methods, and relevant field expertise over status or confidence.
+
+### Evidence versus opinion and speculation
+
+- Do not present unsupported opinion, social-media claims, podcasts, or general conversation as scientific evidence.
+- Do not give fringe claims equal space merely to create an appearance of balance.
+- Do not present extraterrestrial civilizations as established facts. Whether life exists elsewhere remains an open question; claims about specific aliens, visits, or civilizations require verifiable evidence and are outside the core scope unless a credible scientific result makes them relevant.
+- Clearly label hypotheses, speculative proposals, unresolved questions, and fictional examples.
+- When a claim has no reliable evidence, say so plainly. Do not fill gaps with invented explanations.
+- Do not treat scientific uncertainty as evidence that all explanations are equally likely.
+- Preserve disagreement among qualified specialists when a real, documented scientific debate exists. Explain what the disagreement concerns and what evidence could resolve it.
+
+### Provenance for every displayed scientific fact
+
+Every substantive data item should be traceable. Store, where applicable:
+
+- Source title and author or responsible institution.
+- DOI, stable URL, dataset identifier, or catalog identifier.
+- Publication or release date and access date.
+- Instrument, mission, survey, or observing program.
+- Measurement method and relevant assumptions.
+- Units, uncertainty, coordinate frame, and epoch.
+- Data version and license or reuse conditions.
+
+Avoid unsourced numbers in labels, tooltips, animations, and narration. A citation should lead to the actual source or dataset, not merely to a generic institution homepage.
+
+## Spatial data: distance and relationship framework
+
+The universe is too large and its measurements too varied to build responsibly from a hand-drawn list of coordinates. The project needs a structured astronomical data model—effectively a triangulation and measurement table, supported by a graph of objects and relationships.
+
+### Object registry
+
+Each object should have a stable internal identifier and, where available, recognized catalog identifiers. Suggested fields:
+
+- object_id
+- canonical_name and alternate_names
+- object_type
+- parent_or_host_id, when meaningful
+- catalog_identifiers
+- right_ascension and declination
+- coordinate_reference_frame and coordinate_epoch
+- distance_estimate, distance_uncertainty, and distance_method
+- physical_size and uncertainty
+- velocity and reference frame
+- proper_motion, where relevant
+- observation_epoch
+- source_ids, data_version, and notes_on_limitations
+
+Do not force every object into a parent-child hierarchy. A galaxy, star cluster, gravitationally bound system, and line-of-sight association have different kinds of relationships.
+
+### Measurement and distance table
+
+Keep measurements separate from the object record so multiple estimates can coexist and be compared.
+
+Suggested measurement fields:
+
+- measurement_id
+- subject_object_id
+- reference_object_id or reference frame, if applicable
+- quantity (distance, angular separation, parallax, redshift, velocity, etc.)
+- value and unit
+- uncertainty_lower and uncertainty_upper, or a documented uncertainty model
+- method
+- measurement_epoch and coordinate_frame
+- assumptions
+- source_id and quality_or_status
+
+Distance methods may include radar ranging, spacecraft tracking, trigonometric parallax, main-sequence fitting, standard candles, redshift-based estimates, and other specialist techniques. Their applicable ranges, assumptions, and uncertainties differ. The software must preserve those distinctions.
+
+“Triangulation” should not be used as a blanket label for all astronomical distance determination. Geometric triangulation and parallax are important methods, but many cosmic distances rely on other calibrated techniques and model-dependent inference. The data model should record the actual method.
+
+### Relationships and coordinate frames
+
+Represent relationships explicitly: orbiting, gravitationally bound to, member of, located within, observed by, or measured relative to. Record the frame and epoch for positions and motions. A coordinate without a frame and epoch can be misleading.
+
+The interactive map should use established astronomical coordinate systems and vetted ephemerides rather than independently inventing trajectories. For Solar System bodies and spacecraft, use authoritative ephemeris and mission navigation sources where available. For spacecraft paths, distinguish a planned trajectory from reconstructed or observed trajectory data.
+
+## Motion demonstrations and explanatory videos
+
+The project should include carefully prepared, reproducible demonstrations. These may be pre-rendered videos or interactive animations driven by vetted data.
+
+One proposed interaction is a planetary-motion demonstration with a control labeled **“The Sun moves too…”**. It should reveal that the Sun is not a fixed universal center.
+
+The explanation must be physically precise:
+
+- Planets and the Sun move around the Solar System barycenter, which can lie inside or outside the Sun depending on the positions of the planets.
+- The Solar System travels through the Milky Way; the Sun and planets share this galactic motion.
+- The Milky Way moves relative to other galaxies and the Local Group's broader environment.
+- On cosmological scales, expansion is not adequately represented as the universe moving away from a central point. The standard model does not identify a spatial center of the universe.
+
+The demonstration should name its reference frame, time span, data source, and any visual scaling or speed-up. It should not imply that the planets leave the Sun behind or that an animation is a literal view from outside the universe. Show the same motion in more than one reference frame when that helps expose the difference.
+
+Every animation should be reproducible from documented inputs. If an animation is schematic, label it as schematic. Do not randomize orbital paths, object positions, star fields, or physical properties for visual effect.
+
+## Imaging and visual layers
+
+Imagery should be real, attributable, and used in context.
+
+- Use images from documented scientific missions, observatories, and archives.
+- Preserve attribution, licensing, instrument, wavelength or bandpass, observation date, and source identifiers.
+- Explain that many astronomical images are composites, processed data, false-color renderings, or mappings of non-visible wavelengths into visible colors.
+- Make the image layer clickable so learners can inspect the original observation, processing notes, instrument, and related objects.
+- Where possible, offer multiple wavelengths or instruments for the same region.
+- Do not create fictional nebulae, planets, galaxies, star fields, or randomized “deep space” backdrops and present them as observations.
+- Do not imply that an artistic illustration is a photograph. If a scientific concept requires an illustration, label it clearly as an explanatory diagram and distinguish it from observational imagery.
+- A map marker, icon, or UI diagram may be generated for interface purposes, but it must not masquerade as astronomical imaging.
+
+## Technical direction
+
+The first implementation can be built with HTML and Python. They serve different roles:
+
+- **HTML** structures the website and its accessible content.
+- **CSS** handles layout, responsive behavior, and visual hierarchy.
+- **JavaScript** is likely necessary for browser-side interaction: zooming, panning, layer toggles, selection, and animation controls.
+- **Python** can support data ingestion, validation, transformations, scientific calculations, pre-rendered animation generation, and a backend API if needed.
+
+A practical initial architecture:
+
+1. **Website shell and navigation:** accessible tabs or routes for the five learning areas.
+2. **Interactive visualization client:** a browser renderer that supports coordinate-aware views, scale transitions, clickable layers, and object selection.
+3. **Scientific data layer:** normalized object, measurement, relationship, image, and source records.
+4. **Data ingestion and validation tools:** Python scripts that import documented public datasets, normalize units, validate identifiers, and retain provenance.
+5. **Animation and media pipeline:** reproducible generation of demonstrations from versioned data and documented parameters.
+6. **Content and citation layer:** structured explanations linked to sources and the data used in each visualization.
+7. **Testing and review:** scientific review, data validation, accessibility checks, and visual checks at each supported scale.
+
+Do not select a rendering library or database solely for novelty. Choose based on data volume, coordinate requirements, browser performance, accessibility, maintainability, and licensing. Start with a small, accurate slice of the universe before attempting a comprehensive map.
+
+## Suggested development sequence
+
+### Phase 1 — Scientific and data foundations
+
+- Define the source policy and evidence labels.
+- Establish object, measurement, relationship, image, and source schemas.
+- Choose initial coordinate frames and supported distance methods.
+- Select a small, well-documented set of Solar System objects and nearby astronomical objects.
+- Build automated checks for units, missing provenance, invalid coordinates, and uncertainty handling.
+
+### Phase 2 — First interactive Solar System
+
+- Implement the site shell and interactive-universe tab.
+- Add the Sun, planets, Moon, and selected spacecraft or missions with reliable data.
+- Support zoom, pan, object selection, and a small number of genuine image layers.
+- Clearly label schematic scale changes and the date or epoch of dynamic data.
+
+### Phase 3 — Motion and reference frames
+
+- Add a reproducible planet-motion demonstration.
+- Add the “The Sun moves too…” interaction with explicit reference-frame explanations.
+- Add one real spacecraft trajectory using authoritative mission data.
+- Test that displayed motion, dates, units, and reference frames agree with source data.
+
+### Phase 4 — Evidence and history
+
+- Build the historical-model and evidence-and-assumptions tabs.
+- Link each major explanation to observations and primary or authoritative sources.
+- Add confidence, uncertainty, and evidence-status labels consistently.
+
+### Phase 5 — Cosmology and phenomena
+
+- Add the origins-of-the-universe material.
+- Add black holes and other astrophysical phenomena.
+- Expand the map to stars, galaxies, and larger structures only as data and visualization methods are ready.
+
+### Phase 6 — Quality and expansion
+
+- Add more missions, surveys, wavelengths, and object catalogs.
+- Review content with specialists in the relevant subfields.
+- Improve accessibility, mobile interaction, performance, and educational pathways.
+- Version datasets and document changes to scientific explanations.
+
+## Non-negotiable project principles
+
+1. **Accuracy over spectacle.** Never invent astronomical data or imagery.
+2. **Evidence before assertion.** Important claims must connect to observations, methods, and sources.
+3. **Domain-relevant expertise.** Evaluate authority by demonstrated expertise in the relevant field and by the quality of the evidence.
+4. **Uncertainty is data.** Preserve uncertainty, assumptions, and method limitations instead of hiding them.
+5. **No false balance.** Unsupported claims do not receive equal status with well-supported science.
+6. **Reference frames matter.** Positions and motions must state their coordinate frame and epoch.
+7. **Scale must be honest.** Schematic views and scale transitions must be disclosed.
+8. **Images need provenance.** Every scientific image must be attributable and correctly described.
+9. **Reproducibility.** Animations and derived data should be regenerable from documented sources and parameters.
+10. **Teach how we know.** Learners should understand not only what the current model says, but why it is accepted and where its limits remain.
+
+## Initial definition of success
+
+A first release is successful when a learner can:
+
+- Navigate an accurate, clearly labeled Solar System view.
+- Select an object and inspect its measurements, uncertainty, and sources.
+- Open a real image layer and identify the mission, instrument, and observation context.
+- Follow at least one real spacecraft trajectory with its reference frame and time interval stated.
+- Compare a historical model with the observations that led to its replacement.
+- Trace a major claim in the current model from evidence through method to inference.
+- Understand that the Sun moves, that reference frames change how motion is described, and that the universe's expansion does not establish a central point.
+- Distinguish established findings from active research questions and unsupported speculation.
+
+The project should expand only when the scientific data, provenance, and explanatory material are strong enough to support the next level of detail.
