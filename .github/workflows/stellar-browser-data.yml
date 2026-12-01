@@ -50,6 +50,12 @@ jobs:
           assert set(report["tables"]) == {"nss_acceleration_astro", "nss_two_body_orbit", "nss_non_linear_spectro", "nss_vim_fl"}
           assert all(item["query_status"] == "complete" for item in report["tables"].values())
           assert all(set(item["tables"]) == set(report["tables"]) for item in report["objects"])
+          review = json.loads(Path("data/stellar-nss-review.json").read_text())
+          assert review["sample_size"] == 10
+          assert review["sample_expansion_permitted"] is False
+          assert review["global_decision"]["gaia_dr3_nss_supports_non_rectilinear_propagation"] is False
+          assert review["global_decision"]["orbital_or_acceleration_corrections_applied"] is False
+          assert all(item["total_nss_solutions"] == 0 for item in review["objects"])
           print("Validated exact-source coverage across all four Gaia DR3 NSS tables.")
           PY
       - name: Build independent stellar browser artifact
