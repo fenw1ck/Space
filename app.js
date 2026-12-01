@@ -456,6 +456,7 @@
         state.pointerDown.lastX=event.clientX; state.pointerDown.lastY=event.clientY;
         return;
       }
+    });
     ui.canvas.addEventListener("mousemove",(event)=>{
       const rect=ui.canvas.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
