@@ -67,7 +67,7 @@ def main() -> int:
             return 1
         print("Validation passed.")
         return 0
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
