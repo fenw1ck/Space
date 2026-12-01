@@ -161,3 +161,11 @@ input[type="date"], select { color:var(--text); background:#0a1423; border:1px s
 .stellar-method a:hover, .stellar-details a:hover { text-decoration:underline; }
 @media(max-width:980px) { .stellar-workspace { grid-template-columns:1fr; } .stellar-inspector { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .stellar-inspector>.eyebrow, .stellar-details, .stellar-method { grid-column:1/-1; } }
 @media(max-width:620px) { .stellar-section { padding:14px; } .stellar-canvas-wrap { height:78vw; min-height:280px; } .stellar-inspector { display:block; } .stellar-scene-heading { flex-direction:column; } }
+
+.stellar-epoch-control { padding:10px 15px 12px; background:rgba(10,20,34,.78); border-top:1px solid rgba(130,160,200,.12); }
+.stellar-epoch-control label { display:flex; justify-content:space-between; color:#c4d3e5; font-size:10px; }
+.stellar-epoch-control output { color:#ffd27a; font:600 12px ui-monospace,monospace; }
+.stellar-epoch-control input { display:block; width:100%; margin:9px 0 3px; accent-color:#8eb0d6; cursor:pointer; }
+.stellar-epoch-range { display:flex; justify-content:space-between; color:#7288a2; font:9px ui-monospace,monospace; }
+.stellar-calibration-note { color:#9eb1c8; font-size:10px; line-height:1.55; padding:7px; background:#0a1422; border:1px solid #22344a; border-radius:5px; margin:8px 0; }
+.stellar-uncertainty-note { color:#9eb1c8; font-size:10px; line-height:1.55; }
