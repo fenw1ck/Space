@@ -196,6 +196,8 @@ def test_gaia_normalization_preserves_identity_astrometry_errors_and_correlation
         gaia_query_url="https://example.test/gaia-query",
     )
     assert bundle["objects"][0]["object_id"] == "simbad.oid.123456"
+    assert bundle["objects"][0]["canonical_name"] == "Proxima Centauri"
+    assert "Proxima Cen" in bundle["objects"][0]["alternate_names"]
     assert {item["catalog"] for item in bundle["objects"][0]["catalog_identifiers"]} == {
         "SIMBAD OID", "Gaia DR3 source_id"
     }
