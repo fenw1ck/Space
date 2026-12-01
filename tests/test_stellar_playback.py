@@ -11,6 +11,11 @@ SPEC = importlib.util.spec_from_file_location("build_stellar_playback", MODULE_P
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+VALIDATOR_PATH = ROOT / "tools" / "validate-stellar-references.py"
+VALIDATOR_SPEC = importlib.util.spec_from_file_location("validate_stellar_references", VALIDATOR_PATH)
+VALIDATOR = importlib.util.module_from_spec(VALIDATOR_SPEC)
+VALIDATOR_SPEC.loader.exec_module(VALIDATOR)
+
 
 def source_bundle():
     return json.loads((ROOT / "data" / "stellar-catalog.json").read_text(encoding="utf-8"))
@@ -124,3 +129,45 @@ def test_gaia_source_specific_zero_point_recipe_runs_inside_valid_domain():
     }, 120.0, -25.0)
     assert six_parameter["status"] == "applied"
     assert np.isfinite(six_parameter["zero_point_mas"])
+
+
+def test_independent_hipparcos_validation_covers_every_available_reference():
+    playback = MODULE.build_stellar_playback(source_bundle())
+    references = json.loads((ROOT / "data" / "stellar-reference-checks.json").read_text(encoding="utf-8"))
+    report = VALIDATOR.build_validation_report(playback, references)
+    assert report["coverage"]["gaia_star_count"] == 10
+    assert report["coverage"]["hipparcos_comparisons"] == 8
+    assert {item["name"] for item in report["astrometry"]} == {
+        "Proxima Centauri", "Barnard's Star", "Lalande 21185", "Ross 128",
+        "Epsilon Eridani", "Tau Ceti", "61 Cygni A", "61 Cygni B",
+    }
+    assert {item["name"] for item in report["coverage"]["stars_without_hipparcos_I_239_record"]} == {
+        "Wolf 359", "Teegarden's Star",
+    }
+    assert all(np.isfinite(item["angular_separation_arcsec"]) for item in report["astrometry"])
+    assert all(np.isfinite(item["parallax_residual_in_combined_sigma"]) for item in report["astrometry"])
+
+
+def test_independent_spectroscopic_validation_covers_all_valid_gaia_rvs():
+    playback = MODULE.build_stellar_playback(source_bundle())
+    references = json.loads((ROOT / "data" / "stellar-reference-checks.json").read_text(encoding="utf-8"))
+    report = VALIDATOR.build_validation_report(playback, references)
+    assert report["coverage"]["independent_radial_velocity_comparisons"] == 5
+    assert report["coverage"]["stars_with_missing_gaia_radial_velocity"] == 5
+    assert {item["name"] for item in report["radial_velocities"]} == {
+        "Proxima Centauri", "Barnard's Star", "Lalande 21185", "61 Cygni A", "61 Cygni B",
+    }
+    lalande = next(item for item in report["radial_velocities"] if item["name"] == "Lalande 21185")
+    assert lalande["residual_in_combined_formal_sigma"] is None
+    assert lalande["status"] == "residual_only_reference_uncertainty_unavailable"
+
+
+def test_validation_quantifies_systematic_missing_rv_and_binary_sensitivity_without_rewriting_measurements():
+    playback = MODULE.build_stellar_playback(source_bundle())
+    references = json.loads((ROOT / "data" / "stellar-reference-checks.json").read_text(encoding="utf-8"))
+    report = VALIDATOR.build_validation_report(playback, references)
+    assert report["systematic_sensitivity"]["parallax_zero_point_model_sigma_mas"] == 0.02
+    assert all(item["maximum_absolute_line_of_sight_displacement_pc"] > 0 for item in report["missing_radial_velocity_sensitivity"])
+    high_ruwe = {item["name"] for item in report["binary_and_astrometric_quality_diagnostics"] if item["review_status"] == "high_ruwe_review"}
+    assert high_ruwe == {"Epsilon Eridani", "Tau Ceti"}
+    assert all("not applied" in item["interpretation"].lower() for item in report["binary_and_astrometric_quality_diagnostics"])
