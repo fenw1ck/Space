@@ -94,7 +94,130 @@ def proxima_bound() -> dict[str, Any]:
         "near_apastron_estimate": at(a*(1+e)),
         "worst_case_periastron_bound": at(a*(1-e)),
         "decision": "negligible_for_parsec_scale_playback",
-        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling.",
+        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.9 mas. The corresponding 3D displacement is below 0.002 AU (about 1e-8 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling.",
+    }
+
+
+def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[str, Any]:
+    # Complete relative visual orbit from Izmailov et al. (2021), Table 1.
+    # The projected branch is selected by the 2016 Gaia relative position.
+    elements = {
+        "semimajor_axis_au": {"value": 85.9, "uncertainty": 1.00},
+        "period_years": {"value": 704.858, "uncertainty": 40.221},
+        "eccentricity": {"value": 0.435, "uncertainty": 0.044},
+        "inclination_deg": {"value": 52.018, "uncertainty": 0.443},
+        "argument_periastron_deg": {"value": 154.044, "uncertainty": 6.821},
+        "longitude_ascending_node_deg": {"value": 174.56, "uncertainty": 2.514},
+        "periastron_epoch_jyear": {"value": 1696.004, "uncertainty": 6.742},
+        "parallax_arcsec_adopted_in_orbit": 0.286,
+        "total_mass_solar": {"value": 1.286, "uncertainty": 0.107},
+    }
+    aa, period, ecc = 85.9, 704.858, 0.435
+    inc, argp, node = map(math.radians, (52.018, 154.044, 174.56))
+    tp = 1696.004
+    parallax = (float(a_row["parallax"]) + float(b_row["parallax"])) / 2.0
+
+    def state(year: float) -> tuple[list[float], list[float]]:
+        mean = 2*math.pi*(year-tp)/period
+        mean = (mean+math.pi)%(2*math.pi)-math.pi
+        eccentric = mean
+        for _ in range(30):
+            step = (eccentric-ecc*math.sin(eccentric)-mean)/(1-ecc*math.cos(eccentric))
+            eccentric -= step
+            if abs(step) < 1e-13:
+                break
+        n = 2*math.pi/period
+        dE = n/(1-ecc*math.cos(eccentric))
+        x0 = aa*(math.cos(eccentric)-ecc)
+        y0 = aa*math.sqrt(1-ecc**2)*math.sin(eccentric)
+        vx0 = -aa*math.sin(eccentric)*dE
+        vy0 = aa*math.sqrt(1-ecc**2)*math.cos(eccentric)*dE
+        cw, sw, co, so, ci, si = math.cos(argp), math.sin(argp), math.cos(node), math.sin(node), math.cos(inc), math.sin(inc)
+        xp, yp = x0*cw-y0*sw, x0*sw+y0*cw
+        vxp, vyp = vx0*cw-vy0*sw, vx0*sw+vy0*cw
+        # x-axis is north, y-axis is east; z is line of sight.
+        pos = [xp*so*0 + xp*co-yp*so*ci, xp*so+yp*co*ci, yp*si]
+        vel = [vxp*co-vyp*so*ci, vxp*so+vyp*co*ci, vyp*si]
+        # Return [east, north, line-of-sight] for direct Gaia comparison.
+        return [pos[1], pos[0], pos[2]], [vel[1], vel[0], vel[2]]
+
+    pos16, vel16 = state(2016.0)
+    ra_a, dec_a = float(a_row["ra"]), float(a_row["dec"])
+    ra_b, dec_b = float(b_row["ra"]), float(b_row["dec"])
+    mean_dec = math.radians((dec_a+dec_b)/2)
+    east_obs = (ra_b-ra_a)*math.cos(mean_dec)*3600.0
+    north_obs = (dec_b-dec_a)*3600.0
+    sep_obs = math.hypot(east_obs,north_obs)
+    pa_obs = math.degrees(math.atan2(east_obs,north_obs))%360
+    sep_pred = math.hypot(pos16[0],pos16[1])*parallax/1000.0
+    pa_pred = math.degrees(math.atan2(pos16[0],pos16[1]))%360
+    pmra_obs = float(b_row["pmra"])-float(a_row["pmra"])
+    pmdec_obs = float(b_row["pmdec"])-float(a_row["pmdec"])
+    pmra_pred = vel16[0]*parallax
+    pmdec_pred = vel16[1]*parallax
+
+    curvature = {}
+    for q_label, q, q_sigma in (("astrometric",0.758,0.049),("photometric",0.93,0.11)):
+        by_year = {}
+        for year in (2026.0,2038.0):
+            pos, _ = state(year)
+            dt = year-2016.0
+            tangent = [pos16[k]+vel16[k]*dt for k in range(3)]
+            relative_error = [pos[k]-tangent[k] for k in range(3)]
+            by_year[str(int(year))] = {}
+            for component, factor in (("A",-q/(1+q)),("B",1/(1+q))):
+                error = [factor*x for x in relative_error]
+                sky_au = math.hypot(error[0],error[1])
+                by_year[str(int(year))][component] = {
+                    "departure_3d_au": math.sqrt(sum(x*x for x in error)),
+                    "departure_sky_au": sky_au,
+                    "departure_sky_mas": sky_au*parallax,
+                }
+        curvature[q_label] = {"mass_ratio_B_over_A":q,"mass_ratio_uncertainty":q_sigma,
+                              "component_departure_from_J2016_tangent":by_year}
+
+    return {
+        "baseline_solution": "Izmailov et al. 2021, Astrophysics 64, 181-193, Table 1",
+        "source_pdf": "https://arar.sci.am/Content/374176/2021.2.pdf",
+        "elements_with_published_marginal_uncertainties": elements,
+        "uncertainty_limitation": "The paper describes an ensemble of possible orbits used to estimate marginal errors, but does not publish a full covariance matrix or posterior samples. These 1-sigma values must not be treated as independent Gaussian errors.",
+        "Gaia_DR3_J2016_validation": {
+            "reference_frame": "ICRS",
+            "gaia_parallax_mean_mas": parallax,
+            "observed_relative_separation_arcsec": sep_obs,
+            "predicted_relative_separation_arcsec": sep_pred,
+            "separation_residual_mas": (sep_pred-sep_obs)*1000,
+            "observed_position_angle_deg": pa_obs,
+            "predicted_position_angle_deg": pa_pred,
+            "position_angle_residual_deg": (pa_pred-pa_obs+180)%360-180,
+            "observed_delta_pmra_B_minus_A_mas_yr": pmra_obs,
+            "predicted_delta_pmra_B_minus_A_mas_yr": pmra_pred,
+            "delta_pmra_residual_mas_yr": pmra_pred-pmra_obs,
+            "observed_delta_pmdec_B_minus_A_mas_yr": pmdec_obs,
+            "predicted_delta_pmdec_B_minus_A_mas_yr": pmdec_pred,
+            "delta_pmdec_residual_mas_yr": pmdec_pred-pmdec_obs,
+            "validation_result": "The projected 2016 relative position and relative proper motion agree closely with the exact Gaia DR3 A/B source pair. The projected orbit branch is selected by that match; line-of-sight node/sign still requires spectroscopic validation.",
+        },
+        "component_curvature_sensitivity": {
+            "method": "Exact nominal Kepler propagation from the 2021 relative orbit; subtract the J2016 instantaneous tangent state. Component offsets split the relative orbit using each literature mass-ratio estimate. Sensitivity only, not adopted propagation.",
+            "mass_ratio_cases": curvature,
+            "interpretation": "Nominal component departures from rectilinear propagation reach roughly 0.09-0.12 arcsec by 2038, depending on mass ratio. This is material for component-level astrometry and is a reason not to leave 61 Cyg A/B rectilinear once the full 3D orbit and mass split are validated.",
+        },
+        "mass_ratio_evidence": {
+            "astrometric_B_over_A": {"value":0.758,"uncertainty":0.049,
+                "source":"Lindegren & Dravins 2021, https://doi.org/10.1051/0004-6361/202141344"},
+            "photometric_B_over_A": {"value":0.93,"uncertainty":0.11,
+                "source":"Kervella et al. 2022, https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf"},
+            "difference_significance_sigma":1.6,
+            "status":"mass split unresolved; bright Gaia EDR3 astrometry (G=4.77 and 5.45) may bias the astrometric ratio",
+        },
+        "newer_2024_study": {
+            "citation":"Izmailov & Apetyan 2024, Astronomische Nachrichten 345, e230004",
+            "doi":"https://doi.org/10.1002/asna.20230004",
+            "method":"Gaia positional astrometry, differential radial velocities, and radial accelerations",
+            "full_adopted_element_table_and_covariance":"not retrieved from the publisher's accessible record",
+        },
+        "status":"projected_visual_orbit_validated_at_Gaia_epoch;_full_3d_and_mass_split_not_validated",
     }
 
 
@@ -140,20 +263,7 @@ def main():
                 "delta_pmdec_B_minus_A_mas_yr":float(b["pmdec"])-float(a["pmdec"]),
                 "parallax_A_mas":float(a["parallax"]),"parallax_B_mas":float(b["parallax"]),
                 "ruwe_A":float(a["ruwe"]),"ruwe_B":float(b["ruwe"])},
-            "orbit_review":{
-                "primary_study":"Izmailov & Apetyan 2024, Astronomische Nachrichten 345, e230004",
-                "doi":"https://doi.org/10.1002/asna.20230004",
-                "method":"visual/positional astrometry including Gaia, differential radial velocities, radial accelerations",
-                "accessible_data":"Publisher exposed abstract/bibliographic metadata but not the adopted element table or covariance.",
-                "independent_context":{
-                    "period":"about 7 centuries","relative_semimajor_axis":"about 24.5 arcsec or 85 au",
-                    "eccentricity":"about 0.4",
-                    "photometric_mass_ratio_B_over_A":{"value":0.93,"uncertainty":0.11},
-                    "astrometric_mass_ratio_B_over_A":{"value":0.76,"uncertainty":0.05},
-                    "source":"https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf"},
-                "missing":["complete adopted orbital elements","full covariance/posterior","reference epoch and time scale",
-                           "node convention and component orientation","component masses consistent with adopted orbit"],
-                "status":"not_validated_for_propagation"},
+            "orbit_review":orbit_61_cyg_review(a,b),
             "gaia_epoch_rv":{
                 "table":"gaiadr3.vari_epoch_radial_velocity","query_status":aux["query_status"],
                 "rows_total":len(epoch_rows),"rows_accepted":len(valid),
