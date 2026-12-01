@@ -39,7 +39,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <canvas id="orbit-canvas" aria-label="Interactive projected trajectories of Solar System bodies. Select a body to inspect its position."></canvas>
+          <canvas id="orbit-canvas" aria-label="Interactive projected trajectories of Solar System bodies. Click and drag to rotate the viewing plane; use the mouse wheel to zoom. Select a body to inspect its position."></canvas>
           <div class="loading" id="loading">Loading imported Horizons trajectories…</div>
           <div class="canvas-legend" id="canvas-legend">
             <span><i class="dot sun"></i>Sun</span>
@@ -47,7 +47,7 @@
             <span><i class="dot moon"></i>Moons</span>
             <span><i class="line-key"></i>Sampled path</span>
           </div>
-          <div class="projection-note">Oblique 2D projection of 3D ICRF coordinates · Sun inset has its own scale · markers are symbolic</div>
+          <div class="projection-note">Click + drag to rotate · scroll to zoom · oblique 2D projection of 3D ICRF coordinates · markers are symbolic</div>
         </div>
 
         <div class="time-panel">
@@ -89,8 +89,8 @@
           </div>
           <div class="field">
             <label for="magnification">View magnification <output id="magnification-value">1.0×</output></label>
-            <input id="magnification" type="range" min="0.5" max="4" value="1" step="0.1" disabled>
-            <p class="field-note">Changes camera zoom only. Relative distances are not stretched or compressed.</p>
+            <input id="magnification" type="range" min="0.5" max="8" value="1" step="0.1" disabled>
+            <p class="field-note">Changes camera zoom only. You can also scroll over the figure to zoom, or click and drag to rotate the viewing plane. Relative distances are not stretched or compressed.</p>
           </div>
         </div>
 
