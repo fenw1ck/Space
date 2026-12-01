@@ -238,11 +238,16 @@
   }
 
   function project(position) {
+    // Rotate the camera view of saved 3D coordinates; model data is unchanged.
     const [x,y,z] = position;
-    // Oblique projection retains all three coordinate components.
-    return [x - 0.38*y, z - 0.28*x - 0.28*y];
+    const cy=Math.cos(state.rotationY), sy=Math.sin(state.rotationY);
+    const cx=Math.cos(state.rotationX), sx=Math.sin(state.rotationX);
+    const rx=x*cy-y*sy;
+    const ry=x*sy+y*cy;
+    const rz=ry*sx+z*cx;
+    const depthY=ry*cx-z*sx;
+    return [rx-0.38*depthY,rz-0.28*rx-0.28*depthY];
   }
-
   function setupCanvas() {
     const rect = ui.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
