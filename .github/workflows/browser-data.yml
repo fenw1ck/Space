@@ -1,4 +1,5 @@
 name: Build browser trajectory dataset
+# Regenerate after long-baseline ephemeris snapshots are imported.
 
 on:
   push:
