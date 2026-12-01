@@ -96,3 +96,21 @@ def test_epoch_propagation_matches_independent_hipparcos_reference_positions():
         separation_arcsec = np.degrees(np.arccos(np.clip(cosine,-1.0,1.0))) * 3600.0
         assert separation_arcsec <= angular_limit, (reference["name"], separation_arcsec, ra, dec, reference["ra_icrs_deg"], reference["dec_icrs_deg"])
         assert abs(star["corrected_parallax_mas"]-reference["parallax_mas"]) <= parallax_limit, reference["name"]
+
+def test_gaia_source_specific_zero_point_recipe_runs_inside_valid_domain():
+    five_parameter = MODULE.source_parallax_zero_point({
+        "astrometric_params_solved": 31,
+        "phot_g_mean_mag": 12.0,
+        "nu_eff_used_in_astrometry": 1.5,
+        "pseudocolour": None,
+    }, 120.0, -25.0)
+    assert five_parameter["status"] == "applied"
+    assert np.isfinite(five_parameter["zero_point_mas"])
+    six_parameter = MODULE.source_parallax_zero_point({
+        "astrometric_params_solved": 95,
+        "phot_g_mean_mag": 12.0,
+        "nu_eff_used_in_astrometry": None,
+        "pseudocolour": 1.5,
+    }, 120.0, -25.0)
+    assert six_parameter["status"] == "applied"
+    assert np.isfinite(six_parameter["zero_point_mas"])
