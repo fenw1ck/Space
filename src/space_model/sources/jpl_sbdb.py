@@ -110,7 +110,7 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
         "uri": source_uri,
         "peer_review_status": "not_applicable",
         "domain_relevance": "Authoritative JPL catalog record for small-body identity and orbit solution.",
-        "notes": "The orbit solution is computed by JPL from observational data. Consult the live record for solution date, observation arc, and fit diagnostics.",
+        "notes": "The orbit solution is computed by JPL from observational data. " + (f"SBDB solution date: {obj.get('soln_date')}. " if obj.get("soln_date") else "") + "Consult the live record for observation arc and fit diagnostics.",
     }
 
     measurements: list[dict[str, Any]] = []
@@ -152,10 +152,4 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
         "relationships": [],
         "sources": [source_record],
         "reference_frames": [],
-        "metadata": {
-            "provider": "NASA/JPL SBDB API",
-            "query": payload.get("query", {}),
-            "retrieved_at": now,
-            "orbit_solution_date": obj.get("soln_date"),
-        },
     }
