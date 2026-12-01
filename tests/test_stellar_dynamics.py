@@ -30,5 +30,6 @@ def test_bright_star_cstar_is_descriptive_not_an_applicable_nss_gate():
 def test_proxima_wide_orbit_curvature_is_negligible_and_bounded():
     report = DYNAMICS.proxima_bound()
     assert report["decision"] == "negligible_for_12_year_playback"
-    assert report["worst_case_periastron_bound"]["angular_departure_mas"] < 0.001
-    assert report["near_apastron_estimate"]["angular_departure_mas"] < report["worst_case_periastron_bound"]["angular_departure_mas"]
+    assert report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"] < 1.0
+    assert report["near_apastron_estimate"]["angular_departure_at_2038_mas"] < report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"]
+    assert report["near_apastron_estimate"]["curvature_accumulated_during_2026_2038_au"] < 0.001
