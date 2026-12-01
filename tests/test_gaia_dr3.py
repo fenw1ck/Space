@@ -175,12 +175,19 @@ def test_gaia_tap_parses_votable_tabledata(monkeypatch):
         def read(self):
             return payload
 
-    monkeypatch.setattr(gaia_dr3, "urlopen", lambda request, timeout=60: FakeResponse())
+    captured = {}
+
+    def fake_urlopen(request, timeout=60):
+        captured["url"] = request.full_url
+        return FakeResponse()
+
+    monkeypatch.setattr(gaia_dr3, "urlopen", fake_urlopen)
     rows, _ = gaia_dr3._tap_csv(
         gaia_dr3.GAIA_TAP_URL, "SELECT source_id, ra FROM gaiadr3.gaia_source"
     )
 
     assert rows == [{"source_id": "123456789", "ra": "12.5"}]
+    assert "FORMAT=votable%2Ftd" in captured["url"]
 
 
 def test_gaia_normalization_preserves_identity_astrometry_errors_and_correlations():
