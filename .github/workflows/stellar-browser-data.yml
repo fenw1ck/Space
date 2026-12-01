@@ -32,9 +32,12 @@ jobs:
       - name: Validate artifact invariants
         run: |
           python - <<'PY'
-          import json
+          import hashlib, json
           from pathlib import Path
+          source = json.loads(Path("data/stellar-catalog.json").read_text())
           data = json.loads(Path("data/stellar-playback.json").read_text())
+          fingerprint = hashlib.sha256(json.dumps(source, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+          assert data["source_bundle_sha256"] == fingerprint, "Stellar browser artifact was not built from the current catalog"
           assert len(data["stars"]) == 10
           assert len({star["id"] for star in data["stars"]}) == 10
           assert all(star["gaia_dr3_source_id"] for star in data["stars"])
