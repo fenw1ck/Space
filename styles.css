@@ -130,3 +130,34 @@ input[type="date"], select { color:var(--text); background:#0a1423; border:1px s
 /* Direct manipulation of the presentation camera. */
 #orbit-canvas { touch-action: none; cursor: grab; }
 #orbit-canvas:active { cursor: grabbing; }
+
+
+/* Independent nearby-star layer. */
+.stellar-section { margin-top:22px; padding:22px; background:rgba(14,24,40,.82); border:1px solid var(--border); border-radius:14px; }
+.stellar-intro { max-width:800px; margin-bottom:18px; }
+.stellar-intro h2 { font-size:22px; margin-bottom:8px; }
+.stellar-intro p:last-child { color:#a8b8cc; font-size:12px; line-height:1.65; margin:0; }
+.stellar-workspace { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:14px; }
+.stellar-visual, .stellar-inspector { min-width:0; background:rgba(7,14,25,.55); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.stellar-scene-heading { display:flex; justify-content:space-between; gap:10px; padding:13px 15px; color:#dce7f5; font-size:11px; }
+.stellar-scene-heading span { color:#8fa5be; font-size:10px; }
+.stellar-canvas-wrap { position:relative; height:min(48vw,430px); min-height:300px; background:radial-gradient(ellipse at center,rgba(27,48,74,.32),rgba(5,11,21,.65) 68%); border-top:1px solid rgba(130,160,200,.1); }
+#stellar-canvas { display:block; width:100%; height:100%; touch-action:manipulation; cursor:pointer; }
+.stellar-loading { position:absolute; inset:0; display:grid; place-items:center; color:#a8bdd5; background:rgba(7,13,24,.8); font-size:12px; }
+.stellar-loading.hidden { display:none; }
+.stellar-inspector { padding:16px; }
+.stellar-details { min-height:130px; }
+.stellar-details h3 { margin:2px 0 6px; font-size:19px; }
+.stellar-details p { color:#a5b5c9; font-size:10px; line-height:1.5; margin:0 0 7px; overflow-wrap:anywhere; }
+.stellar-measurements { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:10px 0; }
+.stellar-measurement { background:#0a1422; border:1px solid #22344a; border-radius:5px; padding:6px; min-width:0; }
+.stellar-measurement span { display:block; color:#7188a2; font-size:9px; margin-bottom:3px; }
+.stellar-measurement strong { color:#d8e4f2; font:10px ui-monospace,monospace; overflow-wrap:anywhere; }
+.stellar-list { display:grid; grid-template-columns:1fr 1fr; gap:4px; max-height:220px; overflow:auto; margin-top:10px; }
+.stellar-item { text-align:left; border:1px solid transparent; border-radius:5px; padding:7px; background:transparent; color:#aabbd0; font-size:10px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stellar-item:hover, .stellar-item.selected { background:#1a2b41; border-color:#35516e; color:#fff; }
+.stellar-method { color:#8295ad; font-size:10px; line-height:1.6; margin:12px 0 0; overflow-wrap:anywhere; }
+.stellar-method a, .stellar-details a { color:var(--accent); text-decoration:none; }
+.stellar-method a:hover, .stellar-details a:hover { text-decoration:underline; }
+@media(max-width:980px) { .stellar-workspace { grid-template-columns:1fr; } .stellar-inspector { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; } .stellar-inspector>.eyebrow, .stellar-details, .stellar-method { grid-column:1/-1; } }
+@media(max-width:620px) { .stellar-section { padding:14px; } .stellar-canvas-wrap { height:78vw; min-height:280px; } .stellar-inspector { display:block; } .stellar-scene-heading { flex-direction:column; } }
