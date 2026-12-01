@@ -5,8 +5,8 @@
 The goal is an evidence-led, interactive model of the known universe. Work is ordered by dependency: finish the first scientifically defensible interactive layers before expanding the subject matter. Scientific models are built and validated as versioned artifacts; the browser reuses those artifacts and changes only their presentation.
 
 1. **Resolve binary and acceleration effects in the validated ten-star model before expanding the catalog.**
-   - Cross-match all ten Gaia DR3 source IDs against the non-single-star (NSS) acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables.
-   - Preserve multiple NSS solutions and their quality flags; do not assume one source has only one possible solution.
+   - Review the committed exact-source Gaia DR3 NSS snapshot for all ten stars across acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables.
+   - Preserve and assess every returned solution and its quality fields; multiple solutions per source are valid. Distinguish a successful zero-row result from a failed or incomplete query.
    - Investigate the high-RUWE Epsilon Eridani and Tau Ceti astrometric solutions, and the known Proxima Centauri and 61 Cygni multiple-system contexts.
    - Add orbital or acceleration-aware propagation only where a validated, source-matched solution supports it; otherwise retain the rectilinear model with explicit limitations.
    - Revisit the 61 Cygni B radial-velocity residual using epoch-matched spectroscopy and quantify photocentre/barycentre effects.
@@ -76,7 +76,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Next chunk: resolve binary and acceleration effects in the validated ten-star model before expanding the catalog.** Cross-match every Gaia DR3 source ID against the NSS acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables. Review high-RUWE Epsilon Eridani and Tau Ceti, Proxima Centauri's multiple-system context, and the 61 Cygni A/B orbit. Retain all candidate solutions and quality flags, model orbital/acceleration motion only when supported by validated source-matched parameters, and revisit the 61 Cygni B radial-velocity residual with epoch-aware spectroscopy. Do not add more stars until this review is complete.
+**Next chunk: inspect and scientifically assess the committed ten-star Gaia DR3 NSS cross-match.** Review all returned acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover solutions, including multiple solutions and quality fields. Resolve the Epsilon Eridani and Tau Ceti high-RUWE cases, Proxima Centauri system context, and 61 Cygni A/B orbital context. Only then decide whether any validated solution supports non-rectilinear propagation. Revisit the 61 Cygni B radial-velocity residual with epoch-matched spectroscopy. Do not add more stars.
 
 ## Completed work
 
@@ -154,3 +154,12 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - [Astronomical data model](model/README.md)
 - [Data ingestion and validation tools](tools/README.md)
 - [Scientific data directory](data/README.md)
+
+
+12. **Gaia DR3 NSS cross-match ingestion**
+   - Added `tools/fetch-gaia-nss.py`, which derives the exact ten Gaia DR3 source IDs from the curated identity catalog and queries the ESA Gaia Archive TAP service for all rows in `nss_acceleration_astro`, `nss_two_body_orbit`, `nss_non_linear_spectro`, and `nss_vim_fl`.
+   - The snapshot retains every returned column and row, groups results by exact `source_id`, preserves multiple solutions, and records per-table query completion, row counts, matched-source counts, and per-source solution counts. A failed query aborts the snapshot rather than being represented as an empty match.
+   - Added tests for multiple solutions, explicit empty results after successful queries, exact source-ID filtering, and null-field preservation.
+   - Updated the stellar artifact workflow to fetch and validate the four-table snapshot and commit `data/stellar-nss-crossmatch.json` alongside the existing stellar artifacts.
+   - No orbital or acceleration correction has been applied. The scientific review is not complete until the workflow has produced the snapshot and its source-matched rows have been inspected. The ten-star sample remains fixed.
+   - Validation status at handoff: the fetcher and tests are committed; the GitHub Actions fetch/build result and generated snapshot have not yet been confirmed in this work session. No claim is made about which stars do or do not have NSS solutions.
