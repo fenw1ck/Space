@@ -8,6 +8,7 @@ from pathlib import Path
 from .ingest import merge_bundles, read_bundle, write_bundle
 from .validation import validate_bundle, validate_file
 from .sources.jpl_sbdb import fetch_sbdb, normalize_sbdb
+from .sources.gaia_dr3 import DEFAULT_STELLAR_TARGETS, fetch_stellar_catalog
 from .sources.jpl_horizons import fetch_vectors, normalize_vectors, SOLAR_SYSTEM_TARGETS, SYSTEM_DYNAMICS_TARGETS, FAST_MOON_DYNAMICS_TARGETS
 from .dynamics import derive_relative_states
 
@@ -29,6 +30,17 @@ def main() -> int:
     merge_parser.add_argument("incoming", type=Path)
     merge_parser.add_argument("--into", type=Path, required=True)
 
+    gaia_parser = subparsers.add_parser(
+        "fetch-gaia-stars",
+        help="Resolve named stars through SIMBAD and import exact Gaia DR3 astrometry",
+    )
+    gaia_parser.add_argument(
+        "--names", nargs="+", default=list(DEFAULT_STELLAR_TARGETS),
+        help="Named stellar identifiers to resolve (default: curated nearby-star sample)",
+    )
+    gaia_parser.add_argument(
+        "--into", type=Path, default=Path("data/stellar-catalog.json"),
+    )
     sbdb_parser = subparsers.add_parser("fetch-sbdb", help="Fetch and import one object from NASA/JPL SBDB")
     sbdb_parser.add_argument("query", help="Object name or designation, e.g. Eros or 433")
     sbdb_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
@@ -97,6 +109,21 @@ def main() -> int:
             if not errors:
                 write_bundle(merged, args.into)
                 print(f"Validated and merged into {args.into}")
+                return 0
+        elif args.action == "fetch-gaia-stars":
+            incoming = fetch_stellar_catalog(args.names)
+            if args.into.exists():
+                existing = read_bundle(args.into)
+            else:
+                existing = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            merged = merge_bundles(existing, incoming)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                print(
+                    f"Imported {len(incoming['objects'])} SIMBAD-resolved stars and "
+                    f"{len(incoming['measurements'])} Gaia DR3 measurements into {args.into}"
+                )
                 return 0
         elif args.action == "fetch-sbdb":
             incoming = normalize_sbdb(fetch_sbdb(args.query))
