@@ -148,12 +148,6 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - The validation report explicitly records the remaining limits: no dedicated Gaia DR3 NSS cross-match or orbital solution is yet included; unknown radial velocities are scenarios only; Gaia between-source spatial correlations are not modelled as a covariance field; and rectilinear propagation omits binary orbits and Galactic acceleration.
    - The full Python test suite passed (48 tests), the refreshed Gaia import and post-import tests passed, and the independent stellar artifact plus validation-report build and invariant checks passed. The GitHub Pages build succeeded; deployment was still in progress when this README handoff was written. No Solar System trajectory artifact was rebuilt.
 
-## Project entry points
-
-- [Live Solar System explorer](https://fenw1ck.github.io/Space/)
-- [Astronomical data model](model/README.md)
-- [Data ingestion and validation tools](tools/README.md)
-- [Scientific data directory](data/README.md)
 
 
 12. **Gaia DR3 NSS cross-match ingestion**
@@ -163,3 +157,10 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Updated the stellar artifact workflow to fetch and validate the four-table snapshot and commit `data/stellar-nss-crossmatch.json` alongside the existing stellar artifacts.
    - No orbital or acceleration correction has been applied. The scientific review is not complete until the workflow has produced the snapshot and its source-matched rows have been inspected. The ten-star sample remains fixed.
    - Validation status at handoff: the fetcher and tests are committed; the GitHub Actions fetch/build result and generated snapshot have not yet been confirmed in this work session. No claim is made about which stars do or do not have NSS solutions.
+
+## Project entry points
+
+- [Live Solar System explorer](https://fenw1ck.github.io/Space/)
+- [Astronomical data model](model/README.md)
+- [Data ingestion and validation tools](tools/README.md)
+- [Scientific data directory](data/README.md)
