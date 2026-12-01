@@ -1,0 +1,76 @@
+name: Import curated Gaia DR3 stellar catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/stellar-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Space data tools
+        run: python -m pip install -e .
+      - name: Resolve named stars and fetch Gaia DR3 astrometry
+        run: space-data fetch-gaia-stars --into data/stellar-catalog.json
+      - name: Validate and inspect the stellar bundle
+        shell: bash
+        run: |
+          space-data validate data/stellar-catalog.json
+          python - <<'PY'
+          import json
+
+          with open("data/stellar-catalog.json", encoding="utf-8") as handle:
+              bundle = json.load(handle)
+
+          objects = bundle["objects"]
+          measurements = bundle["measurements"]
+          sources = bundle["sources"]
+          frames = bundle["reference_frames"]
+          expected = 10
+          if len(objects) != expected:
+              raise SystemExit(f"Expected {expected} named stars, found {len(objects)}")
+          if len(measurements) < expected * 5:
+              raise SystemExit("At least five Gaia astrometric measurements per star are required")
+          if len(frames) != 1 or frames[0]["reference_frame_id"] != "gaia-dr3-icrs-j2016-tcb":
+              raise SystemExit("Stellar astrometry must share the documented Gaia DR3 ICRS/J2016.0 frame")
+          if len(sources) < expected * 2:
+              raise SystemExit("SIMBAD identity and Gaia DR3 source provenance must be retained per star")
+
+          print(f"Stars: {len(objects)}")
+          print(f"Measurements: {len(measurements)}")
+          print(f"Sources: {len(sources)}")
+          print(f"Reference frame: {frames[0]['name']}")
+          for item in objects:
+              print(f"- {item['canonical_name']} ({item['object_id']})")
+          PY
+      - name: Commit validated stellar catalog
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stellar-catalog.json
+          if git diff --cached --quiet; then
+            echo "Stellar catalog is already current."
+            exit 0
+          fi
+          git commit -m "Import curated Gaia DR3 stellar catalog"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying."
+          done
+          exit 1
