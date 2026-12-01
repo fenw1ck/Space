@@ -4,12 +4,13 @@
 
 The goal is an evidence-led, interactive model of the known universe. Work is ordered by dependency: finish the first scientifically defensible interactive layers before expanding the subject matter. Scientific models are built and validated as versioned artifacts; the browser reuses those artifacts and changes only their presentation.
 
-1. **Complete independent validation of the ten-star astrometric model.**
-   - Extend the Hipparcos epoch-position and parallax cross-checks beyond 61 Cygni A/B to the remaining suitable stars.
-   - Compare available radial velocities with independent spectroscopic references, recording epoch, zero-point convention, and source quality.
-   - Review Gaia DR3 zero-point calibration status star by star, especially bright sources outside the recipe's valid magnitude domain.
-   - Quantify the effect of omitted between-source systematics, zero-point model uncertainty, unknown radial velocities, and unresolved binary motion.
-   - Preserve discrepancies as review findings; do not tune the model merely to force agreement with reference catalogs.
+1. **Resolve binary and acceleration effects in the validated ten-star model before expanding the catalog.**
+   - Cross-match all ten Gaia DR3 source IDs against the non-single-star (NSS) acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables.
+   - Preserve multiple NSS solutions and their quality flags; do not assume one source has only one possible solution.
+   - Investigate the high-RUWE Epsilon Eridani and Tau Ceti astrometric solutions, and the known Proxima Centauri and 61 Cygni multiple-system contexts.
+   - Add orbital or acceleration-aware propagation only where a validated, source-matched solution supports it; otherwise retain the rectilinear model with explicit limitations.
+   - Revisit the 61 Cygni B radial-velocity residual using epoch-matched spectroscopy and quantify photocentre/barycentre effects.
+   - Do not expand beyond the ten-star sample until these cases and their uncertainty implications have been reviewed.
 
 2. **Review and expand the nearby-star spatial layer.**
    - Review all ten posterior positions and epoch paths against independent authoritative astrometry.
@@ -75,7 +76,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Next chunk: complete independent validation of the ten-star astrometric model.** The current independent Hipparcos I/239 comparison covers 61 Cygni A and B at J1991.25 only. Extend position/parallax comparisons to the remaining suitable stars, compare available Gaia radial velocities against independent spectroscopic references, and quantify limitations from zero-point calibration uncertainty, Gaia between-source systematics, unknown radial velocities, and unresolved binaries. Preserve mismatches as findings rather than tuning the model to force agreement.
+**Next chunk: resolve binary and acceleration effects in the validated ten-star model before expanding the catalog.** Cross-match every Gaia DR3 source ID against the NSS acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables. Review high-RUWE Epsilon Eridani and Tau Ceti, Proxima Centauri's multiple-system context, and the 61 Cygni A/B orbit. Retain all candidate solutions and quality flags, model orbital/acceleration motion only when supported by validated source-matched parameters, and revisit the 61 Cygni B radial-velocity residual with epoch-aware spectroscopy. Do not add more stars until this review is complete.
 
 ## Completed work
 
@@ -134,6 +135,18 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Updated the stellar-catalog import workflow to run the full model tests against the refreshed measurements and explicitly dispatch the independent browser-artifact workflow after import. This avoids relying on a push event from a GitHub Actions token, which does not automatically start another push-triggered workflow.
    - Added CI validation that the committed browser artifact fingerprint matches the current `stellar-catalog.json`. The stellar artifact remains a separate build product; no Solar System trajectory rebuild is involved.
    - Verified on 2026-12-01: the refreshed Gaia import completed, tests passed both before and after ingestion, the independent stellar artifact build and source-fingerprint/invariant checks passed, and the Python test suite plus browser JavaScript syntax check passed.
+
+11. **Independent astrometric, spectroscopic, and uncertainty validation of the ten-star sample**
+   - Expanded the independent Hipparcos I/239 J1991.25 reference set from 61 Cygni A/B to all eight sample stars represented in the Hipparcos main catalogue: Proxima Centauri, Barnard's Star, Lalande 21185, Ross 128, Epsilon Eridani, Tau Ceti, and 61 Cygni A/B. Wolf 359 and Teegarden's Star have no Hipparcos I/239 main-catalogue reference records and are explicitly listed as unavailable rather than silently omitted.
+   - Added data/stellar-reference-checks.json with original Hipparcos positions, parallaxes, formal parallax errors, proper motions, source provenance, and five independent ground-based spectroscopic radial-velocity references.
+   - Added tools/validate-stellar-references.py and committed data/stellar-validation.json. The validator propagates Gaia state samples back to J1991.25, records angular separations, parallax residuals and normalized residuals, and proper-motion component differences without modifying Gaia measurements.
+   - The eight Hipparcos angular residuals range from approximately 0.0012 to 0.1375 arcsec. Parallax residuals range from -4.26 to +0.59 mas; the largest absolute residual is about 1.76 combined formal sigma when the explicitly illustrative 0.02 mas systematic floor is included.
+   - Compared five valid Gaia DR3 radial velocities with independent spectroscopy. Proxima, Barnard's Star, and 61 Cygni A are within 1.2 combined formal sigma; 61 Cygni B is close to the 3-sigma review boundary at 2.92; Lalande 21185 differs by -0.471 km/s but the extracted independent reference does not provide a defensible uncertainty, so no significance is invented.
+   - Quantified missing-radial-velocity sensitivity for Wolf 359, Ross 128, Epsilon Eridani, Tau Ceti, and Teegarden's Star. An illustrative ±100 km/s velocity envelope over ±200 years produces a maximum line-of-sight displacement of 0.02045 pc, approximately 0.53–0.85% of their current distances. No probability distribution is assigned to unknown velocities.
+   - Quantified zero-point and between-source systematic sensitivity with explicit ±0.02 mas parallax and 0.02 mas/yr proper-motion floor scenarios. These are sensitivity assumptions, not a claim that every Gaia source has a universal systematic error of that size; the spatial correlation model remains outstanding.
+   - Added astrometric-quality screening. Epsilon Eridani (RUWE 2.72) and Tau Ceti (RUWE 2.63) are flagged for high astrometric residual review. RUWE and astrometric excess noise are not treated as binary classifications or used to silently inflate the posterior. Proxima's multiple-system context and the wide 61 Cygni pair are documented.
+   - The validation report explicitly records the remaining limits: no dedicated Gaia DR3 NSS cross-match or orbital solution is yet included; unknown radial velocities are scenarios only; Gaia between-source spatial correlations are not modelled as a covariance field; and rectilinear propagation omits binary orbits and Galactic acceleration.
+   - The full Python test suite passed (48 tests), the refreshed Gaia import and post-import tests passed, and the independent stellar artifact plus validation-report build and invariant checks passed. The GitHub Pages build succeeded; deployment was still in progress when this README handoff was written. No Solar System trajectory artifact was rebuilt.
 
 ## Project entry points
 
