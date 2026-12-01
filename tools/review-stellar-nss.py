@@ -54,21 +54,9 @@ def build_review(snapshot: dict[str, Any]) -> dict[str, Any]:
     object_rows = {obj["object_id"]: obj for obj in snapshot["objects"]}
     objects = []
     for obj in snapshot["objects"]:
-        sid = next(
-            row["source_id"]
-            for table_rows in obj["tables"].values()
-            for row in table_rows[:1]
-        ) if any(obj["tables"].values()) else None
-        if sid is None:
-            # Resolve by the unique Gaia source ID retained in the catalog snapshot.
-            sid = next(
-                source_id for source_id, source in source_rows.items()
-                if source_id in snapshot["source_ids"]
-                and source_id not in {item.get("source_id") for item in objects}
-                and source.get("source_id") == source_id
-                and source_id == source_id
-                and source_id not in []
-            )
+        sid = obj["gaia_dr3_source_id"]
+        if sid not in source_rows:
+            raise ValueError(f"NSS object has no verified Gaia source row: {sid}")
         source = source_rows[sid]
         counts = {table: len(obj["tables"][table]) for table in TABLES}
         ruwe = number(source.get("ruwe"))
