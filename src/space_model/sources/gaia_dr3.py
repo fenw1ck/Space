@@ -190,6 +190,25 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
     normalized = sorted({str(int(source_id)) for source_id in source_ids})
     if not normalized:
         raise ValueError("At least one Gaia DR3 source ID is required")
+    # Do not assume the mirror's table qualification: discover the published
+    # TAP table name from its own schema metadata before querying it.
+    metadata_query = (
+        "SELECT schema_name, table_name FROM TAP_SCHEMA.tables "
+        "WHERE LOWER(table_name) = 'gaia_source'"
+    )
+    table_rows, _ = _tap_csv(GAIA_TAP_URL, metadata_query, timeout=timeout)
+    tables = {
+        f"{str(item.get('schema_name') or '').strip()}.{str(item.get('table_name') or '').strip()}"
+        for item in table_rows
+        if str(item.get("schema_name") or "").strip()
+        and str(item.get("table_name") or "").strip().lower() == "gaia_source"
+    }
+    if len(tables) != 1:
+        raise GaiaDR3Error(
+            "Expected exactly one Gaia DR3 gaia_source table in TAP_SCHEMA; "
+            f"found {sorted(tables) or 'none'}"
+        )
+    table_name = next(iter(tables))
     query = (
         "SELECT source_id, designation, astrometric_params_solved, ref_epoch, "
         "ra, ra_error, dec, dec_error, parallax, parallax_error, "
@@ -199,7 +218,7 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
         "radial_velocity, radial_velocity_error, phot_g_mean_mag, "
         "ruwe, astrometric_excess_noise, visibility_periods_used "
-        "FROM gaiadr3.gaia_source "
+        f"FROM {table_name} "
         f"WHERE source_id IN ({', '.join(normalized)})"
     )
     rows, url = _tap_csv(GAIA_TAP_URL, query, timeout=timeout)
