@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +83,7 @@ def test_nss_crossmatch_fails_when_any_catalog_source_id_is_absent_from_gaia_sou
 
 
 def test_nss_review_requires_ten_verified_source_ids_and_keeps_rectilinear_model():
-    catalog = minimal_catalog()
+    catalog = json.loads((ROOT / "data" / "stellar-catalog.json").read_text(encoding="utf-8"))
 
     def fetcher(table, source_ids):
         if table == "gaia_source":
