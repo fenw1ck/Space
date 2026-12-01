@@ -91,10 +91,15 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
             body = response.read().decode("utf-8-sig")
     except Exception as exc:
         raise GaiaDR3Error(f"Could not query astronomical TAP service {endpoint}: {exc}") from exc
-    if body.lstrip().startswith("ERROR") or "QUERY_STATUS" in body[:500] and "ERROR" in body[:500]:
+    if body.lstrip().startswith("ERROR") or ("QUERY_STATUS" in body[:500] and "ERROR" in body[:500]) or "<html" in body[:500].lower():
         raise GaiaDR3Error(f"TAP query failed at {endpoint}: {body[:500]}")
     try:
-        rows = list(csv.DictReader(io.StringIO(body)))
+        csv_lines = [line for line in body.splitlines() if not line.lstrip().startswith("#")]
+        parsed = csv.DictReader(csv_lines)
+        rows = [
+            {str(key).strip(): value for key, value in row.items() if key is not None}
+            for row in parsed
+        ]
     except csv.Error as exc:
         raise GaiaDR3Error(f"Could not parse TAP CSV response from {endpoint}: {exc}") from exc
     if not rows:
