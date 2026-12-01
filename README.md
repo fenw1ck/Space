@@ -71,7 +71,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - **Provenance is required:** retain source identifiers, version, units, uncertainty, method, epoch, and license/attribution where applicable.
 - **Build once, reuse artifacts:** build and validate scientific models outside the browser. Rebuild only when relevant source data, construction methods, model definitions, or supported coverage change. Playback, zoom, pan, camera movement, and layer toggles must not rebuild the scientific model.
 - **No unsupported extrapolation:** runtime interpolation may operate only within validated artifact coverage and must not be presented as a new observation.
-- **Every work chunk ends with a documented handoff:** before considering a chunk complete, propose the next chunk of work and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. This is a project rule, not an optional reporting preference.
+- **Every work chunk ends with a documented handoff:** the final work step of each chunk is to propose the next chunk and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. No chunk is complete until this handoff is committed. This is a project rule, not an optional reporting preference.
 
 ## Current handoff
 
@@ -125,6 +125,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Added epoch-dependent 3D rectilinear space motion from J2016.0, with sampled Gaia radial velocities and their uncertainties where valid. A zero-over-zero radial-velocity placeholder is treated as unavailable, not as a measured zero. Unknown radial motion is explicitly omitted and disclosed.
    - Added a browser epoch slider (J1800–J2200) that updates star positions and the selected star's projected 1σ uncertainty ellipse from the committed state samples. The browser does not reconstruct astrometry or rebuild Solar System trajectories.
    - Added independent Hipparcos I/239 reference checks for 61 Cygni A/B at J1991.25, comparing propagated sky positions and parallax with published catalog values.
+   - Embedded direct references to the Gaia DR3 source model, within-source correlation and epoch-propagation documentation, the Lindegren et al. parallax zero-point recipe, and its reference implementation in the derived artifact.
    - Added regression tests for covariance positive-definiteness, source-specific zero-point calibration, deterministic posterior samples, epoch propagation, radial-velocity missing-value handling, and independent Hipparcos comparisons.
    - The stellar artifact builder and Python tests run independently. A NumPy 2 incompatibility in the third-party zero-point implementation was found and resolved by pinning NumPy below 2; proper-motion sampling was also corrected after the independent epoch comparison exposed a doubled-motion error.
 
@@ -132,6 +133,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Added a deterministic SHA-256 fingerprint of the canonical Gaia source bundle to `stellar-playback.json`, allowing CI to reject an artifact built from stale catalog data.
    - Updated the stellar-catalog import workflow to run the full model tests against the refreshed measurements and explicitly dispatch the independent browser-artifact workflow after import. This avoids relying on a push event from a GitHub Actions token, which does not automatically start another push-triggered workflow.
    - Added CI validation that the committed browser artifact fingerprint matches the current `stellar-catalog.json`. The stellar artifact remains a separate build product; no Solar System trajectory rebuild is involved.
+   - Verified on 2026-12-01: the refreshed Gaia import completed, tests passed both before and after ingestion, the independent stellar artifact build and source-fingerprint/invariant checks passed, and the Python test suite plus browser JavaScript syntax check passed.
 
 ## Project entry points
 
