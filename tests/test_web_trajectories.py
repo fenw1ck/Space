@@ -1,8 +1,11 @@
-import sys
+import importlib.util
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from build_web_trajectories import build_playback_catalog
+MODULE_PATH = Path(__file__).resolve().parents[1] / "tools" / "build-web-trajectories.py"
+SPEC = importlib.util.spec_from_file_location("build_web_trajectories", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+build_playback_catalog = MODULE.build_playback_catalog
 
 
 def _bundle(objects, frames):
