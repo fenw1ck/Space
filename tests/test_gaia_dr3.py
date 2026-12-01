@@ -274,3 +274,10 @@ def test_gaia_validator_rejects_missing_component_and_frame_mismatch():
     errors = validate_bundle(bundle, Path(__file__).resolve().parents[1] / "model" / "schema")
     assert any("missing components .dec" in error for error in errors)
     assert any("frame metadata must be ICRS, J2016.0, and TCB" in error for error in errors)
+
+def test_zero_over_zero_radial_velocity_placeholder_is_not_imported_as_measurement():
+    row = _gaia_row()
+    row["radial_velocity"] = "0"
+    row["radial_velocity_error"] = "0"
+    bundle = gaia_dr3.normalize_gaia_star(_identity(), row, accessed_at=RETRIEVED)
+    assert not any(item["quantity"] == "velocity" for item in bundle["measurements"])
