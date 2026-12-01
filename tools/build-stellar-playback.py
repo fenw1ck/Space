@@ -51,8 +51,8 @@ def distance_posterior(parallax_mas: float, sigma_mas: float) -> dict[str, float
         raise ValueError("Non-positive parallaxes are not accepted by this nearby-star preview")
     estimate = 1000.0 / parallax_mas
     sigma_distance = 1000.0 * sigma_mas / (parallax_mas * parallax_mas)
-    maximum = max(estimate * 2.0, estimate + 12.0 * sigma_distance, 10.0)
-    minimum = max(0.001, min(estimate * 0.2, estimate - 12.0 * sigma_distance))
+    maximum = max(estimate + 12.0 * sigma_distance, estimate * 1.001)
+    minimum = max(0.001, estimate - 12.0 * sigma_distance)
     count = GRID_SIZE
     step = (maximum - minimum) / (count - 1)
     distances = [minimum + i * step for i in range(count)]
