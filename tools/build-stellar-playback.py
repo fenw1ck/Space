@@ -25,6 +25,7 @@ REFERENCE_EPOCH = 2016.0
 MAS_TO_RAD = math.pi / (180.0 * 3600.0 * 1000.0)
 KM_S_TO_PC_YR = 1.0227121650537077e-6
 OBLIQUITY_DEG = 23.439291111
+_ZPT_TABLES_LOADED = False
 PARAMETERS = ("ra", "dec", "parallax", "pmra", "pmdec")
 CONDITIONAL_INDICES = (0, 1, 3, 4)
 
@@ -113,7 +114,10 @@ def source_parallax_zero_point(
             "corrected_parallax_formula": "parallax_corrected = parallax_observed - zero_point",
             "inputs": inputs,
         }
-    zpt.load_tables()
+    global _ZPT_TABLES_LOADED
+    if not _ZPT_TABLES_LOADED:
+        zpt.load_tables()
+        _ZPT_TABLES_LOADED = True
     value = zpt.get_zpt(
         inputs["phot_g_mean_mag"],
         inputs["nu_eff_used_in_astrometry"],
