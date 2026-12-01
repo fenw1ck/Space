@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#080e1b">
   <title>Solar System Motion — Space</title>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js?v=cb4d268" defer></script>
+  <script src="./app.js?v=stellar1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -116,6 +116,37 @@
           <a class="source-link" href="https://ssd.jpl.nasa.gov/api/horizons.html" target="_blank" rel="noreferrer">JPL Horizons API documentation ↗</a>
         </div>
       </aside>
+    </section>
+
+    <section class="stellar-section" aria-labelledby="stellar-title">
+      <div class="stellar-intro">
+        <p class="eyebrow">NEARBY STARS / GAIA DR3</p>
+        <h2 id="stellar-title">A second scale: the nearest stars.</h2>
+        <p>Ten curated stellar targets, positioned from Gaia DR3 astrometry. Positions are Bayesian distance-posterior summaries in ICRS at J2016.0; arrows show the tangent-plane proper-motion direction over an illustrative 1,000 years.</p>
+      </div>
+      <div class="stellar-workspace">
+        <div class="stellar-visual">
+          <div class="stellar-scene-heading">
+            <strong>Nearby-star spatial view</strong>
+            <span id="stellar-frame-chip">ICRS · J2016.0 · pc</span>
+          </div>
+          <div class="stellar-canvas-wrap">
+            <canvas id="stellar-canvas" aria-label="Three-dimensional projected positions of ten nearby stars. Select a star to inspect Gaia measurements."></canvas>
+            <div class="stellar-loading" id="stellar-loading">Loading the independently built stellar catalog…</div>
+          </div>
+          <p class="field-note">Schematic orthographic projection of ICRS Cartesian positions. Marker size is symbolic. Proper-motion arrows are scaled vectors, not measured trajectories; radial motion is not inferred.</p>
+        </div>
+        <aside class="stellar-inspector">
+          <p class="eyebrow">SELECTED STAR</p>
+          <div id="stellar-details" class="stellar-details">
+            <h3>Select a star</h3>
+            <p>Choose a point or a name to inspect its astrometry and provenance.</p>
+          </div>
+          <div id="stellar-list" class="stellar-list" aria-label="Curated nearby stars"></div>
+          <p class="field-note" id="stellar-source-summary">Stellar artifact loading…</p>
+        </aside>
+      </div>
+      <p class="stellar-method" id="stellar-method">Distance model and uncertainty treatment loading…</p>
     </section>
 
     <section class="explanation">
