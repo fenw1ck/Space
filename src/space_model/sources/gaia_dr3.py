@@ -12,6 +12,7 @@ import math
 from decimal import Decimal, InvalidOperation
 import os
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -81,7 +82,7 @@ def _finite_number(value: Any) -> float | None:
 
 
 def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[str, str]], str]:
-    params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}
+    params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable", "QUERY": query}
     url = f"{endpoint}?{urlencode(params)}"
     headers = {
         "User-Agent": "fenw1ck-space-model/0.1 (Gaia DR3 stellar catalog)",
@@ -120,15 +121,41 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
         ) from last_error
     if body.lstrip().startswith("ERROR") or ("QUERY_STATUS" in body[:500] and "ERROR" in body[:500]) or "<html" in body[:500].lower():
         raise GaiaDR3Error(f"TAP query failed at {endpoint}: {body[:500]}")
-    try:
-        csv_lines = [line for line in body.splitlines() if not line.lstrip().startswith("#")]
-        parsed = csv.DictReader(csv_lines)
-        rows = [
-            {str(key).strip().lower(): value for key, value in row.items() if key is not None}
-            for row in parsed
-        ]
-    except csv.Error as exc:
-        raise GaiaDR3Error(f"Could not parse TAP CSV response from {endpoint}: {exc}") from exc
+    if body.lstrip().startswith("<?xml") or body.lstrip().startswith("<VOTABLE"):
+        try:
+            root = ET.fromstring(body)
+            local = lambda element: element.tag.rsplit("}", 1)[-1].upper()
+            table = next((element for element in root.iter() if local(element) == "TABLE"), None)
+            if table is None:
+                raise GaiaDR3Error(f"TAP VOTable response from {endpoint} contains no TABLE")
+            fields = [
+                (field.attrib.get("name") or field.attrib.get("ID") or "").strip().lower()
+                for field in table if local(field) == "FIELD"
+            ]
+            tabledata = next((element for element in table.iter() if local(element) == "TABLEDATA"), None)
+            if tabledata is None:
+                raise GaiaDR3Error(
+                    f"TAP VOTable response from {endpoint} is not TABLEDATA; "
+                    "a binary VOTable decoder is required"
+                )
+            rows = []
+            for tr in tabledata:
+                if local(tr) != "TR":
+                    continue
+                values = [td.text or "" for td in tr if local(td) == "TD"]
+                rows.append(dict(zip(fields, values)))
+        except ET.ParseError as exc:
+            raise GaiaDR3Error(f"Could not parse TAP VOTable response from {endpoint}: {exc}") from exc
+    else:
+        try:
+            csv_lines = [line for line in body.splitlines() if not line.lstrip().startswith("#")]
+            parsed = csv.DictReader(csv_lines)
+            rows = [
+                {str(key).strip().lower(): value for key, value in row.items() if key is not None}
+                for row in parsed
+            ]
+        except csv.Error as exc:
+            raise GaiaDR3Error(f"Could not parse TAP CSV response from {endpoint}: {exc}") from exc
     if not rows:
         raise GaiaDR3Error(f"TAP query returned no rows from {endpoint}")
     return rows, url
