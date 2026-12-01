@@ -72,7 +72,7 @@ def test_simbad_resolution_uses_exact_gaia_cross_id_and_rejects_ambiguity(monkey
     result = gaia_dr3.resolve_simbad_identifier("Proxima Centauri")
 
     assert result["gaia_source_id"] == SOURCE_ID
-    assert "LOWER(requested.id) = LOWER('Proxima Centauri')" in captured["query"]
+    assert "requested.id = 'Proxima Centauri'" in captured["query"]
     assert "Gaia DR3 %" in captured["query"]
 
 
