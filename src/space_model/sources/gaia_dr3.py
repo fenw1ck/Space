@@ -374,8 +374,8 @@ def normalize_gaia_star(
             "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. "
             "Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. "
             "Gaia DR3 astrometry is the same astrometric solution as EDR3. Formal uncertainties and "
-            "published within-source correlation coefficients are preserved. The source-specific parallax "
-            "zero point is evaluated separately during the browser-artifact build."
+            "published within-source correlation coefficients are preserved. The observed parallax is not corrected "
+            "in this source artifact; the source-specific parallax zero point is evaluated separately during the browser-artifact build."
         ),
     }
 
