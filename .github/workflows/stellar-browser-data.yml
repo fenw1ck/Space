@@ -1,5 +1,9 @@
 name: Build browser stellar dataset
 
+concurrency:
+  group: stellar-artifact-pipeline
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
