@@ -118,7 +118,7 @@ def resolve_simbad_identifier(name: str, timeout: int = 60) -> dict[str, Any]:
         raise ValueError("Stellar identifier cannot be empty")
     escaped = _sql_string(cleaned)
     query = (
-        "SELECT DISTINCT b.oid, b.main_id, b.otype, g.id AS gaia_dr3_identifier "
+        "SELECT DISTINCT b.oid, b.main_id, g.id AS gaia_dr3_identifier "
         "FROM ident AS requested "
         "JOIN basic AS b ON b.oid = requested.oidref "
         "JOIN ident AS g ON g.oidref = b.oid "
@@ -135,7 +135,6 @@ def resolve_simbad_identifier(name: str, timeout: int = 60) -> dict[str, Any]:
             candidates[(oid, gaia_identifier)] = {
                 "oid": oid,
                 "main_id": main_id,
-                "otype": str(row.get("otype") or ""),
                 "gaia_dr3_identifier": gaia_identifier,
             }
     if not candidates:
