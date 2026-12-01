@@ -75,3 +75,24 @@ def test_builder_output_is_deterministic():
     first = MODULE.build_stellar_playback(bundle)
     second = MODULE.build_stellar_playback(bundle)
     assert first == second
+
+def test_epoch_propagation_matches_independent_hipparcos_reference_positions():
+    artifact = MODULE.build_stellar_playback(source_bundle())
+    references = json.loads((ROOT / "data" / "stellar-reference-checks.json").read_text(encoding="utf-8"))
+    stars_by_gaia = {star["gaia_dr3_source_id"]: star for star in artifact["stars"]}
+    angular_limit = references["comparison_method"]["tolerances"]["angular_separation_arcsec"]
+    parallax_limit = references["comparison_method"]["tolerances"]["parallax_difference_mas"]
+    for reference in references["references"]:
+        star = stars_by_gaia[reference["gaia_dr3_source_id"]]
+        states = np.asarray(star["state_samples_pc_pcyr"])
+        dt = reference["epoch_julian_year"] - MODULE.REFERENCE_EPOCH
+        positions = states[:, :3] + states[:, 3:] * dt
+        median_position = np.median(positions, axis=0)
+        ra = np.degrees(np.arctan2(median_position[1], median_position[0])) % 360.0
+        dec = np.degrees(np.arctan2(median_position[2], np.hypot(median_position[0], median_position[1])))
+        ra1, dec1 = np.radians(ra), np.radians(dec)
+        ra2, dec2 = np.radians(reference["ra_icrs_deg"]), np.radians(reference["dec_icrs_deg"])
+        cosine = np.sin(dec1)*np.sin(dec2) + np.cos(dec1)*np.cos(dec2)*np.cos(ra1-ra2)
+        separation_arcsec = np.degrees(np.arccos(np.clip(cosine,-1.0,1.0))) * 3600.0
+        assert separation_arcsec <= angular_limit, (reference["name"], separation_arcsec)
+        assert abs(star["corrected_parallax_mas"]-reference["parallax_mas"]) <= parallax_limit, reference["name"]
