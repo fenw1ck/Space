@@ -117,7 +117,7 @@ def resolve_simbad_identifier(name: str, timeout: int = 60) -> dict[str, Any]:
         "FROM ident AS requested "
         "JOIN basic AS b ON b.oid = requested.oidref "
         "JOIN ident AS g ON g.oidref = b.oid "
-        f"WHERE requested.id = '{escaped}' "
+        f"WHERE LOWER(requested.id) = LOWER('{escaped}') "
         "AND g.id LIKE 'Gaia DR3 %'"
     )
     rows, url = _tap_csv(SIMBAD_TAP_URL, query, timeout=timeout)
