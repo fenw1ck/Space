@@ -242,6 +242,35 @@ Imagery should be real, attributable, and used in context.
 - Do not imply that an artistic illustration is a photograph. If a scientific concept requires an illustration, label it clearly as an explanatory diagram and distinguish it from observational imagery.
 - A map marker, icon, or UI diagram may be generated for interface purposes, but it must not masquerade as astronomical imaging.
 
+## Build artifacts and runtime presentation
+
+**Astronomical models are build artifacts, not runtime computations.** Rebuild them only when their source data, construction method, or model definition changes. Save and reuse the resulting artifacts. User interactions manipulate the presentation of those artifacts, not the underlying astronomical models.
+
+This is a project-wide architectural rule. It applies to every derived astronomical model and visualization dataset, including trajectories, ephemerides, coordinate transformations that are part of a model build, spatial catalogs, and other precomputed scientific structures.
+
+### Build-time responsibilities
+
+- Ingest and validate versioned source data using documented, reproducible tools.
+- Construct derived models and datasets from explicit model definitions, parameters, coordinate frames, epochs, units, and documented algorithms.
+- Record provenance and enough build metadata to identify the source-data versions, construction method/software version, model definition, and build configuration used.
+- Save the resulting artifacts in a durable, versioned form that the website and other project components can reuse.
+- Rebuild an artifact when, and only when, a relevant input changes: its source data, its construction method or implementation, or its model definition/configuration. A change to an unrelated dataset or to the user interface must not invalidate it.
+- Make builds deterministic where practical, and validate generated artifacts before publishing them.
+
+### Runtime responsibilities
+
+- Load and reuse the saved artifacts; do not repeat their scientific construction in the browser.
+- Let users change playback speed, pause or step through time, select dates within the supported interval, zoom, pan, rotate the camera, change presentation projections, toggle layers, and inspect objects without rebuilding the underlying model.
+- Allow presentation-only calculations, such as sampling or interpolating between states already contained in a trajectory artifact, provided they do not alter the artifact, introduce unsupported extrapolation, or present interpolated display values as new observations.
+- Keep presentation state separate from scientific model data. A user's camera, playback, or display preferences must never modify the saved astronomical model.
+- If a requested date or view is outside the artifact's supported coverage, report the limitation or request/build the required data through the build pipeline. Do not silently extrapolate or generate a new scientific model at runtime.
+
+### Invalidation and rebuild rule
+
+Treat each artifact as the output of a dependency chain. Rebuild only the artifacts whose declared inputs or definitions have changed, plus downstream artifacts that depend on them. A change to presentation controls, styling, layout, or other UI code is not a reason to rebuild scientific artifacts. A change to source measurements, a model's assumptions or parameters, its construction algorithm, or its supported coverage is a reason to rebuild the affected artifacts and validate them before deployment.
+
+The browser should therefore behave as a consumer of prepared scientific artifacts, not as an astronomical model-building environment. This keeps scientific work reproducible, avoids repeated computation for every visitor, and ensures that users interact with the same validated model rather than independently generated versions.
+
 ## Technical direction
 
 The first implementation can be built with HTML and Python. They serve different roles:
@@ -318,6 +347,7 @@ Do not select a rendering library or database solely for novelty. Choose based o
 8. **Images need provenance.** Every scientific image must be attributable and correctly described.
 9. **Reproducibility.** Animations and derived data should be regenerable from documented sources and parameters.
 10. **Teach how we know.** Learners should understand not only what the current model says, but why it is accepted and where its limits remain.
+11. **Build models once, reuse artifacts.** Astronomical models are constructed and validated in the build pipeline; runtime interactions change their presentation, not the underlying models. Rebuild only when relevant source data, construction methods, or model definitions change.
 
 ## Initial definition of success
 
