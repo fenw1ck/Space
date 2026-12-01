@@ -16,9 +16,8 @@ from urllib.request import Request, urlopen
 from typing import Any
 
 SIMBAD_TAP_URL = "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
-# STScI hosts a Gaia DR3 copy and provides a stable TAP endpoint. The release
-# and measurement semantics remain Gaia DR3; the mirror is recorded in provenance.
-GAIA_TAP_URL = "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync"
+# Official ESA Gaia Archive TAP endpoint; query schema is gaiadr3.gaia_source.
+GAIA_TAP_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
 GAIA_RELEASE = "Gaia DR3"
 GAIA_REFERENCE_EPOCH = "J2016.0"
 GAIA_FRAME_ID = "gaia-dr3-icrs-j2016-tcb"
@@ -190,25 +189,6 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
     normalized = sorted({str(int(source_id)) for source_id in source_ids})
     if not normalized:
         raise ValueError("At least one Gaia DR3 source ID is required")
-    # Do not assume the mirror's table qualification: discover the published
-    # TAP table name from its own schema metadata before querying it.
-    metadata_query = (
-        "SELECT schema_name, table_name FROM TAP_SCHEMA.tables "
-        "WHERE LOWER(table_name) = 'gaia_source'"
-    )
-    table_rows, _ = _tap_csv(GAIA_TAP_URL, metadata_query, timeout=timeout)
-    tables = {
-        f"{str(item.get('schema_name') or '').strip()}.{str(item.get('table_name') or '').strip()}"
-        for item in table_rows
-        if str(item.get("schema_name") or "").strip()
-        and str(item.get("table_name") or "").strip().lower() == "gaia_source"
-    }
-    if len(tables) != 1:
-        raise GaiaDR3Error(
-            "Expected exactly one Gaia DR3 gaia_source table in TAP_SCHEMA; "
-            f"found {sorted(tables) or 'none'}"
-        )
-    table_name = next(iter(tables))
     query = (
         "SELECT source_id, designation, astrometric_params_solved, ref_epoch, "
         "ra, ra_error, dec, dec_error, parallax, parallax_error, "
@@ -218,7 +198,7 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
         "radial_velocity, radial_velocity_error, phot_g_mean_mag, "
         "ruwe, astrometric_excess_noise, visibility_periods_used "
-        f"FROM {table_name} "
+        "FROM gaiadr3.gaia_source "
         f"WHERE source_id IN ({', '.join(normalized)})"
     )
     rows, url = _tap_csv(GAIA_TAP_URL, query, timeout=timeout)
@@ -319,7 +299,7 @@ def normalize_gaia_star(
         "source_id": gaia_source_id,
         "source_type": "dataset",
         "title": f"{GAIA_RELEASE} astrometry: {designation}",
-        "responsible_institution": "Space Telescope Science Institute MAST (Gaia DR3 mirror); European Space Agency Gaia Data Processing and Analysis Consortium",
+        "responsible_institution": "European Space Agency; Gaia Data Processing and Analysis Consortium",
         "release_date": "2022-06-13",
         "accessed_at": timestamp,
         "uri": gaia_query_url or "https://gea.esac.esa.int/archive/",
@@ -329,7 +309,7 @@ def normalize_gaia_star(
         "peer_review_status": "not_applicable",
         "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
         "notes": (
-            "Numerical rows were retrieved from the STScI MAST-hosted copy of Gaia DR3. "
+            "Numerical rows were retrieved from the official ESA Gaia Archive Gaia DR3 service. "
             "Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. "
             "Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point "
             "bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. "
