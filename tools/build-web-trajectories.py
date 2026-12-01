@@ -88,13 +88,17 @@ def _sources(*bundles: dict[str, Any]) -> list[dict[str, Any]]:
     return [found[key] for key in sorted(found)]
 
 
-def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any]) -> dict[str, Any]:
+def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle: dict[str, Any] | None = None) -> dict[str, Any]:
     """Create three explicit views, preferring hourly moon states where available."""
     daily_objects = _objects(daily)
     hourly_objects = _objects(hourly)
     objects = {**daily_objects, **hourly_objects}
     daily_raw = _series(daily, RAW_FRAME)
     hourly_raw = _series(hourly, RAW_FRAME)
+    cycle_raw = _series(cycle, RAW_FRAME) if cycle else {}
+    barycentric_raw = cycle_raw if "sol" in cycle_raw else daily_raw
+    barycentric_objects = _objects(cycle) if cycle and "sol" in cycle_raw else daily_objects
+    barycentric_interval = "30 d" if cycle and "sol" in cycle_raw else "1 d"
     daily_helio = _series(daily, f"{RELATIVE_PREFIX}-heliocentric")
     daily_parent = {
         parent: _series(daily, f"{RELATIVE_PREFIX}-{parent}")
@@ -106,9 +110,10 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any]) -> dic
     }
 
     ssb_bodies = [
-        _body(object_id, objects, states, "1 d")
-        for object_id, states in sorted(daily_raw.items())
+        _body(object_id, barycentric_objects, states, barycentric_interval)
+        for object_id, states in sorted(barycentric_raw.items())
         if object_id != "solar-system-barycenter"
+        and barycentric_objects.get(object_id, {}).get("object_type") != "natural_satellite"
     ]
     helio_bodies = [_zero_body("sol", "Sun", sorted({e for states in daily_helio.values() for e in states}))]
     helio_bodies.extend(
@@ -163,7 +168,7 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any]) -> dic
                 "description": "Sun and planets relative to the Solar System barycenter.",
                 "reference_frame_id": RAW_FRAME,
                 "origin_id": "solar-system-barycenter",
-                "sample_interval": "1 d",
+                "sample_interval": barycentric_interval,
                 "bodies": ssb_bodies,
             },
             "heliocentric": {
@@ -176,7 +181,7 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any]) -> dic
             },
             "planet_centered": planet_views,
         },
-        "sources": _sources(daily, hourly),
+        "sources": _sources(daily, hourly, cycle or {}),
     }
 
 
@@ -184,11 +189,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--daily", type=Path, default=Path("data/catalog.json"))
     parser.add_argument("--hourly", type=Path, default=Path("data/moon-dynamics-hourly.json"))
+    parser.add_argument("--cycle", type=Path, default=Path("data/barycentric-cycle.json"))
     parser.add_argument("--output", type=Path, default=Path("data/trajectory-playback.json"))
     args = parser.parse_args()
     daily = json.loads(args.daily.read_text(encoding="utf-8"))
     hourly = json.loads(args.hourly.read_text(encoding="utf-8"))
-    result = build_playback_catalog(daily, hourly)
+    cycle = json.loads(args.cycle.read_text(encoding="utf-8")) if args.cycle.exists() else None
+    result = build_playback_catalog(daily, hourly, cycle)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     body_count = sum(len(view["bodies"]) for view in result["views"].values() if isinstance(view, dict) and "bodies" in view)
