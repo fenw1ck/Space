@@ -1,5 +1,9 @@
 name: Import curated Gaia DR3 stellar catalog
 
+concurrency:
+  group: stellar-artifact-pipeline
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
