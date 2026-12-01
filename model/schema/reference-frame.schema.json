@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fenw1ck.github.io/Space/model/schema/reference-frame.schema.json",
+  "title": "Astronomical Reference Frame",
+  "description": "A named coordinate or motion frame with enough metadata to interpret positions and velocities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reference_frame_id",
+    "name",
+    "frame_kind"
+  ],
+  "properties": {
+    "reference_frame_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._:-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame_kind": {
+      "type": "string",
+      "enum": [
+        "inertial",
+        "body_centered",
+        "barycentric",
+        "heliocentric",
+        "geocentric",
+        "galactic",
+        "extragalactic",
+        "cosmological",
+        "instrument",
+        "other"
+      ]
+    },
+    "origin_object_id": {
+      "type": "string"
+    },
+    "orientation_definition": {
+      "type": "string"
+    },
+    "coordinate_system": {
+      "type": "string",
+      "description": "For example ICRS, FK5, ecliptic, or a mission-specific frame."
+    },
+    "reference_epoch": {
+      "type": "string"
+    },
+    "time_standard": {
+      "type": "string",
+      "description": "For example UTC, TDB, or TT, as applicable."
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "string"
+        },
+        "velocity": {
+          "type": "string"
+        },
+        "angle": {
+          "type": "string"
+        }
+      }
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
