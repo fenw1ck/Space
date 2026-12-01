@@ -67,3 +67,14 @@ def test_refuses_to_subtract_different_or_missing_epochs():
     }
     with pytest.raises(ValueError, match="identical epoch"):
         derive_relative_states(bundle)
+
+
+def test_fast_moon_target_set_contains_every_parent_needed_for_derivation():
+    from space_model.dynamics import DYNAMICAL_PARENTS
+    from space_model.sources.jpl_horizons import FAST_MOON_DYNAMICS_TARGETS
+
+    target_ids = {item["object_id"] for item in FAST_MOON_DYNAMICS_TARGETS}
+    assert len(target_ids) == len(FAST_MOON_DYNAMICS_TARGETS)
+    assert "sol" in target_ids
+    for object_id in target_ids - {"sol"}:
+        assert DYNAMICAL_PARENTS[object_id] in target_ids
