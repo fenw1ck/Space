@@ -14,6 +14,8 @@ on:
       - "src/space_model/validation.py"
       - "model/schema/measurement.schema.json"
       - "tests/test_gaia_dr3.py"
+      - "tests/test_stellar_playback.py"
+      - "pyproject.toml"
   workflow_dispatch:
 
 permissions:
