@@ -76,3 +76,34 @@ The canonical bundle validator also performs semantic checks on Cartesian state 
 For JPL Horizons geometric vectors, validation additionally checks the documented ICRF/TDB frame, AU and AU/day units, and the source URI and retrieval timestamp. Duplicate components, incomplete vectors, frame mismatches, and unit mismatches stop the import before the catalog is written.
 
 These checks validate internal consistency and traceability; they do not independently verify the accuracy of a JPL ephemeris or replace scientific review. Changed values under an existing measurement ID remain merge conflicts and require review rather than silent replacement.
+
+## Curated stellar astrometry from Gaia DR3
+
+Import the initial named nearby-star sample into a separate, independently validated bundle:
+
+```bash
+space-data fetch-gaia-stars --into data/stellar-catalog.json
+```
+
+Override the sample when needed:
+
+```bash
+space-data fetch-gaia-stars --names "Proxima Centauri" "Barnard's Star" "Wolf 359" --into data/stellar-catalog.json
+space-data validate data/stellar-catalog.json
+```
+
+The adapter uses SIMBAD only to resolve a requested name to a SIMBAD object and an explicit Gaia DR3 cross-identification. It then fetches the exact Gaia DR3 source_id. It does not guess a nearest neighbour. Missing or multiple Gaia cross-identifications, missing five-/six-parameter astrometry, unexpected reference epochs, or missing required astrometric values stop the import.
+
+Each star retains its SIMBAD OID and Gaia DR3 designation/source_id. The Gaia source_id is release-specific; the project object ID is based on the SIMBAD OID so a later Gaia release can be added as a new set of measurements rather than silently replacing DR3.
+
+Imported astrometry includes ICRS right ascension and declination, parallax, and the two proper-motion components at J2016.0 (TCB). Formal 1-sigma errors and Gaia's published pairwise astrometric correlation coefficients are preserved. The right-ascension error is Gaia's alpha*cos(dec) uncertainty, not an unqualified raw-alpha error. Optional Gaia radial velocity is stored only when published. RUWE, astrometric excess noise, and visibility-period count are retained as quality notes; they are not used as automatic rejection thresholds.
+
+No distance is calculated by blindly inverting parallax. Negative or low-significance parallaxes and the Gaia parallax zero point require explicit statistical treatment before a distance estimate is added. The imported parallax remains the observed catalog quantity.
+
+SIMBAD is a name-resolution and cross-identification service, not the numerical astrometry source. The adapter currently uses the Harvard SIMBAD TAP mirror because the primary CDS service has reported degraded availability. Gaia astrometry is fetched from the ESA Gaia Archive.
+
+References:
+- Gaia DR3 documentation: https://gea.esac.esa.int/archive/documentation/GDR3/
+- Gaia DR3 gaia_source data model: https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html
+- SIMBAD: https://simbad.cfa.harvard.edu/
+- SIMBAD TAP mirror: https://simbad.cfa.harvard.edu/simbad/sim-tap/
