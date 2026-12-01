@@ -19,7 +19,7 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "stellar-catalog.json"
 OUTPUT = ROOT / "data" / "stellar-nss-crossmatch.json"
-TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
+TAP_SYNC = "https://gaia.ari.uni-heidelberg.de/tap/sync"
 TABLES = (
     "nss_acceleration_astro",
     "nss_two_body_orbit",
@@ -142,10 +142,11 @@ def build_crossmatch(
             "ruwe": "RUWE is a review statistic, not a binary classification and not a substitute for an NSS source_id match.",
         },
         "provenance": {
-            "archive": "ESA Gaia Archive TAP",
+            "archive": "ARI Gaia TAP service (Gaia DR3 mirror)",
             "tables": [f"gaiadr3.{table}" for table in TABLES],
             "query_method": "SELECT * with exact source_id IN (...) predicate; all returned columns and rows retained",
             "documentation": "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/",
+            "query_service": "https://gaia.ari.uni-heidelberg.de/tap",
         },
     }
 
