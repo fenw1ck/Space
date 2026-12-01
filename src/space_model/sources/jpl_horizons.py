@@ -260,3 +260,27 @@ SYSTEM_DYNAMICS_TARGETS = SOLAR_SYSTEM_TARGETS + (
     {"command": "801", "object_id": "triton", "name": "Triton", "object_type": "natural_satellite"},
     {"command": "901", "object_id": "charon", "name": "Charon", "object_type": "natural_satellite"},
 )
+
+# High-cadence sample for systems whose moon periods are too short to resolve
+# from daily samples. Parent planets and the Sun are included at the same cadence
+# so relative states can be derived without temporal interpolation.
+FAST_MOON_DYNAMICS_TARGETS = (
+    {"command": "10", "object_id": "sol", "name": "Sun", "object_type": "star"},
+    {"command": "399", "object_id": "earth", "name": "Earth", "object_type": "planet"},
+    {"command": "301", "object_id": "moon", "name": "Moon", "object_type": "natural_satellite"},
+    {"command": "499", "object_id": "mars", "name": "Mars", "object_type": "planet"},
+    {"command": "401", "object_id": "phobos", "name": "Phobos", "object_type": "natural_satellite"},
+    {"command": "402", "object_id": "deimos", "name": "Deimos", "object_type": "natural_satellite"},
+    {"command": "599", "object_id": "jupiter", "name": "Jupiter", "object_type": "planet"},
+    {"command": "501", "object_id": "io", "name": "Io", "object_type": "natural_satellite"},
+    {"command": "502", "object_id": "europa", "name": "Europa", "object_type": "natural_satellite"},
+    {"command": "503", "object_id": "ganymede", "name": "Ganymede", "object_type": "natural_satellite"},
+    {"command": "504", "object_id": "callisto", "name": "Callisto", "object_type": "natural_satellite"},
+    {"command": "699", "object_id": "saturn", "name": "Saturn", "object_type": "planet"},
+    {"command": "601", "object_id": "mimas", "name": "Mimas", "object_type": "natural_satellite"},
+    {"command": "602", "object_id": "enceladus", "name": "Enceladus", "object_type": "natural_satellite"},
+    {"command": "603", "object_id": "tethys", "name": "Tethys", "object_type": "natural_satellite"},
+    {"command": "604", "object_id": "dione", "name": "Dione", "object_type": "natural_satellite"},
+    {"command": "605", "object_id": "rhea", "name": "Rhea", "object_type": "natural_satellite"},
+    {"command": "606", "object_id": "titan", "name": "Titan", "object_type": "natural_satellite"},
+)
