@@ -20,3 +20,5 @@ jobs:
         run: pytest
       - name: Validate structural example
         run: space-data validate model/examples/solar-system-structure.json
+      - name: Check browser JavaScript syntax
+        run: node --check app.js
