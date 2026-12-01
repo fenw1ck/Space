@@ -95,7 +95,16 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
                 body = response.read().decode("utf-8-sig")
             break
         except Exception as exc:
-            last_error = exc
+            detail = str(exc)
+            # urllib raises HTTPError before returning a response; retain the TAP
+            # service's diagnostic body so ADQL/schema failures are actionable.
+            try:
+                error_body = exc.read().decode("utf-8", errors="replace")
+            except (AttributeError, OSError):
+                error_body = ""
+            if error_body:
+                detail = f"{detail}: {error_body[:1200]}"
+            last_error = detail
             if attempt < 2:
                 time.sleep(2 ** attempt)
     if body is None:
