@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -157,8 +158,13 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
         quantity, default_unit = mapped
         unit = str(element.get("units") or default_unit).strip() or default_unit
         sigma = _finite_number(element.get("sigma"))
+        epoch_token = (
+            re.sub(r"[^a-z0-9._:-]+", "-", str(epoch).strip().lower()).strip("-")
+            if epoch is not None
+            else source_id
+        )
         measurement: dict[str, Any] = {
-            "measurement_id": f"{object_id}.orbit.{name}",
+            "measurement_id": f"{object_id}.orbit.{epoch_token}.{name}",
             "subject_object_id": object_id,
             "quantity": quantity,
             "value": value,
