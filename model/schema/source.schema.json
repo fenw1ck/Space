@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fenw1ck.github.io/Space/model/schema/source.schema.json",
+  "title": "Scientific Source",
+  "description": "Provenance record for a publication, catalog, dataset, mission product, or institutional reference.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "source_type",
+    "title"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._:-]*$"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "research_article",
+        "review",
+        "book",
+        "catalog",
+        "dataset",
+        "mission_product",
+        "institutional_page",
+        "technical_documentation",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "responsible_institution": {
+      "type": "string"
+    },
+    "publication_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "release_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "accessed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "doi": {
+      "type": "string"
+    },
+    "uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "catalog_identifier": {
+      "type": "string"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "instrument_or_mission": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "peer_review_status": {
+      "type": "string",
+      "enum": [
+        "peer_reviewed",
+        "not_peer_reviewed",
+        "not_applicable",
+        "unknown"
+      ]
+    },
+    "domain_relevance": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
