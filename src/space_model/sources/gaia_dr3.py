@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import math
 from datetime import datetime, timezone
 from urllib.parse import urlencode
@@ -242,7 +241,7 @@ def normalize_gaia_star(
     object_record = {
         "object_id": object_id,
         "canonical_name": main_id,
-        "alternate_names": sorted({name for name in (requested, designation) if name and name != main_id}),
+        "alternate_names": sorted({requested} if requested and requested != main_id else set()),
         "object_type": "star",
         "catalog_identifiers": [
             {"catalog": "SIMBAD OID", "identifier": str(identity["oid"]),
@@ -272,13 +271,13 @@ def normalize_gaia_star(
     gaia_source = {
         "source_id": gaia_source_id,
         "source_type": "dataset",
-        "title": f"Gaia Data Release 3 astrometry: {designation}",
+        "title": f"{GAIA_RELEASE} astrometry: {designation}",
         "responsible_institution": "European Space Agency; Gaia Data Processing and Analysis Consortium",
         "release_date": "2022-06-13",
         "accessed_at": timestamp,
         "uri": gaia_query_url or "https://gea.esac.esa.int/archive/",
         "catalog_identifier": designation,
-        "dataset_version": "Gaia DR3",
+        "dataset_version": GAIA_RELEASE,
         "instrument_or_mission": "ESA Gaia",
         "peer_review_status": "not_applicable",
         "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
@@ -294,10 +293,10 @@ def normalize_gaia_star(
 
     frame_record = {
         "reference_frame_id": GAIA_FRAME_ID,
-        "name": "Gaia DR3 ICRS at J2016.0 (TCB)",
+        "name": f"{GAIA_RELEASE} ICRS at {GAIA_REFERENCE_EPOCH} (TCB)",
         "frame_kind": "inertial",
         "coordinate_system": "ICRS",
-        "reference_epoch": "J2016.0",
+        "reference_epoch": GAIA_REFERENCE_EPOCH,
         "time_standard": "TCB",
         "units": {"angle": "deg"},
         "source_ids": [gaia_source_id],
@@ -333,7 +332,7 @@ def normalize_gaia_star(
             "method": "Gaia DR3 five- or six-parameter astrometric solution",
             "method_details": detail,
             "reference_frame_id": GAIA_FRAME_ID,
-            "epoch": "J2016.0 TCB",
+            "epoch": f"{GAIA_REFERENCE_EPOCH} TCB",
             "instrument": "Gaia",
             "data_product_id": designation,
             "derivation": {
