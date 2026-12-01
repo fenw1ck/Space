@@ -113,9 +113,40 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
         "notes": "The orbit solution is computed by JPL from observational data. " + (f"SBDB solution date: {obj.get('soln_date')}. " if obj.get("soln_date") else "") + "Consult the live record for observation arc and fit diagnostics.",
     }
 
-    measurements: list[dict[str, Any]] = []
     orbit = payload.get("orbit") or {}
     epoch = orbit.get("epoch")
+    equinox = str(orbit.get("equinox") or "not-reported")
+    frame_suffix = equinox.lower().replace(".", "-").replace(" ", "-")
+    frame_id = f"jpl-sbdb-heliocentric-ecliptic-{frame_suffix}"
+    sun_record = {
+        "object_id": "sol",
+        "canonical_name": "Sun",
+        "alternate_names": ["Sol"],
+        "object_type": "star",
+        "status": "confirmed",
+    }
+    frame_record = {
+        "reference_frame_id": frame_id,
+        "name": f"JPL SBDB heliocentric ecliptic ({equinox})",
+        "frame_kind": "heliocentric",
+        "origin_object_id": "sol",
+        "coordinate_system": "Heliocentric IAU76/80 ecliptic",
+        "reference_epoch": equinox,
+        "time_standard": "TDB",
+        "units": {"position": "AU"},
+        "notes": "Frame convention for the JPL SBDB osculating orbital elements. The equinox is retained as reported; not-reported is not silently replaced with an assumed epoch.",
+    }
+    relationship_record = {
+        "relationship_id": f"{object_id}.orbits.sol",
+        "subject_object_id": object_id,
+        "predicate": "orbits",
+        "object_object_id": "sol",
+        "directionality": "directed",
+        "source_ids": [source_id],
+        "notes": "Heliocentric orbital solution reported by JPL SBDB.",
+    }
+
+    measurements: list[dict[str, Any]] = []
     for element in orbit.get("elements") or []:
         name = str(element.get("name") or "")
         mapped = ELEMENT_MAP.get(name)
@@ -133,6 +164,7 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
             "unit": unit,
             "reported_value": str(element.get("value")),
             "method": "JPL SBDB osculating orbital solution",
+            "reference_frame_id": frame_id,
             "method_details": f"Orbital element {name} ({element.get('label') or element.get('title') or name}) as reported by the JPL Small-Body Database.",
             "epoch": str(epoch) if epoch is not None else None,
             "assumptions": ["This is an osculating orbital element at the stated epoch, not a time-independent physical property."],
@@ -147,9 +179,9 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
         measurements.append(measurement)
 
     return {
-        "objects": [object_record],
+        "objects": [sun_record, object_record],
         "measurements": measurements,
-        "relationships": [],
+        "relationships": [relationship_record],
         "sources": [source_record],
-        "reference_frames": [],
+        "reference_frames": [frame_record],
     }
