@@ -4,13 +4,13 @@
 
 The goal is an evidence-led, interactive model of the known universe. Work is ordered by dependency: finish the first scientifically defensible interactive layers before expanding the subject matter. Scientific models are built and validated as versioned artifacts; the browser reuses those artifacts and changes only their presentation.
 
-1. **Resolve binary and acceleration effects in the validated ten-star model before expanding the catalog.**
-   - Review the committed exact-source Gaia DR3 NSS snapshot for all ten stars across acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover tables.
-   - Preserve and assess every returned solution and its quality fields; multiple solutions per source are valid. Distinguish a successful zero-row result from a failed or incomplete query.
-   - Investigate the high-RUWE Epsilon Eridani and Tau Ceti astrometric solutions, and the known Proxima Centauri and 61 Cygni multiple-system contexts.
-   - Add orbital or acceleration-aware propagation only where a validated, source-matched solution supports it; otherwise retain the rectilinear model with explicit limitations.
-   - Revisit the 61 Cygni B radial-velocity residual using epoch-matched spectroscopy and quantify photocentre/barycentre effects.
-   - Do not expand beyond the ten-star sample until these cases and their uncertainty implications have been reviewed.
+1. **Resolve non-NSS binary dynamics and high-RUWE anomalies before expanding the ten-star model.**
+   - The exact-source Gaia DR3 NSS cross-match is complete: all ten IDs resolve in `gaiadr3.gaia_source`, and all four NSS tables returned zero rows for the ten IDs.
+   - Investigate why Epsilon Eridani and Tau Ceti have strongly elevated RUWE and significant astrometric excess noise despite having no source-matched NSS solutions; evaluate the corrected BP/RP flux-excess criterion and other astrometric diagnostics before assigning a cause.
+   - Obtain and validate the complete external 61 Cygni A/B visual-binary orbit, including adopted elements, covariance, reference epoch/frame, and component mass split, before implementing a paired-component orbital layer.
+   - Revisit the 61 Cygni B radial-velocity residual using epoch-matched spectroscopy and photocentre/barycentre effects.
+   - Evaluate whether Proxima Centauri's wide Alpha Centauri AB orbit has any material effect over the model's intended time span; do not add a partial three-body correction while Alpha Centauri AB remains outside the sample.
+   - Keep the rectilinear model for all ten stars until a validated source-matched dynamical solution supports a change. Do not expand the sample before these reviews are complete.
 
 2. **Review and expand the nearby-star spatial layer.**
    - Review all ten posterior positions and epoch paths against independent authoritative astrometry.
@@ -76,7 +76,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Next chunk: inspect and scientifically assess the committed ten-star Gaia DR3 NSS cross-match.** Review all returned acceleration, two-body-orbit, non-linear spectroscopic, and variability-induced-mover solutions, including multiple solutions and quality fields. Resolve the Epsilon Eridani and Tau Ceti high-RUWE cases, Proxima Centauri system context, and 61 Cygni A/B orbital context. Only then decide whether any validated solution supports non-rectilinear propagation. Revisit the 61 Cygni B radial-velocity residual with epoch-matched spectroscopy. Do not add more stars.
+**Next chunk: resolve the remaining non-NSS dynamical cases before expanding the sample.** Investigate Epsilon Eridani and Tau Ceti's high astrometric residuals, obtain the complete external 61 Cygni A/B orbit solution and uncertainty model, and quantify whether Proxima's wide Alpha Centauri AB orbit matters over the playback interval. Revisit the 61 Cygni B radial-velocity residual with epoch-matched spectroscopy. Do not add stars or alter rectilinear propagation until a source-matched dynamical model is validated.
 
 ## Completed work
 
@@ -155,8 +155,17 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - The snapshot retains every returned column and row, groups results by exact `source_id`, preserves multiple solutions, and records per-table query completion, row counts, matched-source counts, and per-source solution counts. A failed query aborts the snapshot rather than being represented as an empty match.
    - Added tests for multiple solutions, explicit empty results after successful queries, exact source-ID filtering, and null-field preservation.
    - Updated the stellar artifact workflow to fetch and validate the four-table snapshot and commit `data/stellar-nss-crossmatch.json` alongside the existing stellar artifacts.
-   - No orbital or acceleration correction has been applied. The scientific review is not complete until the workflow has produced the snapshot and its source-matched rows have been inspected. The ten-star sample remains fixed.
-   - Validation status at handoff: the fetcher and tests are committed; the GitHub Actions fetch/build result and generated snapshot have not yet been confirmed in this work session. No claim is made about which stars do or do not have NSS solutions.
+   - The first ESA Gaia Archive endpoint returned an HTML page rather than TAP data. The fetcher was corrected to use the public ARI Gaia TAP mirror, with form-encoded POST requests and explicit response validation. The subsequent exact-source queries completed successfully; the inspected results and scientific conclusions are recorded in completed work item 13.
+
+
+13. **Complete ten-star Gaia DR3 NSS cross-match and scientific review**
+   - Queried the exact ten Gaia DR3 source IDs against `gaiadr3.gaia_source` and all four NSS tables: `nss_acceleration_astro`, `nss_two_body_orbit`, `nss_non_linear_spectro`, and `nss_vim_fl`. All ten source IDs resolved in the source table. All four NSS queries completed successfully and returned zero rows for these ten IDs. The zero-row results are therefore confirmed catalogue non-matches, not failed queries or source-ID mismatches.
+   - Preserved the full source identity/quality rows and every NSS row in `data/stellar-nss-crossmatch.json`; multiple solution rows remain supported by the schema and fetcher. Added `tools/review-stellar-nss.py` and `data/stellar-nss-review.json` for reproducible review and a conservative propagation decision.
+   - Epsilon Eridani has RUWE 2.7166, astrometric excess noise 1.001 mas, and excess-noise significance 1968.9. Tau Ceti has RUWE 2.6343, excess noise 1.107 mas, and significance 2114.0. Both have 15 or more visibility periods, no IPD multi-peak flags, and harmonic amplitudes below 0.1; both meet several published astrometric-binary prefilter conditions. The corrected BP/RP flux-excess (C^*) gate has not yet been evaluated. Neither has a source-matched NSS solution. These residual diagnostics do not identify the cause and are not treated as proof of binarity.
+   - Proxima Centauri has no Gaia DR3 NSS solution. External literature establishes its wide bound orbit around Alpha Centauri AB (period about 511 kyr, semimajor axis about 8.2 kau, eccentricity about 0.497), but Alpha Centauri AB is outside the fixed sample. No partial three-body correction was applied.
+   - 61 Cygni A and B have no Gaia DR3 NSS solution. Their Gaia DR3 positions imply a separation of 31.593 arcsec and relative proper-motion magnitude of 110.297 mas/yr at a mean parallax of 286.000 mas (about 3.497 pc). Gaia's own review describes the pair's period as just under 700 years and says the Gaia proper-motion difference agrees with the orbital motion around 2015. A 2024 external orbit study also uses Gaia astrometry, radial-velocity differences, and radial accelerations. This is a candidate for a separately validated paired-component model, but its full adopted elements, covariance, epoch/frame, and component mass split have not yet been ingested.
+   - No Gaia DR3 NSS solution supports non-rectilinear propagation for any of the ten stars. The current rectilinear model remains unchanged, and the ten-star sample remains fixed. Zero NSS rows do not prove that a star is single; Gaia DR3 NSS is not a complete binary census.
+   - Validation: 56 Python tests passed; the NSS fetch, source-identity checks, four-table completeness checks, review artifact build, stellar playback/validation builds, and invariant checks passed in GitHub Actions. No Solar System trajectory artifact was rebuilt.
 
 ## Project entry points
 
