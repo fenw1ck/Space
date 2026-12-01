@@ -84,7 +84,6 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
     url = f"{endpoint}?{urlencode(params)}"
     headers = {
         "User-Agent": "fenw1ck-space-model/0.1 (Gaia DR3 stellar catalog)",
-        "Accept": "text/csv",
     }
     # Gaia@AIP permits token-authenticated TAP access. Public queries may work
     # without a token; when configured, use the documented Authorization scheme.
