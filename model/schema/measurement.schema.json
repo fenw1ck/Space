@@ -41,7 +41,15 @@
         "rotation_period",
         "age",
         "flux",
-        "other"
+        "other",
+        "semi_major_axis",
+        "eccentricity",
+        "inclination",
+        "longitude_ascending_node",
+        "argument_of_perihelion",
+        "mean_anomaly",
+        "perihelion_distance",
+        "mean_motion"
       ]
     },
     "value": {
