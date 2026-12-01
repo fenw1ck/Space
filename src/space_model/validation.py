@@ -108,6 +108,75 @@ def _state_vector_errors(records, frames, sources) -> list[str]:
             errors.append(f"state vector {object_id}/{frame_id}/{epoch}: missing components {', '.join(missing)}")
     return errors
 
+GAIA_ASTROMETRY_METHOD = "Gaia DR3 five- or six-parameter astrometric solution"
+GAIA_ASTROMETRY_COMPONENTS = {
+    ".ra": ("angular_position", "deg", "mas"),
+    ".dec": ("angular_position", "deg", "mas"),
+    ".parallax": ("parallax", "mas", "mas"),
+    ".pmra": ("proper_motion", "mas/yr", "mas/yr"),
+    ".pmdec": ("proper_motion", "mas/yr", "mas/yr"),
+}
+
+
+def _gaia_astrometry_errors(records, frames, sources) -> list[str]:
+    """Validate Gaia DR3 five-parameter groups and their provenance/frame metadata."""
+    errors: list[str] = []
+    groups: dict[tuple[str, str, str], set[str]] = {}
+    for index, record in enumerate(records):
+        if not isinstance(record, dict) or record.get("method") != GAIA_ASTROMETRY_METHOD:
+            continue
+        label = f"measurements[{index}]"
+        measurement_id = str(record.get("measurement_id") or "")
+        component = next((suffix for suffix in GAIA_ASTROMETRY_COMPONENTS if measurement_id.endswith(suffix)), None)
+        if component is None:
+            errors.append(f"{label}: Gaia DR3 astrometry measurement ID must identify its parameter component")
+            continue
+        expected_quantity, expected_unit, expected_error_unit = GAIA_ASTROMETRY_COMPONENTS[component]
+        if record.get("quantity") != expected_quantity:
+            errors.append(f"{label}: Gaia DR3 {component[1:]} must use quantity {expected_quantity}")
+        if record.get("unit") != expected_unit:
+            errors.append(f"{label}: Gaia DR3 {component[1:]} must use {expected_unit}")
+        if record.get("reference_frame_id") != "gaia-dr3-icrs-j2016-tcb":
+            errors.append(f"{label}: Gaia DR3 astrometry requires the Gaia ICRS J2016.0 TCB frame")
+        if record.get("epoch") != "J2016.0 TCB":
+            errors.append(f"{label}: Gaia DR3 astrometry epoch must be J2016.0 TCB")
+        if record.get("uncertainty_status") != "reported":
+            errors.append(f"{label}: Gaia DR3 five-parameter astrometry requires reported formal uncertainty")
+        uncertainty = record.get("uncertainty") or {}
+        if uncertainty.get("unit") != expected_error_unit:
+            errors.append(f"{label}: Gaia DR3 {component[1:]} uncertainty must use {expected_error_unit}")
+        frame = frames.get("gaia-dr3-icrs-j2016-tcb")
+        if frame and (frame.get("coordinate_system") != "ICRS" or frame.get("time_standard") != "TCB" or frame.get("reference_epoch") != "J2016.0"):
+            errors.append(f"{label}: Gaia DR3 reference frame metadata must be ICRS, J2016.0, and TCB")
+        dataset_sources = [
+            sources[source_id] for source_id in record.get("source_ids", [])
+            if source_id in sources and sources[source_id].get("source_type") == "dataset"
+            and sources[source_id].get("dataset_version") == "Gaia DR3"
+        ]
+        if not dataset_sources:
+            errors.append(f"{label}: Gaia DR3 astrometry requires a Gaia DR3 dataset source record")
+        for source in dataset_sources:
+            if not source.get("uri") or not source.get("accessed_at"):
+                errors.append(f"{label}: Gaia DR3 source must retain its query URI and retrieval timestamp")
+            if frame and source.get("source_id") not in frame.get("source_ids", []):
+                errors.append(f"{label}: Gaia DR3 source must be linked from the reference-frame provenance")
+        value = record.get("value")
+        if component == ".ra" and isinstance(value, (int, float)) and not 0 <= value < 360:
+            errors.append(f"{label}: Gaia right ascension must be in [0, 360) degrees")
+        if component == ".dec" and isinstance(value, (int, float)) and not -90 <= value <= 90:
+            errors.append(f"{label}: Gaia declination must be in [-90, 90] degrees")
+        key = (str(record.get("subject_object_id")), str(record.get("reference_frame_id")), str(record.get("epoch")))
+        components = groups.setdefault(key, set())
+        if component in components:
+            errors.append(f"{label}: duplicate Gaia DR3 {component[1:]} component for object/frame/epoch")
+        components.add(component)
+    required = set(GAIA_ASTROMETRY_COMPONENTS)
+    for (object_id, frame_id, epoch), components in groups.items():
+        missing = sorted(required - components)
+        if missing:
+            errors.append(f"Gaia DR3 astrometry {object_id}/{frame_id}/{epoch}: missing components {', '.join(missing)}")
+    return errors
+
 def validate_bundle(bundle: dict[str, Any], schema_dir: Path) -> list[str]:
     """Return all schema, duplicate-ID, and cross-reference errors."""
     errors: list[str] = []
