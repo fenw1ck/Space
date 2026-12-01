@@ -318,3 +318,26 @@ The project should expand only when the scientific data, provenance, and explana
 The first renderer-independent data model is in [`model/`](model/README.md). It separates object identity, measurements, relationships, scientific sources, and reference frames. This keeps multiple measurements and their methods, uncertainties, epochs, and provenance intact rather than collapsing them into a single unqualified value.
 
 The schemas are an initial foundation, not a populated or scientifically validated catalog. The Solar System example is structural only; numerical measurements and production source records will be added after the source and validation workflow is established.
+
+
+## Python ingestion and validation
+
+The Python package in `src/space_model/` provides JSON Schema validation, cross-record integrity checks, conflict-safe bundle merging, and a first live source adapter for the NASA/JPL Small-Body Database.
+
+Install and validate:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+space-data validate model/examples/solar-system-structure.json
+```
+
+Import a small body and its available osculating orbital elements:
+
+```bash
+space-data fetch-sbdb Eros --into data/catalog.json
+```
+
+The SBDB adapter preserves JPL identifiers, element names, units, orbit epoch, source URL, retrieval time, and reported uncertainties. It does not infer missing values. See [Data tools](tools/README.md) and the [JPL SBDB API documentation](https://ssd-api.jpl.nasa.gov/doc/sbdb.html).
+
+Automated tests run on pushes and pull requests through [GitHub Actions](.github/workflows/python-tests.yml).
