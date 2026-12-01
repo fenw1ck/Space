@@ -1,7 +1,7 @@
 # Astronomical Data Model
 
 Version: 0.1.0  
-Status: foundational schema; not yet a populated scientific catalog.
+Status: foundational schema with an initial live JPL Horizons catalog; coverage is intentionally limited and not a complete ephemeris database.
 
 ## Purpose
 
@@ -52,7 +52,7 @@ Do not imply precision beyond the source. Preserve asymmetric uncertainty when s
 
 ## First implementation boundary
 
-The initial example records only the identities and structural relationships of the Sun, Earth, and Moon. It intentionally does not seed unsourced physical measurements. The next stage is to add sourced measurements and reference-frame definitions from authoritative catalogs and ephemerides, then validate them in Python.
+`examples/solar-system-structure.json` remains a structural example with no numerical measurements. The live catalog in `data/catalog.json` now contains JPL Horizons state vectors for the Sun, planets, Pluto, and a starter set of major moons, plus derived heliocentric and parent-planet-relative states. A separate `data/moon-dynamics-hourly.json` dataset is being populated for hourly motion in the Earth, Mars, Jupiter, and Saturn systems. These datasets are an initial sample, not a complete satellite catalog or a replacement for JPL's full ephemerides.
 
 
 ## First source adapter: NASA/JPL SBDB
@@ -80,3 +80,33 @@ Keep these concepts separate:
 The Pleiades (M45) is an open star cluster located within Taurus, not one of the 88 IAU constellations. Its cluster membership is a physical association; its named sky pattern also has cultural histories. It is therefore a useful contrast case, not an example of unrelated stars that only appear close together. For the latter concept, use a constellation pattern such as Orion and compare its apparent sky view with the stars' measured three-dimensional distances.
 
 The dedicated Constellations tab should render a hemispheric sky view with stars as points and documented pattern lines. Hover highlights a pattern and its member stars; selection opens its name origin, tradition, membership convention, source references, and notable facts. The Interactive Universe should link that view to a three-dimensional representation, clearly distinguishing angular proximity from physical proximity.
+
+## Time-dependent Solar System states
+
+The source state vectors are geometric Cartesian vectors from JPL Horizons with:
+
+- Center: Solar System barycenter (Horizons `500@0`).
+- Axes: ICRF.
+- Time scale: TDB.
+- Position and velocity units: AU and AU/day.
+- Vector correction: `VEC_CORR=NONE` (no light-time or stellar-aberration correction).
+
+The raw barycentric series is retained for every imported body. The Sun's motion relative to the SSB is therefore visible and is not suppressed by choosing a heliocentric origin for the entire model.
+
+For planets and moons, parent-relative states are derived at each exact shared epoch:
+
+```text
+r_planet/Sun = r_planet/SSB - r_Sun/SSB
+v_planet/Sun = v_planet/SSB - v_Sun/SSB
+
+r_moon/planet = r_moon/SSB - r_planet/SSB
+v_moon/planet = v_moon/SSB - v_planet/SSB
+```
+
+Each derived measurement records both input measurement IDs, its formula, method, model version, units, epoch, reference frame, and source IDs. The importer does not interpolate during derivation. It rejects missing parent components or mismatched epochs and validates the entire merged bundle before writing.
+
+The daily catalog provides the broad planetary trajectory. Daily samples do not resolve rapid moon motion, so the separate hourly dataset samples the Earth, Mars, Jupiter, and Saturn systems at one-hour intervals over a three-day window. The parent planets and Sun are queried at those same epochs.
+
+For display between sampled epochs, `src/space_model/trajectory.py` implements cubic-Hermite interpolation from position and velocity at adjacent epochs. It returns exact source states at sampled epochs, refuses extrapolation, and labels interpolated results as display-only values. It does not create or overwrite scientific source measurements.
+
+The corresponding commands are documented in [Data tools](../tools/README.md). The source API settings are documented by [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html).
