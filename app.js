@@ -216,7 +216,25 @@
     velocity.textContent = "Velocity (AU/day): " + v.map(x => fmt(x,7)).join(" · ");
     const method = document.createElement("p");
     method.textContent = "State epoch: " + formatJD(state.jd);
-    ui.details.append(heading,sub,coords,velocity,method,noteEl);
+    const sourceLine = document.createElement("p");
+    sourceLine.className = "source-records";
+    const sourceIds = body.source_ids || [];
+    const sourceRecords = state.data.sources.filter(source => sourceIds.includes(source.source_id) && source.uri);
+    if (sourceRecords.length) {
+      sourceLine.append(document.createTextNode("Source queries: "));
+      sourceRecords.slice(0,3).forEach((source,index) => {
+        if (index) sourceLine.append(document.createTextNode(" · "));
+        const link=document.createElement("a");
+        link.href=source.uri;
+        link.target="_blank";
+        link.rel="noreferrer";
+        link.textContent=source.title.replace("NASA/JPL Horizons state vectors: ","");
+        sourceLine.append(link);
+      });
+    } else {
+      sourceLine.textContent="Source query identifier unavailable for this series.";
+    }
+    ui.details.append(heading,sub,coords,velocity,method,noteEl,sourceLine);
   }
 
   function project(position) {
