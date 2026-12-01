@@ -100,6 +100,20 @@
         },
         "description": {
           "type": "string"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unit of the uncertainty, which may differ from the measurement value unit (for example, RA value in degrees with alpha*cos(dec) uncertainty in milliarcseconds)."
+        },
+        "correlations": {
+          "type": "object",
+          "description": "Dimensionless correlation coefficients with other named parameters in the same joint solution.",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
         }
       }
     },
