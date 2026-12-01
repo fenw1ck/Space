@@ -1,7 +1,7 @@
 """Conservative bundle merge helpers.
 
-Adapters should normalize external source records into the canonical bundle shape.
-They must not fabricate missing values or silently replace existing measurements.
+Provenance arrays are additive. Scientific values are never overwritten:
+a changed value under an existing measurement ID is a conflict requiring review.
 """
 from __future__ import annotations
 
@@ -17,6 +17,13 @@ ID_FIELDS = {
     "sources": "source_id",
     "reference_frames": "reference_frame_id",
 }
+MERGEABLE_ARRAYS = {
+    "objects": ("source_ids", "alternate_names", "catalog_identifiers"),
+    "measurements": ("source_ids",),
+    "relationships": ("source_ids",),
+    "sources": (),
+    "reference_frames": ("source_ids",),
+}
 
 
 def read_bundle(path: Path) -> dict[str, Any]:
@@ -31,22 +38,42 @@ def read_bundle(path: Path) -> dict[str, Any]:
     return value
 
 
+def _union(values_a: list[Any], values_b: list[Any]) -> list[Any]:
+    result = list(values_a)
+    for value in values_b:
+        if value not in result:
+            result.append(value)
+    return result
+
+
 def merge_bundles(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
-    """Merge by stable IDs; identical records are ignored, conflicts are rejected."""
+    """Merge by stable IDs, unioning provenance and rejecting scientific conflicts."""
     merged = {**existing}
     for collection in COLLECTIONS:
         current = list(existing.get(collection, []))
         by_id = {item[ID_FIELDS[collection]]: item for item in current}
+        additive_fields = MERGEABLE_ARRAYS[collection]
         for item in incoming.get(collection, []):
-            if ID_FIELDS[collection] not in item:
-                raise ValueError(f"{collection} record missing {ID_FIELDS[collection]}")
-            record_id = item[ID_FIELDS[collection]]
+            id_field = ID_FIELDS[collection]
+            if id_field not in item:
+                raise ValueError(f"{collection} record missing {id_field}")
+            record_id = item[id_field]
             if record_id in by_id:
-                if by_id[record_id] != item:
+                previous = by_id[record_id]
+                previous_core = {k: v for k, v in previous.items() if k not in additive_fields}
+                incoming_core = {k: v for k, v in item.items() if k not in additive_fields}
+                if previous_core != incoming_core:
                     raise ValueError(
                         f"Conflicting {collection} record '{record_id}'. "
-                        "Create a new version or resolve the conflict explicitly."
+                        "Scientific values are not overwritten; review and version the changed record."
                     )
+                combined = dict(previous)
+                for field in additive_fields:
+                    if field in previous or field in item:
+                        combined[field] = _union(previous.get(field, []), item.get(field, []))
+                index = current.index(previous)
+                current[index] = combined
+                by_id[record_id] = combined
                 continue
             current.append(item)
             by_id[record_id] = item
