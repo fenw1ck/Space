@@ -387,7 +387,10 @@ def build_stellar_playback(bundle: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     bundle = json.loads(SOURCE.read_text(encoding="utf-8"))
     artifact = build_stellar_playback(bundle)
-    OUTPUT.write_text(json.dumps(artifact, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Keep the committed static artifact compact while retaining 1,024 posterior states per star.
+    for star in artifact["stars"]:
+        star["state_samples_pc_pcyr"] = np.round(np.asarray(star["state_samples_pc_pcyr"]), 10).tolist()
+    OUTPUT.write_text(json.dumps(artifact, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Built {OUTPUT.relative_to(ROOT)}: {len(artifact['stars'])} stars, {STATE_SAMPLE_COUNT} posterior state samples each")
 
 
