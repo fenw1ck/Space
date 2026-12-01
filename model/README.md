@@ -1,0 +1,55 @@
+# Astronomical Data Model
+
+Version: 0.1.0  
+Status: foundational schema; not yet a populated scientific catalog.
+
+## Purpose
+
+This model stores astronomical entities separately from measurements, relationships, coordinate definitions, and source records. It is designed to support the Space learning environment without confusing a displayed value with the evidence and method behind that value.
+
+The model is renderer-independent. A browser visualization, a Python analysis pipeline, and an evidence panel should all consume the same records.
+
+## Core entities
+
+- **Object** — an astronomical or mission entity with a stable project ID and optional external catalog identifiers.
+- **Measurement** — a sourced estimate or observation of a quantity, including method, units, uncertainty, epoch, and applicable frame.
+- **Relationship** — a typed, directional or symmetric connection between two objects.
+- **Reference frame** — the coordinate or motion frame in which a measurement is expressed.
+- **Source** — a paper, catalog, dataset, mission product, or institutional resource from which a claim or measurement is derived.
+
+## Design rules
+
+1. A project's `object_id` is stable and never reused, even if an object's preferred name changes.
+2. External catalog identifiers are namespaced by catalog; identifiers from different catalogs must not be treated as interchangeable.
+3. Measurements are append-only observations or estimates. A new result does not silently overwrite an older one.
+4. A measurement must identify its quantity, unit, method, source, and applicable uncertainty status.
+5. Unknown, not measured, not applicable, and withheld are distinct states. Do not encode them all as zero or an empty string.
+6. Positions and motions require a reference frame. Time-dependent values require an epoch or interval.
+7. Relationships are explicit records, not inferred from display hierarchy.
+8. Derived values must identify their inputs, method or model, software/version where relevant, and provenance.
+9. Display values are generated from canonical records; do not maintain independent hand-edited copies in the UI.
+10. Schema validity does not establish scientific validity. Domain review and source evaluation remain necessary.
+
+## Files
+
+- `schema/object.schema.json`
+- `schema/measurement.schema.json`
+- `schema/relationship.schema.json`
+- `schema/source.schema.json`
+- `examples/solar-system-structure.json`
+
+## Measurement approach
+
+Do not make one universal distance field authoritative on an object. An object can have multiple distance estimates, obtained by different methods, at different epochs, with different uncertainties and assumptions. Store those as separate measurement records and let the application select or compare them transparently.
+
+Likewise, do not label every astronomical distance as “triangulated.” Record the actual method (for example, radar ranging, trigonometric parallax, a calibrated standard candle, or a redshift-based cosmological estimate).
+
+## Units and numeric precision
+
+Use machine-readable numeric values and explicit units. Prefer standard unit identifiers such as `m`, `km`, `AU`, `pc`, `kpc`, `Mpc`, `deg`, `rad`, `m/s`, and `km/s`. The application should normalize values for calculations while preserving the reported value and unit from the source.
+
+Do not imply precision beyond the source. Preserve asymmetric uncertainty when supplied. If a source reports a confidence interval or a statistical distribution rather than a simple plus/minus error, extend the uncertainty representation rather than flattening it without explanation.
+
+## First implementation boundary
+
+The initial example records only the identities and structural relationships of the Sun, Earth, and Moon. It intentionally does not seed unsourced physical measurements. The next stage is to add sourced measurements and reference-frame definitions from authoritative catalogs and ephemerides, then validate them in Python.
