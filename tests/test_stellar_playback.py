@@ -94,5 +94,5 @@ def test_epoch_propagation_matches_independent_hipparcos_reference_positions():
         ra2, dec2 = np.radians(reference["ra_icrs_deg"]), np.radians(reference["dec_icrs_deg"])
         cosine = np.sin(dec1)*np.sin(dec2) + np.cos(dec1)*np.cos(dec2)*np.cos(ra1-ra2)
         separation_arcsec = np.degrees(np.arccos(np.clip(cosine,-1.0,1.0))) * 3600.0
-        assert separation_arcsec <= angular_limit, (reference["name"], separation_arcsec)
+        assert separation_arcsec <= angular_limit, (reference["name"], separation_arcsec, ra, dec, reference["ra_icrs_deg"], reference["dec_icrs_deg"])
         assert abs(star["corrected_parallax_mas"]-reference["parallax_mas"]) <= parallax_limit, reference["name"]
