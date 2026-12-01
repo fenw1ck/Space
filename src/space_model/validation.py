@@ -149,8 +149,9 @@ def _gaia_astrometry_errors(records, frames, sources) -> list[str]:
         if frame and (frame.get("coordinate_system") != "ICRS" or frame.get("time_standard") != "TCB" or frame.get("reference_epoch") != "J2016.0"):
             errors.append(f"{label}: Gaia DR3 reference frame metadata must be ICRS, J2016.0, and TCB")
         dataset_sources = [
-            sources[source_id] for source_id in record.get("source_ids", [])
-            if source_id in sources and sources[source_id].get("source_type") == "dataset"
+            sources[source_id] for source_id in (record.get("source_ids") if isinstance(record.get("source_ids"), list) else [])
+            if isinstance(source_id, str) and source_id in sources
+            and sources[source_id].get("source_type") == "dataset"
             and sources[source_id].get("dataset_version") == "Gaia DR3"
         ]
         if not dataset_sources:
@@ -218,6 +219,7 @@ def validate_bundle(bundle: dict[str, Any], schema_dir: Path) -> list[str]:
         if isinstance(item, dict) and isinstance(item.get("source_id"), str)
     }
     errors.extend(_state_vector_errors(records["measurements"], frame_records, source_records))
+    errors.extend(_gaia_astrometry_errors(records["measurements"], frame_records, source_records))
     object_ids = ids["objects"]
     source_ids = ids["sources"]
     frame_ids = ids["reference_frames"]
