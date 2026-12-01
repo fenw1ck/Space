@@ -67,3 +67,12 @@ space-data fetch-moon-dynamics --start 2026-12-01 --stop 2026-12-04 --step "1 h"
 This high-cadence sample includes Earth and its Moon; Mars, Phobos, and Deimos; Jupiter and the Galilean moons; and Saturn and seven major moons. Parent planets and the Sun are queried at the same hourly epochs as their moons so the subtraction is time-consistent. The broader daily catalog retains Uranus, Neptune, Pluto, and their major moons.
 
 The repository workflows `.github/workflows/horizons-import.yml` and `.github/workflows/moon-dynamics-import.yml` perform and inspect the initial live imports, then commit the validated datasets. JPL Horizons documentation: https://ssd-api.jpl.nasa.gov/doc/horizons.html
+
+
+## Scientific state-vector validation
+
+The canonical bundle validator also performs semantic checks on Cartesian state vectors, beyond JSON Schema shape and reference integrity. A state vector must contain exactly one each of position X/Y/Z and velocity X/Y/Z for an object, reference frame, and epoch. Components require both a frame and epoch; TDB epochs must be finite Julian Dates.
+
+For JPL Horizons geometric vectors, validation additionally checks the documented ICRF/TDB frame, AU and AU/day units, and the source URI and retrieval timestamp. Duplicate components, incomplete vectors, frame mismatches, and unit mismatches stop the import before the catalog is written.
+
+These checks validate internal consistency and traceability; they do not independently verify the accuracy of a JPL ephemeris or replace scientific review. Changed values under an existing measurement ID remain merge conflicts and require review rather than silent replacement.
