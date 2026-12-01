@@ -71,7 +71,7 @@ The repository workflows `.github/workflows/horizons-import.yml` and `.github/wo
 
 ## Scientific state-vector validation
 
-The canonical bundle validator also performs semantic checks on Cartesian state vectors, beyond JSON Schema shape and reference integrity. A state vector must contain exactly one each of position X/Y/Z and velocity X/Y/Z for an object, reference frame, and epoch. Components require both a frame and epoch; TDB epochs must be finite Julian Dates.
+The canonical bundle validator also performs semantic checks on Cartesian state vectors, beyond JSON Schema shape and reference integrity. A state vector must contain exactly one each of position X/Y/Z and velocity X/Y/Z for an object, reference frame, and epoch. Components require both a frame and epoch; TDB epochs must be finite Julian Dates. Gaia DR3 astrometry is also checked as a complete five-parameter group per star, with the J2016.0 TCB ICRS frame, component units, formal uncertainty units, and Gaia dataset provenance enforced.
 
 For JPL Horizons geometric vectors, validation additionally checks the documented ICRF/TDB frame, AU and AU/day units, and the source URI and retrieval timestamp. Duplicate components, incomplete vectors, frame mismatches, and unit mismatches stop the import before the catalog is written.
 
