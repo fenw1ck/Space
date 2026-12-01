@@ -78,3 +78,39 @@ def test_fast_moon_target_set_contains_every_parent_needed_for_derivation():
     assert "sol" in target_ids
     for object_id in target_ids - {"sol"}:
         assert DYNAMICAL_PARENTS[object_id] in target_ids
+
+
+
+def test_trajectory_interpolation_uses_position_and_velocity_without_extrapolation():
+    from space_model.trajectory import TrajectoryError, interpolate_state
+
+    bundle = {"measurements": []}
+    quantities = (
+        ("position_x", "AU", 0.0, 2.0),
+        ("position_y", "AU", 0.0, 0.0),
+        ("position_z", "AU", 0.0, 0.0),
+        ("velocity_x", "AU/d", 1.0, 1.0),
+        ("velocity_y", "AU/d", 0.0, 0.0),
+        ("velocity_z", "AU/d", 0.0, 0.0),
+    )
+    for quantity, unit, first, last in quantities:
+        for epoch, value in (("1", first), ("3", last)):
+            bundle["measurements"].append({
+                "measurement_id": f"earth.{epoch}.{quantity}",
+                "subject_object_id": "earth",
+                "quantity": quantity,
+                "value": value,
+                "unit": unit,
+                "reference_frame_id": "heliocentric-test",
+                "epoch": epoch,
+            })
+
+    state = interpolate_state(bundle, "earth", "heliocentric-test", 2.0)
+    assert state["position_au"] == pytest.approx([1.0, 0.0, 0.0])
+    assert state["velocity_au_per_day"] == pytest.approx([1.0, 0.0, 0.0])
+    assert state["method"] == "cubic_hermite_position_velocity_interpolation"
+
+    exact = interpolate_state(bundle, "earth", "heliocentric-test", 1.0)
+    assert exact["method"] == "exact_source_epoch"
+    with pytest.raises(TrajectoryError, match="extrapolation is disabled"):
+        interpolate_state(bundle, "earth", "heliocentric-test", 0.5)
