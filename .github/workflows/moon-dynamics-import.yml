@@ -82,5 +82,17 @@ jobs:
             echo "Hourly moon dataset is already current; no commit needed."
           else
             git commit -m "Import hourly JPL Horizons moon trajectories"
-            git push
+            # Rebase the generated data commit onto the latest main branch. This
+            # avoids losing a successful import if documentation/tests land while
+            # the JPL requests are running.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push race on attempt $attempt; retrying after fetching main."
+            done
+            echo "Could not push hourly moon dataset after three attempts."
+            exit 1
           fi
