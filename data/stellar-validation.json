@@ -1,0 +1,708 @@
+{
+  "artifact": "independent-ten-star-validation-report",
+  "astrometry": [
+    {
+      "angular_separation_arcsec": 0.002461205144213036,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "5853498713190525696",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.48888474702835083,
+        "ruwe": 0.9714532494544983,
+        "visibility_periods_used": 26
+      },
+      "hip_id": 70890,
+      "hipparcos_direction_icrs_deg": [
+        217.44894751,
+        -62.68135207
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "Member of the Alpha Centauri triple system; Gaia source is a resolved Proxima component, but long-term system acceleration and photocentre effects remain possible model limitations.",
+      "name": "Proxima Centauri",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 2.4205964774523507,
+      "parallax_gaia_posterior_median_mas": 768.0665376247252,
+      "parallax_hipparcos_mas": 772.33,
+      "parallax_residual_gaia_minus_hipparcos_mas": -4.263462375274798,
+      "parallax_residual_in_combined_sigma": -1.761327183191658,
+      "predicted_gaia_direction_icrs_deg": [
+        217.4489482835447,
+        -62.681351485731035
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": -6.101008265163273,
+        "mu_delta": 1.305014647862322
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          1.301936629507932,
+          1.3020044345985393
+        ],
+        "maximum_distance_shift_pc": 3.390431136152117e-05
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.002505497826654363,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "4472832130942575872",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.204818457365036,
+        "ruwe": 1.084850549697876,
+        "visibility_periods_used": 17
+      },
+      "hip_id": 87937,
+      "hipparcos_direction_icrs_deg": [
+        269.45402305,
+        4.66828815
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion.",
+      "name": "Barnard's Star",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 1.5806357334706482,
+      "parallax_gaia_posterior_median_mas": 546.9759365358321,
+      "parallax_hipparcos_mas": 549.01,
+      "parallax_residual_gaia_minus_hipparcos_mas": -2.0340634641678434,
+      "parallax_residual_in_combined_sigma": -1.2868641528820752,
+      "predicted_gaia_direction_icrs_deg": [
+        269.4540232229616,
+        4.668287475715989
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": -3.710978368470819,
+        "mu_delta": 35.46420654657231
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          1.8281671350099455,
+          1.8283008325897476
+        ],
+        "maximum_distance_shift_pc": 6.685702507791547e-05
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.001161090780509833,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "762815470562110464",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.193102166056633,
+        "ruwe": 0.9638494253158569,
+        "visibility_periods_used": 16
+      },
+      "hip_id": 54035,
+      "hipparcos_direction_icrs_deg": [
+        165.83588409,
+        35.98146424
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion.",
+      "name": "Lalande 21185",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 0.9107844256938015,
+      "parallax_gaia_posterior_median_mas": 392.75294145087145,
+      "parallax_hipparcos_mas": 392.4,
+      "parallax_residual_gaia_minus_hipparcos_mas": 0.35294145087146944,
+      "parallax_residual_in_combined_sigma": 0.3875137089686309,
+      "predicted_gaia_direction_icrs_deg": [
+        165.83588369144792,
+        35.98146423698998
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": 0.14291278609528035,
+        "mu_delta": -9.498719443487971
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          2.5460002060042735,
+          2.5462595170944757
+        ],
+        "maximum_distance_shift_pc": 0.00012967479532743909
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.008185470260723963,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "3796072592206250624",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.2159712016582489,
+        "ruwe": 1.082581877708435,
+        "visibility_periods_used": 16
+      },
+      "hip_id": 57548,
+      "hipparcos_direction_icrs_deg": [
+        176.93351286,
+        0.80752617
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "No unresolved stellar companion is asserted by this validation fixture; this does not exclude an unknown companion.",
+      "name": "Ross 128",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 2.200297971964695,
+      "parallax_gaia_posterior_median_mas": 296.30530165836996,
+      "parallax_hipparcos_mas": 299.58,
+      "parallax_residual_gaia_minus_hipparcos_mas": -3.274698341630028,
+      "parallax_residual_in_combined_sigma": -1.488297668477137,
+      "predicted_gaia_direction_icrs_deg": [
+        176.93351231015185,
+        0.8075283762702798
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": 1.679076681182437,
+        "mu_delta": -3.798354887997675
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          3.374669571896391,
+          3.3751251691847823
+        ],
+        "maximum_distance_shift_pc": 0.00022785451876750074
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.02335437386276014,
+      "astrometric_quality_review": "high_astrometric_residual_review",
+      "gaia_dr3_source_id": "5164707970261890560",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 1.0014182329177856,
+        "ruwe": 2.7166147232055664,
+        "visibility_periods_used": 15
+      },
+      "hip_id": 16537,
+      "hipparcos_direction_icrs_deg": [
+        53.23509009,
+        -9.45830584
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "Known planetary system; Gaia DR3 RUWE is high and requires astrometric-solution review. RUWE alone is not a binary diagnosis.",
+      "name": "Epsilon Eridani",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 0.8609645866885204,
+      "parallax_gaia_posterior_median_mas": 310.57708357802903,
+      "parallax_hipparcos_mas": 310.75,
+      "parallax_residual_gaia_minus_hipparcos_mas": -0.17291642197096735,
+      "parallax_residual_in_combined_sigma": -0.20084034191934194,
+      "predicted_gaia_direction_icrs_deg": [
+        53.2350876602058,
+        -9.458311868343923
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": 1.6818547504830121,
+        "mu_delta": 2.905840089774209
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          3.2196030782600755,
+          3.2200177654244597
+        ],
+        "maximum_distance_shift_pc": 0.00020949927918501032
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.00916157830887749,
+      "astrometric_quality_review": "high_astrometric_residual_review",
+      "gaia_dr3_source_id": "2452378776434477184",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 1.1073081493377686,
+        "ruwe": 2.63434100151062,
+        "visibility_periods_used": 18
+      },
+      "hip_id": 8102,
+      "hipparcos_direction_icrs_deg": [
+        26.02136441,
+        -15.93955597
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "Gaia DR3 RUWE is high and requires astrometric-solution review. RUWE alone is not a binary diagnosis.",
+      "name": "Tau Ceti",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 0.8181346886939838,
+      "parallax_gaia_posterior_median_mas": 273.8093565906704,
+      "parallax_hipparcos_mas": 274.17,
+      "parallax_residual_gaia_minus_hipparcos_mas": -0.3606434093296116,
+      "parallax_residual_in_combined_sigma": -0.4408117811326628,
+      "predicted_gaia_direction_icrs_deg": [
+        26.021366461994184,
+        -15.93955757726761
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": 0.09220552792680792,
+        "mu_delta": 0.8931570589581952
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          3.651904213572143,
+          3.6524377476841656
+        ],
+        "maximum_distance_shift_pc": 0.0002719299003528519
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.12854106534589776,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "1872046609345556480",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.5273935198783875,
+        "ruwe": 1.2043179273605347,
+        "visibility_periods_used": 24
+      },
+      "hip_id": 104214,
+      "hipparcos_direction_icrs_deg": [
+        316.71181258,
+        38.74149446
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "Resolved component of the wide 61 Cygni A/B binary system; rectilinear motion omits the system's long-period orbital acceleration.",
+      "name": "61 Cygni A",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 1.511319848443302,
+      "parallax_gaia_posterior_median_mas": 285.99491012942514,
+      "parallax_hipparcos_mas": 287.13,
+      "parallax_residual_gaia_minus_hipparcos_mas": -1.135089870574859,
+      "parallax_residual_in_combined_sigma": -0.7510586668626305,
+      "predicted_gaia_direction_icrs_deg": [
+        316.7117918275035,
+        38.741526286182165
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": 9.108692284666176,
+        "mu_delta": -9.286116151416081
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          3.4963207551161073,
+          3.496809793862466
+        ],
+        "maximum_distance_shift_pc": 0.00024496889435310365
+      }
+    },
+    {
+      "angular_separation_arcsec": 0.13751147999583016,
+      "astrometric_quality_review": "no_ruwe_trigger",
+      "gaia_dr3_source_id": "1872046574983497216",
+      "gaia_quality": {
+        "astrometric_excess_noise_mas": 0.2566724121570587,
+        "ruwe": 0.9611461162567139,
+        "visibility_periods_used": 25
+      },
+      "hip_id": 104217,
+      "hipparcos_direction_icrs_deg": [
+        316.71746843,
+        38.73441392
+      ],
+      "interpretation": "Residual is retained as a diagnostic; no Gaia value is adjusted to force agreement.",
+      "multiplicity_note": "Resolved component of the wide 61 Cygni A/B binary system; rectilinear motion omits the system's long-period orbital acceleration.",
+      "name": "61 Cygni B",
+      "parallax_combined_sigma_with_illustrative_floor_mas": 0.7208588889721272,
+      "parallax_gaia_posterior_median_mas": 286.0053459436847,
+      "parallax_hipparcos_mas": 285.42,
+      "parallax_residual_gaia_minus_hipparcos_mas": 0.585345943684672,
+      "parallax_residual_in_combined_sigma": 0.8120118273346352,
+      "predicted_gaia_direction_icrs_deg": [
+        316.7174916218134,
+        38.73438027807722
+      ],
+      "proper_motion_residual_gaia_minus_hipparcos_mas_yr": {
+        "mu_alpha_cos_delta": -1.423571790510323,
+        "mu_delta": 12.221639827351737
+      },
+      "reference_epoch": "J1991.25",
+      "zero_point_sensitivity": {
+        "assumed_zero_point_model_sigma_mas": 0.02,
+        "distance_interval_from_zero_point_scenario_pc": [
+          3.49619358386002,
+          3.496682587029042
+        ],
+        "maximum_distance_shift_pc": 0.000244556834395393
+      }
+    }
+  ],
+  "binary_and_astrometric_quality_diagnostics": [
+    {
+      "astrometric_excess_noise_mas": 0.48888474702835083,
+      "gaia_dr3_source_id": "5853498713190525696",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.0,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Proxima Centauri",
+      "parallax_formal_sigma_mas": 0.049872905015945435,
+      "parallax_sigma_with_common_mode_floor_mas": 0.05373366407318149,
+      "pmdec_formal_sigma_mas_yr": 0.05052453279495239,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.05433901373919313,
+      "pmra_formal_sigma_mas_yr": 0.03138607740402222,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.03721674159314963,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 0.9714532494544983,
+      "visibility_periods_used": 26
+    },
+    {
+      "astrometric_excess_noise_mas": 0.204818457365036,
+      "gaia_dr3_source_id": "4472832130942575872",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.084850549697876,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Barnard's Star",
+      "parallax_formal_sigma_mas": 0.04011635482311249,
+      "parallax_sigma_with_common_mode_floor_mas": 0.044825460670180076,
+      "pmdec_formal_sigma_mas_yr": 0.036070454865694046,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.04124412339010336,
+      "pmra_formal_sigma_mas_yr": 0.0318208672106266,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.0375841401396431,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 1.084850549697876,
+      "visibility_periods_used": 17
+    },
+    {
+      "astrometric_excess_noise_mas": 0.5361267924308777,
+      "gaia_dr3_source_id": "3864972938605115520",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.0,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Wolf 359",
+      "parallax_formal_sigma_mas": 0.06837085634469986,
+      "parallax_sigma_with_common_mode_floor_mas": 0.0712360442283791,
+      "pmdec_formal_sigma_mas_yr": 0.06910815089941025,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.07194398182430312,
+      "pmra_formal_sigma_mas_yr": 0.08130645006895065,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.0837301547998973,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 0.835335373878479,
+      "visibility_periods_used": 15
+    },
+    {
+      "astrometric_excess_noise_mas": 0.193102166056633,
+      "gaia_dr3_source_id": "762815470562110464",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.0,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Lalande 21185",
+      "parallax_formal_sigma_mas": 0.032066650688648224,
+      "parallax_sigma_with_common_mode_floor_mas": 0.037792460708291856,
+      "pmdec_formal_sigma_mas_yr": 0.03003409504890442,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.03608388650639818,
+      "pmra_formal_sigma_mas_yr": 0.02556595392525196,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.03245948243746511,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 0.9638494253158569,
+      "visibility_periods_used": 16
+    },
+    {
+      "astrometric_excess_noise_mas": 0.2159712016582489,
+      "gaia_dr3_source_id": "3796072592206250624",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.082581877708435,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Ross 128",
+      "parallax_formal_sigma_mas": 0.030185516923666,
+      "parallax_sigma_with_common_mode_floor_mas": 0.036210018391999284,
+      "pmdec_formal_sigma_mas_yr": 0.022648252546787262,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.030214952315419194,
+      "pmra_formal_sigma_mas_yr": 0.03432964161038399,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.03973064677421458,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 1.082581877708435,
+      "visibility_periods_used": 16
+    },
+    {
+      "astrometric_excess_noise_mas": 1.0014182329177856,
+      "gaia_dr3_source_id": "5164707970261890560",
+      "illustrative_ruwe_error_multiplier_not_applied": 2.7166147232055664,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Epsilon Eridani",
+      "parallax_formal_sigma_mas": 0.13549914956092834,
+      "parallax_sigma_with_common_mode_floor_mas": 0.13696722064689357,
+      "pmdec_formal_sigma_mas_yr": 0.12036604434251785,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.12201632936072522,
+      "pmra_formal_sigma_mas_yr": 0.15972256660461426,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.16096986762361903,
+      "review_status": "high_ruwe_review",
+      "ruwe": 2.7166147232055664,
+      "visibility_periods_used": 15
+    },
+    {
+      "astrometric_excess_noise_mas": 1.1073081493377686,
+      "gaia_dr3_source_id": "2452378776434477184",
+      "illustrative_ruwe_error_multiplier_not_applied": 2.63434100151062,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Tau Ceti",
+      "parallax_formal_sigma_mas": 0.17013044655323029,
+      "parallax_sigma_with_common_mode_floor_mas": 0.17130198143746483,
+      "pmdec_formal_sigma_mas_yr": 0.08807259052991867,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.09031490022499454,
+      "pmra_formal_sigma_mas_yr": 0.18087586760520935,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.1819782390340593,
+      "review_status": "high_ruwe_review",
+      "ruwe": 2.63434100151062,
+      "visibility_periods_used": 18
+    },
+    {
+      "astrometric_excess_noise_mas": 0.5273935198783875,
+      "gaia_dr3_source_id": "1872046609345556480",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.2043179273605347,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "61 Cygni A",
+      "parallax_formal_sigma_mas": 0.059897281229496,
+      "parallax_sigma_with_common_mode_floor_mas": 0.0631481139756789,
+      "pmdec_formal_sigma_mas_yr": 0.05502299591898918,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.05854511149448005,
+      "pmra_formal_sigma_mas_yr": 0.055289942771196365,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.05879606935537587,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 1.2043179273605347,
+      "visibility_periods_used": 24
+    },
+    {
+      "astrometric_excess_noise_mas": 0.2566724121570587,
+      "gaia_dr3_source_id": "1872046574983497216",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.0,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "61 Cygni B",
+      "parallax_formal_sigma_mas": 0.028940245509147644,
+      "parallax_sigma_with_common_mode_floor_mas": 0.0351786556043539,
+      "pmdec_formal_sigma_mas_yr": 0.026797225698828697,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.03343787231798646,
+      "pmra_formal_sigma_mas_yr": 0.025807728990912437,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.03265025077496928,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 0.9611461162567139,
+      "visibility_periods_used": 25
+    },
+    {
+      "astrometric_excess_noise_mas": 0.5613684058189392,
+      "gaia_dr3_source_id": "35227046884571776",
+      "illustrative_ruwe_error_multiplier_not_applied": 1.304289698600769,
+      "interpretation": "RUWE and astrometric excess noise are review indicators, not binary classifications. Multiplying formal errors by RUWE is shown only as a sensitivity scenario and is not applied to the posterior.",
+      "name": "Teegarden's Star",
+      "parallax_formal_sigma_mas": 0.09342671930789948,
+      "parallax_sigma_with_common_mode_floor_mas": 0.09554345545686024,
+      "pmdec_formal_sigma_mas_yr": 0.0832604169845581,
+      "pmdec_sigma_with_common_mode_floor_mas_yr": 0.08562883297372732,
+      "pmra_formal_sigma_mas_yr": 0.08794287592172623,
+      "pmra_sigma_with_common_mode_floor_mas_yr": 0.09018841070439225,
+      "review_status": "no_ruwe_trigger_unknown_binaries_not_excluded",
+      "ruwe": 1.304289698600769,
+      "visibility_periods_used": 13
+    }
+  ],
+  "conclusion": "Independent residuals and model sensitivities are recorded for review. A comparison outside a formal threshold is not silently corrected or excluded.",
+  "coverage": {
+    "gaia_star_count": 10,
+    "hipparcos_comparisons": 8,
+    "independent_radial_velocity_comparisons": 5,
+    "stars_with_missing_gaia_radial_velocity": 5,
+    "stars_without_hipparcos_I_239_record": [
+      {
+        "gaia_dr3_source_id": "3864972938605115520",
+        "name": "Wolf 359",
+        "status": "no_Hipparcos_I_239_reference_record"
+      },
+      {
+        "gaia_dr3_source_id": "35227046884571776",
+        "name": "Teegarden's Star",
+        "status": "no_Hipparcos_I_239_reference_record"
+      }
+    ]
+  },
+  "gaia_playback_source_bundle_sha256": "bec08a2c1b6952502bbe0a1b08e4eaa57ef85bfb1e18d7b4c21ce4ef112ab4e0",
+  "missing_radial_velocity_sensitivity": [
+    {
+      "assumed_velocity_scenarios_km_s": [
+        -100,
+        -50,
+        50,
+        100
+      ],
+      "epoch_offsets_years": [
+        -200,
+        200
+      ],
+      "gaia_dr3_source_id": "3864972938605115520",
+      "interpretation": "Scenario envelope only; no probability distribution is assigned to the unknown radial velocity.",
+      "maximum_absolute_line_of_sight_displacement_pc": 0.020454243301074156,
+      "maximum_fraction_of_current_distance": 0.008492180140790702,
+      "name": "Wolf 359",
+      "status": "radial_velocity_unmeasured"
+    },
+    {
+      "assumed_velocity_scenarios_km_s": [
+        -100,
+        -50,
+        50,
+        100
+      ],
+      "epoch_offsets_years": [
+        -200,
+        200
+      ],
+      "gaia_dr3_source_id": "3796072592206250624",
+      "interpretation": "Scenario envelope only; no probability distribution is assigned to the unknown radial velocity.",
+      "maximum_absolute_line_of_sight_displacement_pc": 0.020454243301074156,
+      "maximum_fraction_of_current_distance": 0.00606070073151847,
+      "name": "Ross 128",
+      "status": "radial_velocity_unmeasured"
+    },
+    {
+      "assumed_velocity_scenarios_km_s": [
+        -100,
+        -50,
+        50,
+        100
+      ],
+      "epoch_offsets_years": [
+        -200,
+        200
+      ],
+      "gaia_dr3_source_id": "5164707970261890560",
+      "interpretation": "Scenario envelope only; no probability distribution is assigned to the unknown radial velocity.",
+      "maximum_absolute_line_of_sight_displacement_pc": 0.020454243301074156,
+      "maximum_fraction_of_current_distance": 0.0063526192312430485,
+      "name": "Epsilon Eridani",
+      "status": "radial_velocity_unmeasured"
+    },
+    {
+      "assumed_velocity_scenarios_km_s": [
+        -100,
+        -50,
+        50,
+        100
+      ],
+      "epoch_offsets_years": [
+        -200,
+        200
+      ],
+      "gaia_dr3_source_id": "2452378776434477184",
+      "interpretation": "Scenario envelope only; no probability distribution is assigned to the unknown radial velocity.",
+      "maximum_absolute_line_of_sight_displacement_pc": 0.020454243301074156,
+      "maximum_fraction_of_current_distance": 0.005600563197816144,
+      "name": "Tau Ceti",
+      "status": "radial_velocity_unmeasured"
+    },
+    {
+      "assumed_velocity_scenarios_km_s": [
+        -100,
+        -50,
+        50,
+        100
+      ],
+      "epoch_offsets_years": [
+        -200,
+        200
+      ],
+      "gaia_dr3_source_id": "35227046884571776",
+      "interpretation": "Scenario envelope only; no probability distribution is assigned to the unknown radial velocity.",
+      "maximum_absolute_line_of_sight_displacement_pc": 0.020454243301074156,
+      "maximum_fraction_of_current_distance": 0.0053383187122765475,
+      "name": "Teegarden's Star",
+      "status": "radial_velocity_unmeasured"
+    }
+  ],
+  "radial_velocities": [
+    {
+      "bibcode": "2017A&A...598L...7K",
+      "combined_formal_uncertainty_km_s": 0.2178064992550219,
+      "epoch_note": "HARPS observations 2004\u20132016",
+      "gaia_dr3_formal_uncertainty_km_s": 0.21612651646137238,
+      "gaia_dr3_value_km_s": -21.942726135253906,
+      "independent_spectroscopic_uncertainty_km_s": 0.027,
+      "independent_spectroscopic_value_km_s": -21.7,
+      "method": "HARPS optical spectroscopy; absolute radial velocity",
+      "name": "Proxima Centauri",
+      "reference": "Kervella et al. 2017, Proxima's orbit around alpha Centauri",
+      "reference_uri": "https://doi.org/10.1051/0004-6361/201629930",
+      "residual_gaia_minus_reference_km_s": -0.24272613525390696,
+      "residual_in_combined_formal_sigma": -1.1144118108693697,
+      "status": "within_3_combined_sigma"
+    },
+    {
+      "bibcode": "2019A&A...623A..10R",
+      "combined_formal_uncertainty_km_s": 0.16500889042233868,
+      "epoch_note": "Reference is a systemic/center-of-mass value; not a contemporaneous Gaia epoch measurement",
+      "gaia_dr3_formal_uncertainty_km_s": 0.13125522434711456,
+      "gaia_dr3_value_km_s": -110.46822357177734,
+      "independent_spectroscopic_uncertainty_km_s": 0.1,
+      "independent_spectroscopic_value_km_s": -110.5,
+      "method": "Published center-of-mass radial velocity adopted from spectroscopy",
+      "name": "Barnard's Star",
+      "reference": "Reiners et al. 2019, Prospects for detecting the astrometric signature of Barnard's Star b",
+      "reference_uri": "https://www.aanda.org/articles/aa/full_html/2019/03/aa34643-18/aa34643-18.html",
+      "residual_gaia_minus_reference_km_s": 0.03177642822265625,
+      "residual_in_combined_formal_sigma": 0.19257403732201814,
+      "status": "within_3_combined_sigma"
+    },
+    {
+      "bibcode": "2018MNRAS.475.1960F",
+      "combined_formal_uncertainty_km_s": null,
+      "epoch_note": "Reference epoch and a defensible standard uncertainty were not available in the extracted record",
+      "gaia_dr3_formal_uncertainty_km_s": 0.13100340962409973,
+      "gaia_dr3_value_km_s": -85.11064147949219,
+      "independent_spectroscopic_uncertainty_km_s": null,
+      "independent_spectroscopic_value_km_s": -84.64,
+      "method": "Published optical spectroscopic radial velocity in the SPIC/M-dwarf sample",
+      "name": "Lalande 21185",
+      "reference": "Feng et al. 2018, MNRAS 475, 1960",
+      "reference_uri": "https://ui.adsabs.harvard.edu/abs/2018MNRAS.475.1960F/abstract",
+      "residual_gaia_minus_reference_km_s": -0.47064147949218693,
+      "residual_in_combined_formal_sigma": null,
+      "status": "residual_only_reference_uncertainty_unavailable"
+    },
+    {
+      "bibcode": "2018A&A...619A..81H",
+      "combined_formal_uncertainty_km_s": 0.13150456000818764,
+      "epoch_note": "Published reference epoch not normalized to Gaia's RVS observation window",
+      "gaia_dr3_formal_uncertainty_km_s": 0.11701901257038116,
+      "gaia_dr3_value_km_s": -65.9749526977539,
+      "independent_spectroscopic_uncertainty_km_s": 0.06,
+      "independent_spectroscopic_value_km_s": -65.82,
+      "method": "Optical spectroscopy",
+      "name": "61 Cygni A",
+      "reference": "High-precision spectroscopic radial-velocity reference reported for 61 Cygni A",
+      "reference_uri": "https://ui.adsabs.harvard.edu/abs/2018A%26A...619A..81H/abstract",
+      "residual_gaia_minus_reference_km_s": -0.15495269775391307,
+      "residual_in_combined_formal_sigma": -1.1783066514519764,
+      "status": "within_3_combined_sigma"
+    },
+    {
+      "bibcode": "2018A&A...616A...7S",
+      "combined_formal_uncertainty_km_s": 0.11832286724580507,
+      "epoch_note": "The very small published formal/catalogue uncertainty does not include all inter-survey and epoch-dependent systematics",
+      "gaia_dr3_formal_uncertainty_km_s": 0.11831944435834885,
+      "gaia_dr3_value_km_s": -64.59354400634766,
+      "independent_spectroscopic_uncertainty_km_s": 0.0009,
+      "independent_spectroscopic_value_km_s": -64.248,
+      "method": "Combined high-resolution ground-based spectroscopic standard-star velocity",
+      "name": "61 Cygni B",
+      "reference": "Soubiran et al. 2018, Gaia DR2 catalogue of radial-velocity standard stars",
+      "reference_uri": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/A%2BA/616/A7?format=html&tex=true",
+      "residual_gaia_minus_reference_km_s": -0.3455440063476516,
+      "residual_in_combined_formal_sigma": -2.9203484870749046,
+      "status": "within_3_combined_sigma"
+    }
+  ],
+  "reference_fixture_schema_version": "2.0.0",
+  "schema_version": "1.0.0",
+  "systematic_sensitivity": {
+    "common_mode_parallax_floor_mas": 0.02,
+    "common_mode_proper_motion_floor_mas_yr": 0.02,
+    "epoch_offsets_years": [
+      -200,
+      200
+    ],
+    "limitations": [
+      "The 0.02 mas parallax floor is an illustrative sensitivity scenario, not a universal Gaia DR3 error model.",
+      "Gaia between-source spatial correlations are not represented as independent per-star random errors.",
+      "Zero-point model uncertainty is varied as a scenario and is not included in the stellar posterior samples.",
+      "Unknown radial velocities are not assigned a Gaussian prior; the report shows deterministic velocity/epoch envelopes only.",
+      "RUWE and astrometric excess noise cannot identify all unresolved binaries. A dedicated Gaia DR3 non-single-star catalog cross-match and orbital solutions are not included in this validation chunk.",
+      "Rectilinear motion does not model binary orbits, Galactic acceleration, or perspective acceleration beyond the straight Cartesian velocity propagation."
+    ],
+    "missing_radial_velocity_scenarios_km_s": [
+      -100,
+      -50,
+      50,
+      100
+    ],
+    "parallax_zero_point_model_sigma_mas": 0.02,
+    "ruwe_high_review_threshold": 2,
+    "ruwe_review_threshold": 1.4
+  }
+}
