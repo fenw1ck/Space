@@ -1,0 +1,406 @@
+(() => {
+  "use strict";
+
+  const RAW_FRAME = "jpl-horizons-ssb-icrf-tdb";
+  const RELATIVE_PREFIX = "jpl-horizons-relative-icrf-tdb";
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    canvas: $("orbit-canvas"), loading: $("loading"),
+    modeButtons: [...document.querySelectorAll(".mode-button")],
+    sceneKicker: $("scene-kicker"), sceneTitle: $("scene-title"), frameChip: $("frame-chip"),
+    parentField: $("parent-field"), parentSelect: $("parent-select"),
+    date: $("date-input"), timeline: $("timeline"), epoch: $("epoch-readout"),
+    rangeStart: $("range-start"), rangeEnd: $("range-end"),
+    play: $("play-button"), back: $("step-back"), forward: $("step-forward"),
+    speed: $("speed-select"), magnification: $("magnification"),
+    magnificationValue: $("magnification-value"), details: $("object-details"),
+    bodyList: $("body-list"), sourceSummary: $("source-summary"),
+  };
+
+  const state = {
+    data: null, mode: "ssb", parent: "earth", selected: null,
+    jd: 0, minJD: 0, maxJD: 0, playing: false, raf: 0, lastTick: 0,
+    zoom: 1, hover: null, positions: new Map(), canvasScale: 1, origin: [0, 0],
+  };
+
+  const COLORS = {
+    sun: "#ffd27a", planet: "#a8c6e7", moon: "#b5a8db",
+    dwarf_planet: "#d2b3e8", other: "#9aadc3",
+  };
+
+  function activeView() {
+    if (!state.data) return null;
+    return state.mode === "planet_centered"
+      ? state.data.views.planet_centered[state.parent]
+      : state.data.views[state.mode];
+  }
+
+  function allViews() {
+    return state.data?.views?.planet_centered || {};
+  }
+
+  function jdToDate(jd) {
+    const ms = (jd - 2440587.5) * 86400000;
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+
+  function dateToJD(value) {
+    if (!value) return state.minJD;
+    return Date.parse(value + "T00:00:00Z") / 86400000 + 2440587.5;
+  }
+
+  function formatJD(jd) {
+    return jd.toFixed(5) + " TDB";
+  }
+
+  function fmt(value, digits = 6) {
+    if (!Number.isFinite(value)) return "—";
+    if (Math.abs(value) !== 0 && (Math.abs(value) < 0.0001 || Math.abs(value) >= 10000)) {
+      return value.toExponential(3);
+    }
+    return value.toFixed(digits);
+  }
+
+  function colorFor(body) {
+    if (body.id === "sol") return COLORS.sun;
+    if (body.object_type === "natural_satellite") return COLORS.moon;
+    return COLORS[body.object_type] || COLORS.planet;
+  }
+
+  function sample(body, jd) {
+    const rows = body.states;
+    if (!rows?.length) return null;
+    if (jd < rows[0][0] - 1e-8 || jd > rows[rows.length - 1][0] + 1e-8) return null;
+    let right = rows.findIndex((row) => row[0] >= jd);
+    if (right === -1) right = rows.length - 1;
+    if (Math.abs(rows[right][0] - jd) < 1e-9) {
+      return { position: rows[right].slice(1, 4), velocity: rows[right].slice(4, 7), method: "exact_source_epoch" };
+    }
+    if (right === 0) return null;
+    const a = rows[right - 1], b = rows[right];
+    const dt = b[0] - a[0];
+    if (!(dt > 0)) return null;
+    const u = (jd - a[0]) / dt, u2 = u * u, u3 = u2 * u;
+    const h00 = 2*u3 - 3*u2 + 1, h10 = u3 - 2*u2 + u;
+    const h01 = -2*u3 + 3*u2, h11 = u3 - u2;
+    const dh00 = (6*u2 - 6*u)/dt, dh10 = 3*u2 - 4*u + 1;
+    const dh01 = (-6*u2 + 6*u)/dt, dh11 = 3*u2 - 2*u;
+    const p = [], v = [];
+    for (let i = 0; i < 3; i++) {
+      const p0 = a[1+i], p1 = b[1+i], v0 = a[4+i], v1 = b[4+i];
+      p.push(h00*p0 + h10*dt*v0 + h01*p1 + h11*dt*v1);
+      v.push(dh00*p0 + dh10*v0 + dh01*p1 + dh11*v1);
+    }
+    return { position: p, velocity: v, method: "cubic_hermite_position_velocity_interpolation" };
+  }
+
+  function getBounds(view) {
+    const ranges = view.bodies.filter((b) => b.states?.length).map((b) => [b.states[0][0], b.states[b.states.length-1][0]]);
+    if (!ranges.length) throw new Error("This view contains no usable trajectory samples.");
+    return {
+      min: Math.max(...ranges.map((r) => r[0])),
+      max: Math.min(...ranges.map((r) => r[1])),
+    };
+  }
+
+  function populateParents() {
+    const parents = Object.values(allViews()).sort((a,b) => a.parent_name.localeCompare(b.parent_name));
+    ui.parentSelect.innerHTML = "";
+    for (const view of parents) {
+      const option = document.createElement("option");
+      option.value = view.parent_id;
+      option.textContent = view.parent_name;
+      ui.parentSelect.append(option);
+    }
+    if (!parents.some((v) => v.parent_id === state.parent)) state.parent = parents[0]?.parent_id;
+  }
+
+  function setMode(mode) {
+    stopPlayback();
+    state.mode = mode;
+    if (mode === "planet_centered" && !allViews()[state.parent]) {
+      state.parent = Object.keys(allViews())[0];
+    }
+    ui.modeButtons.forEach((button) => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    ui.parentField.hidden = mode !== "planet_centered";
+    updateView(true);
+  }
+
+  function updateView(resetTime) {
+    const view = activeView();
+    if (!view) return;
+    const bounds = getBounds(view);
+    state.minJD = bounds.min;
+    state.maxJD = bounds.max;
+    if (resetTime || state.jd < bounds.min || state.jd > bounds.max) state.jd = bounds.min;
+    state.selected = view.bodies.some((b) => b.id === state.selected) ? state.selected :
+      (state.mode === "planet_centered" ? state.parent : (state.mode === "heliocentric" ? "earth" : "sol"));
+    if (!view.bodies.some((b) => b.id === state.selected)) state.selected = view.bodies[0]?.id;
+    ui.sceneTitle.textContent = view.title || "Planet-centered system";
+    ui.sceneKicker.textContent = state.mode === "ssb" ? "REFERENCE FRAME 01" : state.mode === "heliocentric" ? "REFERENCE FRAME 02" : "REFERENCE FRAME 03";
+    ui.frameChip.textContent = state.mode === "ssb" ? "SSB origin · ICRF" :
+      state.mode === "heliocentric" ? "Sun origin · ICRF" : view.parent_name + " origin · ICRF";
+    ui.parentSelect.value = state.parent;
+    ui.rangeStart.textContent = jdToDate(state.minJD);
+    ui.rangeEnd.textContent = jdToDate(state.maxJD);
+    ui.date.min = jdToDate(state.minJD);
+    ui.date.max = jdToDate(state.maxJD);
+    ui.date.value = jdToDate(state.jd);
+    ui.timeline.value = String(state.maxJD === state.minJD ? 0 : 1000*(state.jd-state.minJD)/(state.maxJD-state.minJD));
+    renderBodyList();
+    renderDetails();
+    draw();
+  }
+
+  function renderBodyList() {
+    const view = activeView();
+    ui.bodyList.innerHTML = "";
+    for (const body of view.bodies) {
+      const button = document.createElement("button");
+      button.className = "body-item" + (body.id === state.selected ? " selected" : "");
+      button.type = "button";
+      button.addEventListener("click", () => selectBody(body.id));
+      const swatch = document.createElement("i");
+      swatch.className = "body-swatch" + (body.id === "sol" ? " sun" : body.object_type === "natural_satellite" ? " moon" : "");
+      const label = document.createElement("span");
+      label.textContent = body.name;
+      button.append(swatch, label);
+      ui.bodyList.append(button);
+    }
+  }
+
+  function selectBody(id) {
+    state.selected = id;
+    renderBodyList();
+    renderDetails();
+    draw();
+  }
+
+  function renderDetails() {
+    const view = activeView();
+    const body = view.bodies.find((item) => item.id === state.selected);
+    if (!body) return;
+    const current = sample(body, state.jd);
+    const origin = body.id === view.origin_id || body.sample_interval === "origin";
+    const p = current?.position || [0,0,0];
+    const v = current?.velocity || [0,0,0];
+    const frameText = state.mode === "ssb" ? "Solar System barycentric" :
+      state.mode === "heliocentric" ? "Heliocentric" : "Centered on " + view.parent_name;
+    const note = origin ? "Coordinate origin for this view." :
+      current?.method === "exact_source_epoch" ? "Exact imported Horizons epoch." :
+      "Interpolated display state; not a new Horizons measurement.";
+    ui.details.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.textContent = body.name;
+    const sub = document.createElement("p");
+    sub.textContent = body.object_type.replaceAll("_", " ") + " · " + frameText;
+    const noteEl = document.createElement("p");
+    noteEl.textContent = note;
+    const coords = document.createElement("div");
+    coords.className = "coordinates";
+    ["X","Y","Z"].forEach((axis,i) => {
+      const cell = document.createElement("div");
+      cell.className = "coordinate";
+      const label = document.createElement("span");
+      label.textContent = axis + " · AU";
+      const value = document.createElement("strong");
+      value.textContent = fmt(p[i], 7);
+      cell.append(label,value);
+      coords.append(cell);
+    });
+    const velocity = document.createElement("p");
+    velocity.textContent = "Velocity (AU/day): " + v.map(x => fmt(x,7)).join(" · ");
+    const method = document.createElement("p");
+    method.textContent = "State epoch: " + formatJD(state.jd);
+    ui.details.append(heading,sub,coords,velocity,method,noteEl);
+  }
+
+  function project(position) {
+    const [x,y,z] = position;
+    // Oblique projection retains all three coordinate components.
+    return [x - 0.38*y, z - 0.28*x - 0.28*y];
+  }
+
+  function setupCanvas() {
+    const rect = ui.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ui.canvas.width = Math.max(1, Math.round(rect.width*dpr));
+    ui.canvas.height = Math.max(1, Math.round(rect.height*dpr));
+    const ctx = ui.canvas.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return { ctx, width: rect.width, height: rect.height };
+  }
+
+  function draw() {
+    if (!state.data) return;
+    const {ctx,width,height} = setupCanvas();
+    ctx.clearRect(0,0,width,height);
+    const view = activeView();
+    const centerX = width/2, centerY = height/2 + 4;
+    const projected = [];
+    for (const body of view.bodies) {
+      for (const row of body.states) {
+        const point = project(row.slice(1,4));
+        projected.push(point);
+      }
+    }
+    const maxRadius = Math.max(1e-12, ...projected.map(([x,y]) => Math.hypot(x,y)));
+    const base = Math.min(width,height)*0.40/maxRadius;
+    state.canvasScale = base*state.zoom;
+    state.origin = [centerX,centerY];
+    ctx.strokeStyle = "rgba(129,160,196,.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(centerX,centerY,Math.min(width,height)*.12,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16,centerY); ctx.lineTo(width-16,centerY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(centerX,16); ctx.lineTo(centerX,height-16); ctx.stroke();
+
+    state.positions.clear();
+    for (const body of view.bodies) {
+      const path = body.states.map(row => project(row.slice(1,4)));
+      if (path.length > 1) {
+        ctx.beginPath();
+        path.forEach(([x,y],i) => {
+          const sx=centerX+x*state.canvasScale, sy=centerY-y*state.canvasScale;
+          if (i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy);
+        });
+        ctx.strokeStyle = colorFor(body) + "55";
+        ctx.lineWidth = body.id===state.selected ? 1.7 : 1;
+        ctx.stroke();
+      }
+      const current = sample(body,state.jd);
+      if (!current) continue;
+      const [x,y] = project(current.position);
+      const sx=centerX+x*state.canvasScale, sy=centerY-y*state.canvasScale;
+      state.positions.set(body.id,[sx,sy]);
+      const radius = body.id==="sol" ? 6.5 : body.object_type==="natural_satellite" ? 3.5 : 4.5;
+      const selected = body.id===state.selected || body.id===state.hover;
+      ctx.beginPath(); ctx.arc(sx,sy,radius+(selected?2:0),0,Math.PI*2);
+      ctx.fillStyle=colorFor(body); ctx.shadowColor=colorFor(body); ctx.shadowBlur=selected?14:6; ctx.fill(); ctx.shadowBlur=0;
+      ctx.font = selected ? "600 12px system-ui" : "11px system-ui";
+      ctx.fillStyle = selected ? "#ffffff" : "#bdcce0";
+      ctx.fillText(body.name,sx+radius+5,sy-5);
+    }
+    const originLabel = state.mode==="ssb" ? "SSB" : state.mode==="heliocentric" ? "SUN" : view.parent_name.toUpperCase();
+    ctx.fillStyle="#90a8c2"; ctx.font="10px ui-monospace,monospace";
+    ctx.fillText(originLabel,centerX+8,centerY+15);
+    ui.epoch.textContent = formatJD(state.jd);
+  }
+
+  function updateTime(value) {
+    state.jd = Math.min(state.maxJD,Math.max(state.minJD,value));
+    ui.date.value = jdToDate(state.jd);
+    ui.timeline.value = String(state.maxJD===state.minJD?0:1000*(state.jd-state.minJD)/(state.maxJD-state.minJD));
+    renderDetails();
+    draw();
+  }
+
+  function stepTime(direction) {
+    const view=activeView();
+    const intervals = view.bodies.flatMap(b=>b.states.slice(1).map((r,i)=>r[0]-b.states[i][0])).filter(x=>x>0);
+    const step = intervals.length ? Math.min(...intervals) : 1;
+    updateTime(state.jd + direction*step);
+  }
+
+  function stopPlayback() {
+    state.playing=false;
+    if (state.raf) cancelAnimationFrame(state.raf);
+    state.raf=0;
+    ui.play.textContent="▶ Play";
+    ui.play.setAttribute("aria-label","Play");
+  }
+
+  function tick(timestamp) {
+    if (!state.playing) return;
+    if (!state.lastTick) state.lastTick=timestamp;
+    const elapsed=Math.min(250,timestamp-state.lastTick);
+    state.lastTick=timestamp;
+    const view=activeView();
+    const intervals=view.bodies.flatMap(b=>b.states.slice(1).map((r,i)=>r[0]-b.states[i][0])).filter(x=>x>0);
+    const baseStep=intervals.length?Math.min(...intervals):1;
+    const next=state.jd + (elapsed/1000)*baseStep*Number(ui.speed.value);
+    if (next>=state.maxJD) {
+      updateTime(state.maxJD);
+      stopPlayback();
+      return;
+    }
+    updateTime(next);
+    state.raf=requestAnimationFrame(tick);
+  }
+
+  function startPlayback() {
+    if (state.jd>=state.maxJD) updateTime(state.minJD);
+    state.playing=true; state.lastTick=0;
+    ui.play.textContent="Ⅱ Pause";
+    ui.play.setAttribute("aria-label","Pause");
+    state.raf=requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    ui.modeButtons.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+    ui.parentSelect.addEventListener("change",()=>{
+      state.parent=ui.parentSelect.value;
+      updateView(true);
+    });
+    ui.date.addEventListener("change",()=>updateTime(dateToJD(ui.date.value)));
+    ui.timeline.addEventListener("input",()=>{
+      const fraction=Number(ui.timeline.value)/1000;
+      updateTime(state.minJD+(state.maxJD-state.minJD)*fraction);
+    });
+    ui.play.addEventListener("click",()=>state.playing?stopPlayback():startPlayback());
+    ui.back.addEventListener("click",()=>{stopPlayback();stepTime(-1);});
+    ui.forward.addEventListener("click",()=>{stopPlayback();stepTime(1);});
+    ui.magnification.addEventListener("input",()=>{
+      state.zoom=Number(ui.magnification.value);
+      ui.magnificationValue.textContent=state.zoom.toFixed(1)+"×";
+      draw();
+    });
+    ui.canvas.addEventListener("click",(event)=>{
+      const rect=ui.canvas.getBoundingClientRect();
+      const x=event.clientX-rect.left,y=event.clientY-rect.top;
+      let nearest=null,distance=Infinity;
+      for(const [id,[px,py]] of state.positions){
+        const d=Math.hypot(x-px,y-py);
+        if(d<distance){distance=d;nearest=id;}
+      }
+      if(nearest&&distance<28) selectBody(nearest);
+    });
+    ui.canvas.addEventListener("mousemove",(event)=>{
+      const rect=ui.canvas.getBoundingClientRect();
+      const x=event.clientX-rect.left,y=event.clientY-rect.top;
+      let nearest=null,distance=Infinity;
+      for(const [id,[px,py]] of state.positions){
+        const d=Math.hypot(x-px,y-py);
+        if(d<distance){distance=d;nearest=id;}
+      }
+      const next=distance<20?nearest:null;
+      if(next!==state.hover){state.hover=next;ui.canvas.style.cursor=next?"pointer":"crosshair";draw();}
+    });
+    ui.canvas.addEventListener("mouseleave",()=>{state.hover=null;draw();});
+    window.addEventListener("resize",draw);
+  }
+
+  async function init() {
+    bindEvents();
+    try {
+      const response=await fetch("./data/trajectory-playback.json",{cache:"no-cache"});
+      if(!response.ok) throw new Error("Browser trajectory data is not ready yet (HTTP "+response.status+").");
+      state.data=await response.json();
+      populateParents();
+      for(const element of [ui.date,ui.timeline,ui.play,ui.back,ui.forward,ui.speed,ui.magnification,ui.parentSelect]) element.disabled=false;
+      ui.sourceSummary.textContent=state.data.sources.length+" JPL Horizons query records are linked to the imported trajectory datasets. Daily planetary series and hourly inner-moon series are kept separate.";
+      state.jd=0;
+      updateView(true);
+      ui.loading.classList.add("hidden");
+    } catch(error) {
+      ui.loading.textContent=error.message+" The data-generation workflow must finish before the visualization can load.";
+      ui.sourceSummary.textContent="Trajectory data unavailable.";
+      console.error(error);
+    }
+  }
+
+  init();
+})();
