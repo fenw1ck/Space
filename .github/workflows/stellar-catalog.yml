@@ -69,6 +69,8 @@ jobs:
           for item in objects:
               print(f"- {item['canonical_name']} ({item['object_id']})")
           PY
+      - name: Run model tests against refreshed stellar measurements
+        run: pytest
       - name: Commit validated stellar catalog
         shell: bash
         run: |
@@ -89,3 +91,8 @@ jobs:
             echo "Push race on attempt $attempt; retrying."
           done
           exit 1
+
+      - name: Dispatch independent stellar browser artifact build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run stellar-browser-data.yml --ref main
