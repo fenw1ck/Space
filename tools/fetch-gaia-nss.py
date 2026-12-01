@@ -114,6 +114,7 @@ def build_crossmatch(
             if item.get("catalog") == "Gaia DR3 source_id"
         )
         objects_by_source[gaia_id] = {
+            "gaia_dr3_source_id": gaia_id,
             "object_id": obj["object_id"],
             "name": obj.get("alternate_names", [obj.get("canonical_name")])[0],
             "tables": {table: [] for table in TABLES},
