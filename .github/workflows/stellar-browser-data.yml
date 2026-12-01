@@ -40,6 +40,8 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("data/stellar-nss-crossmatch.json").read_text())
           assert report["source_id_count"] == 10
+          assert report["gaia_source_identity_check"]["query_status"] == "complete"
+          assert report["gaia_source_identity_check"]["matched_source_count"] == 10
           assert len(report["objects"]) == 10
           assert set(report["tables"]) == {"nss_acceleration_astro", "nss_two_body_orbit", "nss_non_linear_spectro", "nss_vim_fl"}
           assert all(item["query_status"] == "complete" for item in report["tables"].values())
