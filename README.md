@@ -354,3 +354,53 @@ space-data fetch-solar-system --start 2026-12-01 --stop 2026-12-08 --step "1 d"
 ```
 
 The command fetches all 11 targets, validates the combined data, and writes only after the complete batch passes. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
+
+
+## Constellations and cultural sky patterns
+
+Add a dedicated **Constellations** tab. Constellations belong in the model as named cultural/observational groupings, not as physical forces or gravitational relationships. They are a useful example of how human naming systems are layered onto astronomical observations.
+
+### Dedicated Constellations tab
+
+The initial view should be a hemispheric celestial-sphere view centered on an explicitly stated observer location and epoch. It should show stars as points and selected constellation or asterism patterns as connecting lines. On hover, highlight the relevant stars and lines; on selection, open an explanation panel containing:
+
+- The name, pronunciation, and alternate names where documented.
+- The cultural and historical origin of the name and pattern, with the tradition identified rather than implying one universal origin.
+- The official IAU constellation identity and boundary, where applicable.
+- The stars included in the displayed pattern, with catalog identifiers and source provenance.
+- Interesting astronomical facts about the stars and the region.
+- A clear explanation of apparent angular grouping versus actual three-dimensional distance and physical association.
+
+Do not present the familiar line drawings as universal. Constellation figures and names differ among cultures; the IAU's 88 constellations are a modern standardized system of sky regions with defined boundaries, not the only human way of interpreting the sky. The UI should identify which tradition or convention a pattern represents.
+
+The first implementation should distinguish official constellations from asterisms and star clusters. Asterisms are recognizable patterns that may be parts of one constellation or span several. A star cluster is a physical astronomical system, not merely a visual pattern.
+
+### How this connects to Interactive Universe
+
+Selecting a constellation or asterism in the Interactive Universe should open two linked views:
+
+1. **Earth-sky view:** the apparent pattern projected onto the celestial sphere from Earth, with its angular positions and connecting lines.
+2. **Three-dimensional view:** the same selected stars placed at their measured distances, with uncertainty and source/method information where available.
+
+The transition must make clear that the sky pattern is a projection from a particular viewpoint. Stars that appear close together on the sky can be at very different distances and may have no physical association. Conversely, some visually compact groupings are real physical clusters. Do not generalize one case to all constellations.
+
+### Constellations as cultural relationships in the data model
+
+Represent each named constellation or asterism as its own entity with a stable ID and type (constellation or asterism). Link stars to that specific named entity using a relationship whose domain is explicitly cultural or apparent_sky_pattern, not physical. Store the pattern/tradition, source, and membership context on the relationship. Do not use a generic relationship such as simply “is a constellation.”
+
+Keep separate records for:
+- The named cultural pattern and its tradition.
+- The standardized IAU constellation region and boundary, when applicable.
+- The stars included in a particular traditional figure or asterism.
+- The physical astronomical relationships among those stars, if any.
+- The observer-dependent sky projection and its epoch.
+
+Sky positions should be derived from sourced astrometric data and transformed into the selected observer's sky frame. The line drawing is a documented cultural or educational convention, not an observed physical connection between stars.
+
+### Pleiades as a teaching example
+
+The Pleiades (M45) must be represented accurately as an open star cluster, not as one of the 88 IAU constellations. It lies within Taurus and is also a culturally significant named sky pattern in many traditions. Its cluster membership is a physical association; its appearance as a compact grouping is also a sky-projection phenomenon. Use it to contrast a real physical cluster with the unrelated or widely separated stars that make up many familiar constellation figures. A separate constellation example such as Orion can demonstrate how stars that appear near one another in the sky can occupy very different distances in three-dimensional space.
+
+### Development-plan addition
+
+Add a dedicated Constellations tab after the initial Solar System and reference-frame foundations. Start with a small, sourced set of IAU constellations and culturally documented asterisms; implement the hemispheric sky view, hover/click highlighting, and linked 3D depth comparison before expanding coverage. Include the Pleiades as a cluster-versus-constellation teaching case. Every pattern needs named sources for its cultural history, membership convention, boundary data (if applicable), and stellar astrometry.
