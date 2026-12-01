@@ -82,7 +82,8 @@ def _finite_number(value: Any) -> float | None:
 
 
 def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[str, str]], str]:
-    params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable", "QUERY": query}
+    tap_format = "csv" if endpoint.startswith(SIMBAD_TAP_URL) else "votable/td"
+    params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": tap_format, "QUERY": query}
     url = f"{endpoint}?{urlencode(params)}"
     headers = {
         "User-Agent": "fenw1ck-space-model/0.1 (Gaia DR3 stellar catalog)",
