@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import numpy as np
 from decimal import Decimal, InvalidOperation
 import os
 import time
@@ -133,7 +134,9 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
                 item = {}
                 for column in table.colnames:
                     value = record[column]
-                    if hasattr(value, "item"):
+                    if np.ma.is_masked(value):
+                        value = None
+                    elif hasattr(value, "item"):
                         value = value.item()
                     if isinstance(value, bytes):
                         value = value.decode("utf-8", errors="replace")
@@ -224,7 +227,8 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         "ra_dec_corr, ra_parallax_corr, ra_pmra_corr, ra_pmdec_corr, "
         "dec_parallax_corr, dec_pmra_corr, dec_pmdec_corr, "
         "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
-        "radial_velocity, radial_velocity_error, phot_g_mean_mag, "
+        "radial_velocity, radial_velocity_error, rv_method_used, rv_nb_transits, "
+        "phot_g_mean_mag, nu_eff_used_in_astrometry, pseudocolour, pseudocolour_error, "
         "ruwe, astrometric_excess_noise, visibility_periods_used "
         "FROM gaiadr3.gaia_source "
         f"WHERE source_id IN ({', '.join(normalized)})"
@@ -354,14 +358,24 @@ def normalize_gaia_star(
         "instrument_or_mission": "ESA Gaia",
         "peer_review_status": "not_applicable",
         "domain_relevance": "Five- or six-parameter stellar astrometry and optional Gaia radial velocity.",
+        "metadata": {
+            "astrometric_params_solved": int(solution),
+            "phot_g_mean_mag": _finite_number(row.get("phot_g_mean_mag")),
+            "nu_eff_used_in_astrometry": _finite_number(row.get("nu_eff_used_in_astrometry")),
+            "pseudocolour": _finite_number(row.get("pseudocolour")),
+            "pseudocolour_error": _finite_number(row.get("pseudocolour_error")),
+            "ruwe": _finite_number(row.get("ruwe")),
+            "astrometric_excess_noise": _finite_number(row.get("astrometric_excess_noise")),
+            "visibility_periods_used": _finite_number(row.get("visibility_periods_used")),
+            "rv_method_used": _finite_number(row.get("rv_method_used")),
+            "rv_nb_transits": _finite_number(row.get("rv_nb_transits")),
+        },
         "notes": (
             "Numerical rows were retrieved from the Gaia@AIP hosted copy of Gaia DR3. "
             "Astrometric parameters are referred to ICRS at Julian epoch J2016.0 in TCB. "
-            "Gaia DR3 astrometry is the same astrometric solution as EDR3. The published parallax zero-point "
-            "bias (approximately -0.017 mas globally, with source-dependent variation) is not corrected here. "
-            "Formal uncertainties and published correlation coefficients are preserved. "
-            f"astrometric_params_solved={solution}; RUWE={row.get('ruwe')}; "
-            f"visibility_periods_used={row.get('visibility_periods_used')}."
+            "Gaia DR3 astrometry is the same astrometric solution as EDR3. Formal uncertainties and "
+            "published within-source correlation coefficients are preserved. The source-specific parallax "
+            "zero point is evaluated separately during the browser-artifact build."
         ),
     }
 
@@ -424,8 +438,10 @@ def normalize_gaia_star(
         })
 
     radial_velocity = _finite_number(row.get("radial_velocity"))
-    if radial_velocity is not None:
-        radial_error = _finite_number(row.get("radial_velocity_error"))
+    radial_error = _finite_number(row.get("radial_velocity_error"))
+    # Gaia TAP nulls can be represented as masked VOTable cells. Never turn a
+    # masked RV into a numeric zero; 0 +/- 0 is not a usable measurement.
+    if radial_velocity is not None and radial_error is not None and radial_error > 0:
         radial_measurement = {
             "measurement_id": f"gaia.dr3.{source_id_value}.j2016.radial_velocity",
             "subject_object_id": object_id,
