@@ -33,3 +33,39 @@ def test_proxima_wide_orbit_curvature_is_negligible_and_bounded():
     assert report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"] < 1.0
     assert report["near_apastron_estimate"]["angular_departure_at_2038_mas"] < report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"]
     assert report["near_apastron_estimate"]["curvature_accumulated_during_2026_2038_au"] < 0.001
+
+def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
+    a = {
+        "ra": "316.7484792940004", "dec": "38.76386244649797",
+        "parallax": "285.99494829578117", "pmra": "4164.2086922846665",
+        "pmdec": "3249.613883848584",
+    }
+    b = {
+        "ra": "316.753662752556", "dec": "38.75607277205679",
+        "parallax": "286.0053518616485", "pmra": "4105.976428209489",
+        "pmdec": "3155.9416398273515",
+    }
+    review = DYNAMICS.orbit_61_cyg_review(a, b)
+    gaia = review["Gaia_DR3_J2016_validation"]
+    assert abs(gaia["separation_residual_mas"]) < 10
+    assert abs(gaia["position_angle_residual_deg"]) < 0.05
+    assert abs(gaia["delta_pmra_residual_mas_yr"]) < 0.2
+    assert abs(gaia["delta_pmdec_residual_mas_yr"]) < 1.0
+    assert review["status"].startswith("projected_visual_orbit_validated")
+
+
+def test_61_cyg_orbital_curvature_is_material_for_component_astrometry():
+    a = {
+        "ra": "316.7484792940004", "dec": "38.76386244649797",
+        "parallax": "285.99494829578117", "pmra": "4164.2086922846665",
+        "pmdec": "3249.613883848584",
+    }
+    b = {
+        "ra": "316.753662752556", "dec": "38.75607277205679",
+        "parallax": "286.0053518616485", "pmra": "4105.976428209489",
+        "pmdec": "3155.9416398273515",
+    }
+    review = DYNAMICS.orbit_61_cyg_review(a, b)
+    for mass_case in review["component_curvature_sensitivity"]["mass_ratio_cases"].values():
+        for component in ("A", "B"):
+            assert mass_case["component_departure_from_J2016_tangent"]["2038"][component]["departure_sky_mas"] > 50
