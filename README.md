@@ -343,17 +343,27 @@ The SBDB adapter preserves JPL identifiers, element names, units, orbit epoch, s
 Automated tests run on pushes and pull requests through [GitHub Actions](.github/workflows/python-tests.yml).
 
 
-### Solar System state vectors
+### Time-dependent Solar System dynamics
 
-The JPL Horizons adapter imports geometric Cartesian state vectors for the Sun, planets, Moon, and Pluto relative to the Solar System barycenter. The coordinate frame is ICRF, the time scale is TDB, and the output units are AU and AU/day. These settings are explicit in the request and retained in source provenance.
+The JPL Horizons adapter stores the original geometric Cartesian state vectors for the Sun, planets, and a starter set of major moons relative to the Solar System barycenter (SSB). The common source frame is ICRF, the time scale is TDB, and the units are AU and AU/day. Each query URL, target identifier, epoch, retrieval time, and source record is retained.
 
-For a first one-week daily sample:
+The system then derives two additional, explicitly separate trajectory layers by subtracting parent and child barycentric states at identical TDB epochs:
+
+- **Sun relative to SSB:** retained directly from Horizons. This is the Sun's motion around the Solar System barycenter.
+- **Planets relative to Sun:** heliocentric positions and velocities, calculated as planet barycentric state minus Sun barycentric state.
+- **Moons relative to parent planet:** planet-centred positions and velocities, calculated as moon barycentric state minus parent-planet barycentric state.
+
+No interpolation is performed. A batch is rejected if a parent or child is missing any required state component at the exact same epoch. The raw barycentric measurements are never overwritten by derived measurements. Derived records retain the two input measurement IDs, the subtraction equation, software/model version, units, frame origin, and sources.
+
+Run a one-week daily batch:
 
 ```bash
-space-data fetch-solar-system --start 2026-12-01 --stop 2026-12-08 --step "1 d"
+space-data fetch-system-dynamics --start 2026-12-01 --stop 2026-12-08 --step "1 d"
 ```
 
-The command fetches all 11 targets, validates the combined data, and writes only after the complete batch passes. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
+The initial target set includes the Sun, eight planets, Pluto, Earth's Moon, Phobos and Deimos, the four Galilean moons, seven major Saturnian moons, five major Uranian moons, Triton, and Charon. This is a starter dynamical sample, not a complete satellite catalog. `fetch-solar-system` remains available for the original 11-body barycentric-only import.
+
+A successful import validates the entire combined catalog before writing. The GitHub Actions workflow `.github/workflows/horizons-import.yml` runs the first live batch and commits the resulting `data/catalog.json`; its run log reports the imported body, source, frame, epoch, and measurement counts. See [Data tools](tools/README.md) for individual-target imports and the SBDB adapter.
 
 
 ## Constellations and cultural sky patterns
