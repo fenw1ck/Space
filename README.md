@@ -1,5 +1,27 @@
 # Space — Project Notes
 
+## Live Solar System explorer
+
+The repository now includes a browser-based Solar System trajectory explorer at the GitHub Pages site. It reads the compact `data/trajectory-playback.json` projection generated from the full JPL Horizons source bundles.
+
+The explorer has three explicitly named reference-frame modes:
+
+- **Barycentric:** Sun, planets, Pluto, and the imported major moons relative to the Solar System barycenter.
+- **Heliocentric:** planets relative to the Sun. The Sun is the origin in this frame; its motion relative to the barycenter is shown in barycentric mode.
+- **Planet-centered:** the Moon, Phobos/Deimos, Galilean moons, and selected Saturnian, Uranian, Neptunian, and Plutonian moons relative to their parent planets.
+
+Playback supports play/pause, stepping, date selection, a timeline, playback speed, and camera magnification. Magnification changes the camera zoom only; it does not alter the relative distances in the model. The renderer uses an oblique 2D projection of the 3D ICRF coordinates and keeps the full X/Y/Z state available in the object inspector. Marker sizes are symbolic, not physical.
+
+The browser downloads a compact trajectory file rather than parsing the full multi-megabyte scientific bundles. Build it with:
+
+```bash
+python tools/build-web-trajectories.py
+```
+
+The builder uses the daily barycentric/heliocentric catalog for the broad Solar System view and prefers hourly parent-relative states for moon systems where available. It preserves the source bundles unchanged. `.github/workflows/browser-data.yml` rebuilds and commits the compact file whenever either source catalog or the builder changes.
+
+The browser interpolates between source epochs with cubic-Hermite position/velocity interpolation. It refuses extrapolation. Exact source epochs and interpolated display samples are distinguished in the inspector. Interpolated positions are not additional Horizons measurements.
+
 ## Project purpose
 
 Build an evidence-led, interactive learning environment in which learners can explore the known universe and understand **why scientists think it works the way it does**.
