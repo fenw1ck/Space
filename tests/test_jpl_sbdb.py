@@ -31,8 +31,8 @@ def test_sbdb_normalization_preserves_orbit_epoch_uncertainty_and_provenance():
         },
     }
     bundle = normalize_sbdb(response, datetime(2026, 1, 2, tzinfo=timezone.utc))
-    assert bundle["objects"][0]["object_id"] == "jpl.spk.2000433"
-    assert bundle["objects"][0]["object_type"] == "small_solar_system_body"
+    assert bundle["objects"][1]["object_id"] == "jpl.spk.2000433"
+    assert bundle["objects"][1]["object_type"] == "small_solar_system_body"
     assert bundle["measurements"][0]["quantity"] == "semi_major_axis"
     assert bundle["measurements"][0]["epoch"] == "2460000.5"
     assert bundle["measurements"][0]["uncertainty"]["upper"] == 0.00001
@@ -50,5 +50,5 @@ def test_sbdb_classifies_comets_separately():
         },
     }
     bundle = normalize_sbdb(response)
-    assert bundle["objects"][0]["object_type"] == "comet"
+    assert bundle["objects"][1]["object_type"] == "comet"
     assert validate_bundle(bundle, SCHEMAS) == []
