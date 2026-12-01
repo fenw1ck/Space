@@ -80,7 +80,7 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
     object_id = f"jpl.spk.{spkid}"
     retrieved = accessed_at or datetime.now(timezone.utc)
     now = retrieved.isoformat()
-    source_id = f"jpl-sbdb-spk-{spkid}-{retrieved.strftime('%Y%m%dT%H%M%SZ')}"
+    source_id = f"jpl-sbdb-spk-{spkid}-{retrieved.strftime('%Y%m%dt%H%M%sz')}"
     source_uri = response.get("url", API_URL)
 
     identifiers = [{"catalog": "JPL SBDB SPK-ID", "identifier": spkid}]
