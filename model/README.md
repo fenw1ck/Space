@@ -53,3 +53,12 @@ Do not imply precision beyond the source. Preserve asymmetric uncertainty when s
 ## First implementation boundary
 
 The initial example records only the identities and structural relationships of the Sun, Earth, and Moon. It intentionally does not seed unsourced physical measurements. The next stage is to add sourced measurements and reference-frame definitions from authoritative catalogs and ephemerides, then validate them in Python.
+
+
+## First source adapter: NASA/JPL SBDB
+
+`src/space_model/sources/jpl_sbdb.py` imports small-body identities and available osculating orbital elements from the NASA/JPL Small-Body Database API. The importer retains the JPL SPK-ID and designations, the source request URL and retrieval time, each element's reported unit and value, its orbit epoch, and any reported 1-sigma uncertainty.
+
+The imported elements are attached to an explicit heliocentric ecliptic reference-frame record and an `orbits` relationship to the Sun. If the API response does not report an equinox, the record says `not-reported`; the importer does not silently assume one.
+
+This adapter is limited to asteroids and comets represented in SBDB. It does not provide planetary or spacecraft state vectors. Those will be ingested separately from JPL Horizons, where the requested center, frame, time scale, and vector correction must be explicit.
