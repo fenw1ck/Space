@@ -140,7 +140,7 @@
     state.selected = view.bodies.some((b) => b.id === state.selected) ? state.selected :
       (state.mode === "planet_centered" ? state.parent : (state.mode === "heliocentric" ? "earth" : "sol"));
     if (!view.bodies.some((b) => b.id === state.selected)) state.selected = view.bodies[0]?.id;
-    ui.sceneTitle.textContent = view.title || "Planet-centered system";
+    ui.sceneTitle.textContent = view.title || (view.parent_name + " moon system");
     ui.sceneKicker.textContent = state.mode === "ssb" ? "REFERENCE FRAME 01" : state.mode === "heliocentric" ? "REFERENCE FRAME 02" : "REFERENCE FRAME 03";
     ui.frameChip.textContent = state.mode === "ssb" ? "SSB origin · ICRF" :
       state.mode === "heliocentric" ? "Sun origin · ICRF" : view.parent_name + " origin · ICRF";
