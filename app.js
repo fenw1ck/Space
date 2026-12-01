@@ -504,5 +504,191 @@
     }
   }
 
+
+  // The Gaia layer is intentionally independent of the Solar System model.
+  const stellarState = { data: null, selected: null, positions: new Map() };
+  const stellarUI = {
+    canvas: $("stellar-canvas"), loading: $("stellar-loading"),
+    details: $("stellar-details"), list: $("stellar-list"),
+    summary: $("stellar-source-summary"), method: $("stellar-method"),
+  };
+
+  function stellarProject(vector) {
+    const [x,y,z] = vector;
+    const yaw = -0.62, elevation = 0.58;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const ce = Math.cos(elevation), se = Math.sin(elevation);
+    const rx = x*cy - y*sy;
+    const ry = x*sy + y*cy;
+    return [rx, ry*se + z*ce];
+  }
+
+  function stellarCanvasContext() {
+    const rect = stellarUI.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stellarUI.canvas.width = Math.max(1, Math.round(rect.width*dpr));
+    stellarUI.canvas.height = Math.max(1, Math.round(rect.height*dpr));
+    const ctx = stellarUI.canvas.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx,width:rect.width,height:rect.height};
+  }
+
+  function renderStellarList() {
+    stellarUI.list.innerHTML = "";
+    for (const star of stellarState.data.stars) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "stellar-item" + (star.id === stellarState.selected ? " selected" : "");
+      button.textContent = star.display_name;
+      button.title = star.canonical_name;
+      button.addEventListener("click", () => selectStar(star.id));
+      stellarUI.list.append(button);
+    }
+  }
+
+  function selectStar(id) {
+    stellarState.selected = id;
+    renderStellarList();
+    renderStellarDetails();
+    drawStellar();
+  }
+
+  function renderStellarDetails() {
+    const star = stellarState.data.stars.find(item => item.id === stellarState.selected);
+    if (!star) return;
+    const root = stellarUI.details;
+    root.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.textContent = star.display_name;
+    const canonical = document.createElement("p");
+    canonical.textContent = "SIMBAD canonical identity: " + star.canonical_name + " · OID " + star.simbad_oid;
+    const gaia = document.createElement("p");
+    gaia.textContent = "Gaia DR3 source_id: " + star.gaia_dr3_source_id;
+    const dist = star.distance_posterior;
+    const distance = document.createElement("p");
+    distance.textContent = "Bayesian distance: " + fmt(dist.median_pc,4) + " pc (16–84%: " + fmt(dist.q16_pc,4) + "–" + fmt(dist.q84_pc,4) + " pc)";
+    const measurements = document.createElement("div");
+    measurements.className = "stellar-measurements";
+    const labels = {
+      ra:"Right ascension · deg", dec:"Declination · deg", parallax:"Parallax · mas",
+      proper_motion:"Proper motion · mas/yr", velocity:"Radial velocity · km/s",
+    };
+    for (const row of star.astrometric_measurements) {
+      let label = row.quantity;
+      if (row.measurement_id.endsWith(".ra")) label = "RA · deg";
+      else if (row.measurement_id.endsWith(".dec")) label = "Dec · deg";
+      else if (row.measurement_id.endsWith(".pmra")) label = "μα cosδ · mas/yr";
+      else if (row.measurement_id.endsWith(".pmdec")) label = "μδ · mas/yr";
+      else label = labels[row.quantity] || row.quantity;
+      const cell = document.createElement("div");
+      cell.className = "stellar-measurement";
+      const name = document.createElement("span");
+      name.textContent = label;
+      const value = document.createElement("strong");
+      const error = row.uncertainty?.upper;
+      value.textContent = fmt(row.value,5) + (Number.isFinite(error) ? " ± " + fmt(error,4) : "") + " " + row.unit;
+      cell.append(name,value);
+      measurements.append(cell);
+    }
+    const frame = document.createElement("p");
+    frame.textContent = "Astrometry: ICRS · J2016.0 · TCB. Proper motion is μRA cos(dec), μDec; no radial motion is inferred for the plotted arrow.";
+    const note = document.createElement("p");
+    note.textContent = star.notes;
+    const links = document.createElement("p");
+    links.className = "source-records";
+    links.append(document.createTextNode("Source records: "));
+    star.sources.forEach((source,index) => {
+      if (index) links.append(document.createTextNode(" · "));
+      const a = document.createElement("a");
+      a.href = source.uri;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.textContent = source.title;
+      links.append(a);
+    });
+    root.append(heading,canonical,gaia,distance,measurements,frame,note,links);
+  }
+
+  function drawStellar() {
+    if (!stellarState.data) return;
+    const {ctx,width,height} = stellarCanvasContext();
+    ctx.clearRect(0,0,width,height);
+    const stars = stellarState.data.stars;
+    const projected = stars.map(star => stellarProject(star.position_icrs_pc));
+    const maxX = Math.max(...projected.map(p => Math.abs(p[0])),1e-6);
+    const maxY = Math.max(...projected.map(p => Math.abs(p[1])),1e-6);
+    const scale = Math.min(width*0.40/maxX,height*0.38/maxY);
+    const cx = width/2, cy = height/2;
+    ctx.strokeStyle = "rgba(129,160,196,.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16,cy); ctx.lineTo(width-16,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,16); ctx.lineTo(cx,height-16); ctx.stroke();
+    stellarState.positions.clear();
+    stars.forEach((star,index) => {
+      const [x,y] = projected[index];
+      const sx = cx + x*scale, sy = cy - y*scale;
+      stellarState.positions.set(star.id,[sx,sy]);
+      const selected = star.id === stellarState.selected;
+      const radius = selected ? 6 : 4;
+      // Proper-motion vector over 1,000 years, in the same pc coordinate system.
+      const vector = stellarProject(star.proper_motion.display_vector_pc);
+      const ex = sx + vector[0]*scale, ey = sy - vector[1]*scale;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey);
+      ctx.strokeStyle = selected ? "rgba(255,210,122,.95)" : "rgba(142,176,214,.55)";
+      ctx.lineWidth = selected ? 1.6 : 1;
+      ctx.stroke();
+      const angle = Math.atan2(ey-sy,ex-sx);
+      ctx.beginPath();
+      ctx.moveTo(ex,ey);
+      ctx.lineTo(ex-5*Math.cos(angle-.45),ey-5*Math.sin(angle-.45));
+      ctx.lineTo(ex-5*Math.cos(angle+.45),ey-5*Math.sin(angle+.45));
+      ctx.closePath();
+      ctx.fillStyle = selected ? "#ffd27a" : "#8eb0d6";
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(sx,sy,radius,0,Math.PI*2);
+      ctx.fillStyle = selected ? "#ffd27a" : "#b8d4f0";
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = selected ? 14 : 6; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.font = selected ? "600 12px system-ui" : "10px system-ui";
+      ctx.fillStyle = selected ? "#ffffff" : "#bdcce0";
+      ctx.fillText(star.display_name,sx+8,sy-7);
+    });
+    ctx.fillStyle = "#8fa5be";
+    ctx.font = "9px ui-monospace,monospace";
+    ctx.fillText("ICRS Cartesian · pc · proper-motion direction (1 kyr)",12,height-12);
+  }
+
+  async function initStellarExplorer() {
+    try {
+      const response = await fetch("./data/stellar-playback.json",{cache:"no-cache"});
+      if (!response.ok) throw new Error("Stellar browser artifact unavailable (HTTP " + response.status + ").");
+      stellarState.data = await response.json();
+      if (stellarState.data.stars.length !== 10) throw new Error("Expected ten curated stellar records.");
+      stellarState.selected = stellarState.data.stars[0].id;
+      renderStellarList();
+      renderStellarDetails();
+      drawStellar();
+      stellarUI.summary.textContent = stellarState.data.stars.length + " stars · " + stellarState.data.sources.length + " linked provenance records · independent of Solar System trajectories.";
+      const model = stellarState.data.distance_model;
+      stellarUI.method.textContent = model.method + "; " + model.likelihood + ". Prior scale length: " + model.prior_scale_length_pc + " pc. " + model.parallax_zero_point + " " + model.limitations;
+      stellarUI.loading.classList.add("hidden");
+      stellarUI.canvas.addEventListener("click",event => {
+        const rect = stellarUI.canvas.getBoundingClientRect();
+        const x = event.clientX-rect.left, y = event.clientY-rect.top;
+        let nearest = null, distance = Infinity;
+        for (const [id,[px,py]] of stellarState.positions) {
+          const d = Math.hypot(x-px,y-py);
+          if (d < distance) { distance=d; nearest=id; }
+        }
+        if (nearest && distance < 24) selectStar(nearest);
+      });
+      window.addEventListener("resize",drawStellar);
+    } catch(error) {
+      stellarUI.loading.textContent = "Stellar viewer failed: " + (error?.message || String(error));
+      stellarUI.summary.textContent = "Stellar browser artifact unavailable; Solar System viewer remains independent.";
+      console.error(error);
+    }
+  }
+
   init();
+  initStellarExplorer();
 })();
