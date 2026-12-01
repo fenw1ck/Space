@@ -74,6 +74,15 @@ def main() -> int:
     moon_parser.add_argument("--step", default="1 h", help="High-cadence interval, e.g. '1 h'")
     moon_parser.add_argument("--into", type=Path, default=Path("data/moon-dynamics-hourly.json"))
 
+    cycle_parser = subparsers.add_parser(
+        "fetch-barycentric-cycle",
+        help="Import a multi-year monthly barycentric series to reveal the Sun's motion around the SSB",
+    )
+    cycle_parser.add_argument("--start", required=True, help="Start time accepted by Horizons")
+    cycle_parser.add_argument("--stop", required=True, help="Stop time accepted by Horizons")
+    cycle_parser.add_argument("--step", default="30 d", help="Long-baseline interval, e.g. '30 d'")
+    cycle_parser.add_argument("--into", type=Path, default=Path("data/barycentric-cycle.json"))
+
     args = parser.parse_args()
     schema_dir = args.root / "model" / "schema"
 
@@ -135,6 +144,23 @@ def main() -> int:
                     f"Imported {len(SYSTEM_DYNAMICS_TARGETS)} bodies; "
                     f"validated {raw_count} barycentric and {derived_count} parent-relative "
                     f"measurements across {len(merged['sources'])} source records into {args.into}"
+                )
+                return 0
+        elif args.action == "fetch-barycentric-cycle":
+            if args.into.exists():
+                merged = read_bundle(args.into)
+            else:
+                merged = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            for target in SOLAR_SYSTEM_TARGETS:
+                response = fetch_vectors(target["command"], args.start, args.stop, args.step, "500@0")
+                incoming = normalize_vectors(response, target["object_id"], target["name"], target["object_type"])
+                merged = merge_bundles(merged, incoming)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                print(
+                    f"Imported {len(SOLAR_SYSTEM_TARGETS)} long-baseline barycentric targets; "
+                    f"validated {len(merged['measurements'])} measurements into {args.into}"
                 )
                 return 0
         elif args.action == "fetch-moon-dynamics":
