@@ -355,6 +355,8 @@ The system then derives two additional, explicitly separate trajectory layers by
 
 No interpolation is performed. A batch is rejected if a parent or child is missing any required state component at the exact same epoch. The raw barycentric measurements are never overwritten by derived measurements. Derived records retain the two input measurement IDs, the subtraction equation, software/model version, units, frame origin, and sources.
 
+For playback at times between imported epochs, `src/space_model/trajectory.py` provides bounded cubic-Hermite interpolation using both position and velocity. It returns exact source states at recorded epochs, interpolates only inside the sampled interval, and refuses extrapolation. Interpolated values are explicitly marked as display samples; they are not written back as new Horizons measurements. The short-period moon systems use the separate hourly dataset so interpolation does not try to reconstruct rapid orbits from daily samples.
+
 Run a one-week daily batch:
 
 ```bash
