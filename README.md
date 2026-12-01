@@ -73,6 +73,10 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - **No unsupported extrapolation:** runtime interpolation may operate only within validated artifact coverage and must not be presented as a new observation.
 - **Every work chunk ends with a documented handoff:** before considering a chunk complete, propose the next chunk of work and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. This is a project rule, not an optional reporting preference.
 
+## Current handoff
+
+**Next chunk: complete independent validation of the ten-star astrometric model.** The current independent Hipparcos I/239 comparison covers 61 Cygni A and B at J1991.25 only. Extend position/parallax comparisons to the remaining suitable stars, compare available Gaia radial velocities against independent spectroscopic references, and quantify limitations from zero-point calibration uncertainty, Gaia between-source systematics, unknown radial velocities, and unresolved binaries. Preserve mismatches as findings rather than tuning the model to force agreement.
+
 ## Completed work
 
 1. **Project specification and scientific standards**
@@ -103,19 +107,16 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Added SIMBAD-based identity resolution and exact Gaia DR3 source cross-identification; SIMBAD is used for identity, while Gaia supplies the astrometry.
    - Added fail-closed handling for missing or ambiguous cross-identifications, astrometric uncertainty and correlation preservation, and ICRS/J2016.0 TCB frame validation.
    - Generated and committed `data/stellar-catalog.json` containing ten curated nearby-star records, 60 measurements, 40 source records, and one documented reference frame.
-   - Confirmed the latest stellar-catalog workflow completed successfully and the latest Python model test workflow completed successfully on 2026-12-01. The stellar artifact is generated; its browser integration is still outstanding.
+   - Confirmed the ten-star Gaia DR3 source bundle is committed and validated. Its browser integration and uncertainty-aware motion layer are documented in completed work 8–10 below.
 
 7. **Automated checks and deployment**
    - Added GitHub Actions workflows for Python tests, Solar System data imports, moon-dynamics imports, browser trajectory data, and the Gaia DR3 stellar catalog.
    - The latest observed Python model test run and GitHub Pages deployment completed successfully on 2026-12-01.
 
-8. **Independent Gaia DR3 nearby-star browser layer**
-   - Added `tools/build-stellar-playback.py` and the independent `data/stellar-playback.json` artifact; the browser does not fetch or rebuild stellar measurements at runtime.
-   - Added an exponentially decreasing space-density distance posterior using Gaia parallax and its formal uncertainty, with 16th/50th/84th percentile distance summaries. The current artifact explicitly leaves the Gaia parallax zero point uncorrected because the curated input does not yet include all source-specific calibration inputs.
-   - Converted posterior-median distances and Gaia ICRS positions into equatorial Cartesian coordinates in parsecs. Display names use recognizable alternate names while preserving SIMBAD canonical identifiers and Gaia DR3 source IDs.
-   - Added a separate nearby-star view with proper-motion direction vectors referenced to J2016.0 TCB, ten-star selection, astrometric measurement inspection, uncertainty display, and linked SIMBAD/Gaia source provenance.
-   - Added an independent GitHub Actions build workflow for the stellar browser artifact, plus deterministic builder tests. The workflow does not rebuild Solar System trajectories.
-   - Confirmed the stellar artifact build and validation succeeded, the complete Python test suite passed, and the GitHub Pages build succeeded on 2026-12-01. Deployment completion was still pending at the time this README update was prepared.
+8. **Initial independent Gaia DR3 nearby-star browser layer**
+   - Added the separate stellar browser-artifact build and ten-star selection/inspection interface.
+   - Kept recognizable display names, canonical SIMBAD identities, Gaia DR3 source IDs, measurements, uncertainties, and source provenance available to the browser.
+   - This initial point-distance implementation was superseded by the full covariance and epoch-motion model in completed work 9; the browser continues to load only the committed artifact and does not reconstruct the scientific catalog at page load.
 
 9. **Correlated 3D stellar uncertainty and epoch-dependent motion**
    - Replaced the previous point-distance approximation with a joint 5×5 Gaia DR3 astrometric covariance model. All ten within-source correlation coefficients are propagated; RA uncertainty is interpreted in Gaia's native alpha*cos(dec) convention.
@@ -126,6 +127,11 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Added independent Hipparcos I/239 reference checks for 61 Cygni A/B at J1991.25, comparing propagated sky positions and parallax with published catalog values.
    - Added regression tests for covariance positive-definiteness, source-specific zero-point calibration, deterministic posterior samples, epoch propagation, radial-velocity missing-value handling, and independent Hipparcos comparisons.
    - The stellar artifact builder and Python tests run independently. A NumPy 2 incompatibility in the third-party zero-point implementation was found and resolved by pinning NumPy below 2; proper-motion sampling was also corrected after the independent epoch comparison exposed a doubled-motion error.
+
+10. **Stellar artifact freshness and workflow handoff**
+   - Added a deterministic SHA-256 fingerprint of the canonical Gaia source bundle to `stellar-playback.json`, allowing CI to reject an artifact built from stale catalog data.
+   - Updated the stellar-catalog import workflow to run the full model tests against the refreshed measurements and explicitly dispatch the independent browser-artifact workflow after import. This avoids relying on a push event from a GitHub Actions token, which does not automatically start another push-triggered workflow.
+   - Added CI validation that the committed browser artifact fingerprint matches the current `stellar-catalog.json`. The stellar artifact remains a separate build product; no Solar System trajectory rebuild is involved.
 
 ## Project entry points
 
