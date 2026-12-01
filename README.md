@@ -473,12 +473,12 @@ Add a dedicated Constellations tab after the initial Solar System and reference-
 
 ## Stellar catalog ingestion
 
-The first stellar catalog is a separate, reproducible Gaia DR3 snapshot at `data/stellar-catalog.json`. It begins with ten named nearby stars: Proxima Centauri, Barnard's Star, Wolf 359, Lalande 21185, Ross 128, Epsilon Eridani, Tau Ceti, 61 Cygni A/B, and Teegarden's Star.
+The stellar ingestion pipeline is configured to generate a separate, reproducible Gaia DR3 snapshot at `data/stellar-catalog.json`. Its initial target set contains ten named nearby stars: Proxima Centauri, Barnard's Star, Wolf 359, Lalande 21185, Ross 128, Epsilon Eridani, Tau Ceti, 61 Cygni A/B, and Teegarden's Star.
 
 The ingestion adapter resolves names through SIMBAD cross-identifications and retrieves the exact Gaia DR3 source IDs from the ESA archive. SIMBAD is used for identity resolution only; numerical astrometry comes from Gaia. The importer fails closed on missing or ambiguous cross-identifications rather than selecting a nearest source by guesswork.
 
 Each object retains a SIMBAD OID and Gaia DR3 designation. Astrometric measurements preserve ICRS right ascension, declination, parallax, proper-motion components, J2016.0 TCB epoch, formal uncertainties, and the Gaia correlation coefficients. Optional radial velocities are included only when present. The Gaia parallax zero point is documented and not silently corrected; distances are not calculated by simple parallax inversion.
 
-Build or refresh the stellar snapshot with `space-data fetch-gaia-stars --into data/stellar-catalog.json`, then validate it with `space-data validate data/stellar-catalog.json`. The `stellar-catalog.yml` workflow performs this import and commits only the validated artifact. It does not rebuild Solar System trajectory data.
+Build or refresh the stellar snapshot with `space-data fetch-gaia-stars --into data/stellar-catalog.json`, then validate it with `space-data validate data/stellar-catalog.json`. The `stellar-catalog.yml` workflow is configured to perform this import and commit only the validated artifact. It does not rebuild Solar System trajectory data.
 
 Gaia DR3 source IDs are release-specific. The project object identity is based on the SIMBAD OID, while each Gaia release's measurements remain separately versioned and traceable.
