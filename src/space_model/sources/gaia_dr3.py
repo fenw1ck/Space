@@ -82,7 +82,7 @@ def _finite_number(value: Any) -> float | None:
 
 
 def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[str, str]], str]:
-    tap_format = "csv" if endpoint.startswith(SIMBAD_TAP_URL) else "votable/td"
+    tap_format = "csv" if endpoint.startswith(SIMBAD_TAP_URL) else "votable"
     params = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": tap_format, "QUERY": query}
     url = f"{endpoint}?{urlencode(params)}"
     headers = {
@@ -124,29 +124,26 @@ def _tap_csv(endpoint: str, query: str, timeout: int = 60) -> tuple[list[dict[st
         raise GaiaDR3Error(f"TAP query failed at {endpoint}: {body[:500]}")
     if body.lstrip().startswith("<?xml") or body.lstrip().startswith("<VOTABLE"):
         try:
-            root = ET.fromstring(body)
-            local = lambda element: element.tag.rsplit("}", 1)[-1].upper()
-            table = next((element for element in root.iter() if local(element) == "TABLE"), None)
-            if table is None:
-                raise GaiaDR3Error(f"TAP VOTable response from {endpoint} contains no TABLE")
-            fields = [
-                (field.attrib.get("name") or field.attrib.get("ID") or "").strip().lower()
-                for field in table if local(field) == "FIELD"
-            ]
-            tabledata = next((element for element in table.iter() if local(element) == "TABLEDATA"), None)
-            if tabledata is None:
-                raise GaiaDR3Error(
-                    f"TAP VOTable response from {endpoint} is not TABLEDATA; "
-                    "a binary VOTable decoder is required"
-                )
+            from astropy.io.votable import parse_single_table
+
+            table = parse_single_table(io.BytesIO(body.encode("utf-8"))).to_table(
+                use_names_over_ids=True
+            )
             rows = []
-            for tr in tabledata:
-                if local(tr) != "TR":
-                    continue
-                values = [td.text or "" for td in tr if local(td) == "TD"]
-                rows.append(dict(zip(fields, values)))
-        except ET.ParseError as exc:
-            raise GaiaDR3Error(f"Could not parse TAP VOTable response from {endpoint}: {exc}") from exc
+            for record in table:
+                item = {}
+                for column in table.colnames:
+                    value = record[column]
+                    if hasattr(value, "item"):
+                        value = value.item()
+                    if isinstance(value, bytes):
+                        value = value.decode("utf-8", errors="replace")
+                    item[str(column).strip().lower()] = "" if value is None else str(value)
+                rows.append(item)
+        except Exception as exc:
+            raise GaiaDR3Error(
+                f"Could not parse TAP VOTable response from {endpoint}: {exc}"
+            ) from exc
     else:
         try:
             csv_lines = [line for line in body.splitlines() if not line.lstrip().startswith("#")]
