@@ -313,8 +313,8 @@ def normalize_gaia_star(
 
     object_record = {
         "object_id": object_id,
-        "canonical_name": requested or main_id,
-        "alternate_names": sorted({main_id} if main_id and main_id != (requested or main_id) else set()),
+        "canonical_name": main_id,
+        "alternate_names": sorted({requested} if requested and requested != main_id else set()),
         "object_type": "star",
         "catalog_identifiers": [
             {"catalog": "SIMBAD OID", "identifier": str(identity["oid"]),
