@@ -111,6 +111,23 @@ def test_simbad_resolution_rejects_multiple_gaia_components(monkeypatch):
         gaia_dr3.resolve_simbad_identifier("Alpha Centauri")
 
 
+def test_gaia_fetch_uses_mast_dr3_schema_and_exact_source_ids(monkeypatch):
+    captured = {}
+
+    def fake_tap(endpoint, query, timeout=60):
+        captured["endpoint"] = endpoint
+        captured["query"] = query
+        return ([{"source_id": SOURCE_ID}], "https://example.test/gaia-query")
+
+    monkeypatch.setattr(gaia_dr3, "_tap_csv", fake_tap)
+    rows, _ = gaia_dr3.fetch_gaia_dr3_sources([SOURCE_ID])
+
+    assert rows[0]["source_id"] == SOURCE_ID
+    assert "FROM gaiadr3.gaia_source" in captured["query"]
+    assert "FROM gaiadr3.gaiadr3.gaia_source" not in captured["query"]
+    assert f"WHERE source_id IN ({SOURCE_ID})" in captured["query"]
+
+
 def test_gaia_normalization_preserves_identity_astrometry_errors_and_correlations():
     bundle = gaia_dr3.normalize_gaia_star(
         _identity(), _gaia_row(), accessed_at=RETRIEVED,
