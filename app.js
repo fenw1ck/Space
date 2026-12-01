@@ -143,7 +143,7 @@
     ui.sceneTitle.textContent = view.title || (view.parent_name + " moon system");
     ui.sceneKicker.textContent = state.mode === "ssb" ? "REFERENCE FRAME 01" : state.mode === "heliocentric" ? "REFERENCE FRAME 02" : "REFERENCE FRAME 03";
     ui.frameChip.textContent = state.mode === "ssb" ? "SSB origin · ICRF" :
-      state.mode === "heliocentric" ? "Sun origin · ICRF" : view.parent_name + " origin · ICRF";
+      state.mode === "heliocentric" ? "Sun origin (translating) · ICRF" : view.parent_name + " origin (translating) · ICRF";
     ui.parentSelect.value = state.parent;
     ui.rangeStart.textContent = jdToDate(state.minJD);
     ui.rangeEnd.textContent = jdToDate(state.maxJD);
