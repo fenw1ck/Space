@@ -4,16 +4,15 @@
 
 The goal is an evidence-led, interactive model of the known universe. Work is ordered by dependency: finish the first scientifically defensible interactive layers before expanding the subject matter. Scientific models are built and validated as versioned artifacts; the browser reuses those artifacts and changes only their presentation.
 
-1. **Propagate full stellar-position uncertainty and epoch-dependent motion.**
-   - Extend the current radial distance posterior intervals into a documented 3D position uncertainty representation.
-   - Propagate Gaia's correlated RA, Dec, parallax, and proper-motion errors rather than treating the astrometric parameters as independent.
-   - Evaluate source-specific Gaia parallax zero-point corrections when all required calibration inputs are available; retain uncorrected results and correction provenance for comparison.
-   - Add epoch controls that propagate positions from J2016.0 using proper motion, and radial velocity only where measured and suitable.
-   - Validate coordinate transformations, covariance propagation, units, epochs, reference frames, and the limits of linear space-motion assumptions.
-   - Keep the stellar model build independent of Solar System trajectory builds.
+1. **Complete independent validation of the ten-star astrometric model.**
+   - Extend the Hipparcos epoch-position and parallax cross-checks beyond 61 Cygni A/B to the remaining suitable stars.
+   - Compare available radial velocities with independent spectroscopic references, recording epoch, zero-point convention, and source quality.
+   - Review Gaia DR3 zero-point calibration status star by star, especially bright sources outside the recipe's valid magnitude domain.
+   - Quantify the effect of omitted between-source systematics, zero-point model uncertainty, unknown radial velocities, and unresolved binary motion.
+   - Preserve discrepancies as review findings; do not tune the model merely to force agreement with reference catalogs.
 
 2. **Review and expand the nearby-star spatial layer.**
-   - Review the ten-star posterior positions and their uncertainty representation against independent authoritative astrometry.
+   - Review all ten posterior positions and epoch paths against independent authoritative astrometry.
    - Add a small reviewed sample before expanding beyond the initial ten stars.
 
 3. **Add real spacecraft trajectories and mission-imaging layers.**
@@ -72,6 +71,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - **Provenance is required:** retain source identifiers, version, units, uncertainty, method, epoch, and license/attribution where applicable.
 - **Build once, reuse artifacts:** build and validate scientific models outside the browser. Rebuild only when relevant source data, construction methods, model definitions, or supported coverage change. Playback, zoom, pan, camera movement, and layer toggles must not rebuild the scientific model.
 - **No unsupported extrapolation:** runtime interpolation may operate only within validated artifact coverage and must not be presented as a new observation.
+- **Every work chunk ends with a documented handoff:** before considering a chunk complete, propose the next chunk of work and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. This is a project rule, not an optional reporting preference.
 
 ## Completed work
 
@@ -116,6 +116,16 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Added a separate nearby-star view with proper-motion direction vectors referenced to J2016.0 TCB, ten-star selection, astrometric measurement inspection, uncertainty display, and linked SIMBAD/Gaia source provenance.
    - Added an independent GitHub Actions build workflow for the stellar browser artifact, plus deterministic builder tests. The workflow does not rebuild Solar System trajectories.
    - Confirmed the stellar artifact build and validation succeeded, the complete Python test suite passed, and the GitHub Pages build succeeded on 2026-12-01. Deployment completion was still pending at the time this README update was prepared.
+
+9. **Correlated 3D stellar uncertainty and epoch-dependent motion**
+   - Replaced the previous point-distance approximation with a joint 5×5 Gaia DR3 astrometric covariance model. All ten within-source correlation coefficients are propagated; RA uncertainty is interpreted in Gaia's native alpha*cos(dec) convention.
+   - Added deterministic posterior sampling: 1,024 joint astrometric/distance states per star, an exponentially decreasing space-density distance prior, 3D Cartesian position covariance, Cartesian uncertainty intervals, and principal-axis directions.
+   - Added source-specific Gaia EDR3/DR3 parallax zero-point evaluation using the published `gaiadr3-zeropoint` recipe when its calibration inputs are complete and within its valid domain. Out-of-domain and incomplete cases remain explicitly uncorrected; no global offset or extrapolation is substituted.
+   - Added epoch-dependent 3D rectilinear space motion from J2016.0, with sampled Gaia radial velocities and their uncertainties where valid. A zero-over-zero radial-velocity placeholder is treated as unavailable, not as a measured zero. Unknown radial motion is explicitly omitted and disclosed.
+   - Added a browser epoch slider (J1800–J2200) that updates star positions and the selected star's projected 1σ uncertainty ellipse from the committed state samples. The browser does not reconstruct astrometry or rebuild Solar System trajectories.
+   - Added independent Hipparcos I/239 reference checks for 61 Cygni A/B at J1991.25, comparing propagated sky positions and parallax with published catalog values.
+   - Added regression tests for covariance positive-definiteness, source-specific zero-point calibration, deterministic posterior samples, epoch propagation, radial-velocity missing-value handling, and independent Hipparcos comparisons.
+   - The stellar artifact builder and Python tests run independently. A NumPy 2 incompatibility in the third-party zero-point implementation was found and resolved by pinning NumPy below 2; proper-motion sampling was also corrected after the independent epoch comparison exposed a doubled-motion error.
 
 ## Project entry points
 
