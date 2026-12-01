@@ -40,3 +40,30 @@ Upstream API documentation:
 
 
 The bundle merger treats provenance as additive for object, measurement, relationship, and reference-frame records. It never silently replaces a scientific value. Source snapshots receive retrieval-specific IDs so later catalog or ephemeris revisions remain traceable.
+
+## Time-dependent Solar System trajectories
+
+Import the complete starter Solar System hierarchy (Sun, planets, Pluto, and 20 major moons) as barycentric JPL Horizons vectors, then derive heliocentric and parent-planet-relative state vectors at matching TDB epochs:
+
+```bash
+space-data fetch-system-dynamics --start 2026-12-01 --stop 2026-12-08 --step "1 d" --into data/catalog.json
+```
+
+The raw state vectors use the Solar System barycenter (Horizons center `500@0`), ICRF axes, TDB epochs, AU and AU/day, and geometric vectors (`VEC_CORR=NONE`). Derived positions and velocities are calculated independently at each shared epoch:
+
+```text
+planet/Sun state = planet/SSB state - Sun/SSB state
+moon/parent state = moon/SSB state - parent/SSB state
+```
+
+The Sun's SSB-relative state is kept as the source layer rather than being artificially fixed at the origin. Parent-relative records identify both input measurement IDs and the derivation model/version. Missing components or mismatched epochs stop the import before the catalog is written.
+
+Daily samples are suitable for the initial planetary path and broad system context, but they do not resolve short-period moon orbits such as Phobos. Import an additional hourly sample for the faster inner moon systems:
+
+```bash
+space-data fetch-moon-dynamics --start 2026-12-01 --stop 2026-12-04 --step "1 h" --into data/moon-dynamics-hourly.json
+```
+
+This high-cadence sample includes Earth and its Moon; Mars, Phobos, and Deimos; Jupiter and the Galilean moons; and Saturn and seven major moons. Parent planets and the Sun are queried at the same hourly epochs as their moons so the subtraction is time-consistent. The broader daily catalog retains Uranus, Neptune, Pluto, and their major moons.
+
+The repository workflows `.github/workflows/horizons-import.yml` and `.github/workflows/moon-dynamics-import.yml` perform and inspect the initial live imports, then commit the validated datasets. JPL Horizons documentation: https://ssd-api.jpl.nasa.gov/doc/horizons.html
