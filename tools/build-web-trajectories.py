@@ -51,7 +51,7 @@ def _series(bundle: dict[str, Any], frame_id: str) -> dict[str, dict[float, dict
     return result
 
 
-def _body(object_id: str, objects: dict[str, dict[str, Any]], states: dict[float, dict[str, float]], interval: str) -> dict[str, Any]:
+def _body(object_id: str, objects: dict[str, dict[str, Any]], states: dict[float, dict[str, float]], interval: str, related_ids: tuple[str, ...] = ()) -> dict[str, Any]:
     obj = objects.get(object_id, {})
     rows = []
     for epoch, components in sorted(states.items()):
@@ -61,16 +61,21 @@ def _body(object_id: str, objects: dict[str, dict[str, Any]], states: dict[float
         "name": obj.get("canonical_name", object_id),
         "object_type": obj.get("object_type", "other"),
         "sample_interval": interval,
+        "source_ids": sorted(set(obj.get("source_ids", []) + [
+            source_id for related_id in related_ids
+            for source_id in objects.get(related_id, {}).get("source_ids", [])
+        ])),
         "states": rows,
     }
 
 
-def _zero_body(object_id: str, name: str, epochs: list[float]) -> dict[str, Any]:
+def _zero_body(object_id: str, name: str, epochs: list[float], source_ids: list[str] | None = None) -> dict[str, Any]:
     return {
         "id": object_id,
         "name": name,
         "object_type": "planet" if object_id != "sol" else "star",
         "sample_interval": "origin",
+        "source_ids": sorted(set(source_ids or [])),
         "states": [[epoch, 0, 0, 0, 0, 0, 0] for epoch in epochs],
     }
 
@@ -131,9 +136,13 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle:
         if object_id != "solar-system-barycenter"
         and barycentric_objects.get(object_id, {}).get("object_type") != "natural_satellite"
     ]
-    helio_bodies = [_zero_body("sol", "Sun", sorted({e for states in heliocentric_series.values() for e in states}))]
+    helio_bodies = [_zero_body(
+        "sol", "Sun",
+        sorted({e for states in heliocentric_series.values() for e in states}),
+        heliocentric_objects.get("sol", {}).get("source_ids", []),
+    )]
     helio_bodies.extend(
-        _body(object_id, heliocentric_objects, heliocentric_series[object_id], heliocentric_interval)
+        _body(object_id, heliocentric_objects, heliocentric_series[object_id], heliocentric_interval, ("sol",))
         for object_id in PLANETS if object_id in heliocentric_series
     )
 
@@ -147,11 +156,11 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle:
         interval = "1 h" if high else "1 d"
         epochs = sorted({epoch for states in selected.values() for epoch in states})
         parent_obj = objects.get(parent, {})
-        bodies = [_zero_body(parent, parent_obj.get("canonical_name", parent.title()), epochs)]
+        bodies = [_zero_body(parent, parent_obj.get("canonical_name", parent.title()), epochs, parent_obj.get("source_ids", []))]
         for moon_id in moon_ids:
             states = selected.get(moon_id) or low.get(moon_id) or {}
             if states:
-                bodies.append(_body(moon_id, objects, states, interval if moon_id in high else "1 d"))
+                bodies.append(_body(moon_id, objects, states, interval if moon_id in high else "1 d", (parent,)))
         if len(bodies) > 1:
             planet_views[parent] = {
                 "parent_id": parent,
