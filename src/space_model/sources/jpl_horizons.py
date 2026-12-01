@@ -219,3 +219,19 @@ def normalize_vectors(
         "sources": [source_record],
         "reference_frames": [frame_record],
     }
+
+# JPL Horizons NAIF identifiers for the major Solar System bodies.
+# These are target IDs, not interchangeable with project object IDs.
+SOLAR_SYSTEM_TARGETS = (
+    {"command": "10", "object_id": "sol", "name": "Sun", "object_type": "star"},
+    {"command": "199", "object_id": "mercury", "name": "Mercury", "object_type": "planet"},
+    {"command": "299", "object_id": "venus", "name": "Venus", "object_type": "planet"},
+    {"command": "399", "object_id": "earth", "name": "Earth", "object_type": "planet"},
+    {"command": "301", "object_id": "moon", "name": "Moon", "object_type": "natural_satellite"},
+    {"command": "499", "object_id": "mars", "name": "Mars", "object_type": "planet"},
+    {"command": "599", "object_id": "jupiter", "name": "Jupiter", "object_type": "planet"},
+    {"command": "699", "object_id": "saturn", "name": "Saturn", "object_type": "planet"},
+    {"command": "799", "object_id": "uranus", "name": "Uranus", "object_type": "planet"},
+    {"command": "899", "object_id": "neptune", "name": "Neptune", "object_type": "planet"},
+    {"command": "999", "object_id": "pluto", "name": "Pluto", "object_type": "dwarf_planet"},
+)
