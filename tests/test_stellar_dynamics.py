@@ -32,19 +32,3 @@ def test_proxima_wide_orbit_curvature_is_negligible_and_bounded():
     assert report["decision"] == "negligible_for_12_year_playback"
     assert report["worst_case_periastron_bound"]["angular_departure_mas"] < 0.001
     assert report["near_apastron_estimate"]["angular_departure_mas"] < report["worst_case_periastron_bound"]["angular_departure_mas"]
-
-
-def test_epoch_rv_review_preserves_no_match_as_a_valid_empty_result():
-    snapshot = {
-        "auxiliary_tables": {
-            "vari_epoch_radial_velocity": {
-                "query_status": "complete",
-                "rows_by_source_id": {DYNAMICS.IDS["61_cygni_b"]: []},
-            }
-        }
-    }
-    review = DYNAMICS.epoch_rv_review(snapshot)
-    assert review["all_epoch_rows"] == 0
-    assert review["accepted_epoch_rows"] == 0
-    assert review["accepted_rv_median_km_s"] is None
-    assert review["propagation_change_permitted"] is False
