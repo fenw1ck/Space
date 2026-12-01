@@ -19,7 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="space-data")
     parser.add_argument("--root", type=Path, default=_default_root(),
                         help="Repository root (defaults to detected project root)")
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(dest="action", required=True)
 
     validate_parser = subparsers.add_parser("validate", help="Validate a canonical JSON bundle")
     validate_parser.add_argument("bundle", type=Path)
@@ -33,11 +33,11 @@ def main() -> int:
     sbdb_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
 
     horizons_parser = subparsers.add_parser("fetch-horizons", help="Fetch a JPL Horizons Cartesian state-vector series")
-    horizons_parser.add_argument("command", help="JPL Horizons target identifier")
+    horizons_parser.add_argument("target", help="JPL Horizons target identifier")
     horizons_parser.add_argument("--object-id", required=True, help="Stable Space object ID")
     horizons_parser.add_argument("--name", required=True, help="Display name for the target")
     horizons_parser.add_argument("--object-type", required=True, choices=[
-        "star", "planet", "dwarf_planet", "natural_satellite", "small_solar_system_body",
+        "star", "planet", "dwarf_planet", "natural_satellite", "small_solar_system_body", "comet",
         "exoplanet", "star_system", "star_cluster", "nebula", "galaxy", "galaxy_group",
         "galaxy_cluster", "large_scale_structure", "black_hole", "neutron_star",
         "supernova_remnant", "spacecraft", "other"
@@ -52,9 +52,9 @@ def main() -> int:
     schema_dir = args.root / "model" / "schema"
 
     try:
-        if args.command == "validate":
+        if args.action == "validate":
             errors = validate_file(args.bundle, schema_dir)
-        elif args.command == "merge-json":
+        elif args.action == "merge-json":
             existing = read_bundle(args.into)
             incoming = read_bundle(args.incoming)
             merged = merge_bundles(existing, incoming)
@@ -63,7 +63,7 @@ def main() -> int:
                 write_bundle(merged, args.into)
                 print(f"Validated and merged into {args.into}")
                 return 0
-        elif args.command == "fetch-sbdb":
+        elif args.action == "fetch-sbdb":
             incoming = normalize_sbdb(fetch_sbdb(args.query))
             if args.into.exists():
                 existing = read_bundle(args.into)
@@ -77,7 +77,7 @@ def main() -> int:
                 print(f"Imported {imported_name} and validated {len(incoming['measurements'])} orbital elements into {args.into}")
                 return 0
         else:
-            response = fetch_vectors(args.command, args.start, args.stop, args.step, args.center)
+            response = fetch_vectors(args.target, args.start, args.stop, args.step, args.center)
             incoming = normalize_vectors(response, args.object_id, args.name, args.object_type)
             if args.into.exists():
                 existing = read_bundle(args.into)
