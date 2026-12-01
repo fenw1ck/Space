@@ -52,7 +52,7 @@
 
         <div class="time-panel">
           <div class="time-topline">
-            <label for="date-input">Calendar date <span id="time-standard-label">· TDB ephemeris</span></label>
+            <label for="date-input">Calendar date <span id="time-standard-label">· TDB day</span></label>
             <input id="date-input" type="date" disabled>
           </div>
           <div class="timeline-row">
@@ -62,7 +62,7 @@
             <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Time position" disabled>
             <span class="epoch-readout" id="epoch-readout">—</span>
           </div>
-<p class="field-note playback-note">At 1×, playback advances one source sampling interval per second (30 days, 1 day, or 1 hour depending on the view).</p>
+<p class="field-note playback-note">At 1×, playback advances one source sampling interval per second (30 days, 1 day, or 1 hour depending on the view). The date picker selects the start of a TDB calendar day; the exact Julian Date is shown beside the timeline.</p>
                     <div class="time-bottomline">
             <span id="range-start">—</span>
             <label class="speed-control" for="speed-select">Playback
