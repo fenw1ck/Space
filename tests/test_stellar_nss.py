@@ -26,6 +26,8 @@ def test_nss_crossmatch_retains_multiple_rows_and_explicit_empty_table_results()
 
     def fetcher(table, source_ids):
         assert len(source_ids) == 10
+        if table == "gaia_source":
+            return [{"source_id": sid, "ra": "1.0", "ruwe": "1.0"} for sid in source_ids]
         if table == "nss_two_body_orbit":
             return [
                 {"source_id": "1000", "solution_id": "11", "nss_solution_type": "Orbital"},
@@ -36,6 +38,7 @@ def test_nss_crossmatch_retains_multiple_rows_and_explicit_empty_table_results()
 
     report = NSS.build_crossmatch(catalog, fetcher, retrieved_at="2026-12-01T00:00:00+00:00")
     assert report["source_id_count"] == 10
+    assert report["gaia_source_identity_check"]["matched_source_count"] == 10
     assert len(report["objects"]) == 10
     assert len(report["objects"][0]["tables"]["nss_two_body_orbit"]) == 2
     assert report["objects"][0]["tables"]["nss_two_body_orbit"][1]["solution_id"] == "12"
@@ -56,3 +59,19 @@ def test_nss_csv_parser_rejects_unrequested_source_ids():
 def test_nss_csv_parser_preserves_ids_and_null_values():
     rows = NSS.parse_csv_rows("source_id,solution_id,period\n5853498713190525696,42,\n", {"5853498713190525696"})
     assert rows == [{"source_id": "5853498713190525696", "solution_id": "42", "period": None}]
+
+
+def test_nss_crossmatch_fails_when_any_catalog_source_id_is_absent_from_gaia_source():
+    catalog = minimal_catalog()
+
+    def fetcher(table, source_ids):
+        if table == "gaia_source":
+            return [{"source_id": sid} for sid in source_ids[:-1]]
+        return []
+
+    try:
+        NSS.build_crossmatch(catalog, fetcher, retrieved_at="2026-12-01T00:00:00+00:00")
+    except ValueError as error:
+        assert "identity check failed" in str(error)
+    else:
+        raise AssertionError("Missing Gaia source identities must fail closed")
