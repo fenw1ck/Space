@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "artifact": "gaia-dr3-nss-ten-star-crossmatch",
   "release": "Gaia DR3",
-  "retrieved_at_utc": "2026-12-01T20:36:36.037378+00:00",
+  "retrieved_at_utc": "2026-12-01T20:37:36.941390+00:00",
   "source_catalog": "data/stellar-catalog.json",
   "source_id_count": 10,
   "source_ids": [
@@ -316,6 +316,7 @@
   },
   "objects": [
     {
+      "gaia_dr3_source_id": "1872046574983497216",
       "object_id": "simbad.oid.676",
       "name": "61 Cygni B",
       "tables": {
@@ -326,6 +327,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "1872046609345556480",
       "object_id": "simbad.oid.837",
       "name": "61 Cygni A",
       "tables": {
@@ -336,6 +338,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "2452378776434477184",
       "object_id": "simbad.oid.1298185",
       "name": "Tau Ceti",
       "tables": {
@@ -346,6 +349,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "35227046884571776",
       "object_id": "simbad.oid.1486570",
       "name": "Teegarden's Star",
       "tables": {
@@ -356,6 +360,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "3796072592206250624",
       "object_id": "simbad.oid.1847655",
       "name": "Ross 128",
       "tables": {
@@ -366,6 +371,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "3864972938605115520",
       "object_id": "simbad.oid.1769389",
       "name": "Wolf 359",
       "tables": {
@@ -376,6 +382,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "4472832130942575872",
       "object_id": "simbad.oid.2669393",
       "name": "Barnard's Star",
       "tables": {
@@ -386,6 +393,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "5164707970261890560",
       "object_id": "simbad.oid.643684",
       "name": "Epsilon Eridani",
       "tables": {
@@ -396,6 +404,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "5853498713190525696",
       "object_id": "simbad.oid.3379714",
       "name": "Proxima Centauri",
       "tables": {
@@ -406,6 +415,7 @@
       }
     },
     {
+      "gaia_dr3_source_id": "762815470562110464",
       "object_id": "simbad.oid.1764001",
       "name": "Lalande 21185",
       "tables": {
