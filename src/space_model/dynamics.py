@@ -12,6 +12,16 @@ from .sources.jpl_horizons import COMPONENTS, FRAME_ID, SSB_ID
 
 MODEL_NAME = "same-epoch barycentric state subtraction"
 MODEL_VERSION = "1.0.0"
+DYNAMICAL_PARENTS = {
+    "mercury": "sol", "venus": "sol", "earth": "sol", "mars": "sol",
+    "jupiter": "sol", "saturn": "sol", "uranus": "sol", "neptune": "sol", "pluto": "sol",
+    "moon": "earth", "phobos": "mars", "deimos": "mars",
+    "io": "jupiter", "europa": "jupiter", "ganymede": "jupiter", "callisto": "jupiter",
+    "mimas": "saturn", "enceladus": "saturn", "tethys": "saturn", "dione": "saturn",
+    "rhea": "saturn", "titan": "saturn", "iapetus": "saturn",
+    "miranda": "uranus", "ariel": "uranus", "umbriel": "uranus", "titania": "uranus", "oberon": "uranus",
+    "triton": "neptune", "charon": "pluto",
+}
 DYNAMICS_FRAME_PREFIX = "jpl-horizons-relative-icrf-tdb"
 
 
@@ -48,7 +58,7 @@ def derive_relative_states(bundle: dict[str, Any]) -> dict[str, Any]:
         object_id = obj["object_id"]
         if object_id in (SSB_ID, "sol"):
             continue
-        parent_id = obj.get("dynamical_parent_id")
+        parent_id = DYNAMICAL_PARENTS.get(object_id)
         if not parent_id:
             continue
         if parent_id not in objects:
