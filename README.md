@@ -4,19 +4,17 @@
 
 The goal is an evidence-led, interactive model of the known universe. Work is ordered by dependency: finish the first scientifically defensible interactive layers before expanding the subject matter. Scientific models are built and validated as versioned artifacts; the browser reuses those artifacts and changes only their presentation.
 
-1. **Integrate the validated nearby-star catalog into the interactive universe.**
-   - Load `data/stellar-catalog.json` as a separate, versioned data artifact.
-   - Present the ten curated targets with stable project IDs, recognizable display names, Gaia DR3 identifiers, astrometry, uncertainties, and source links.
-   - Resolve the current distinction between SIMBAD canonical identifiers/names and curated display names without discarding the source identity.
-   - Do not place stars in 3D using a naive inverse-parallax calculation. Select and document an appropriate distance-estimation method, including parallax uncertainty and zero-point treatment; until then, show the measured astrometry and clearly label any schematic placement.
-   - Add proper-motion display only with its reference epoch, coordinate frame, units, and time interval explicit.
-   - Keep stellar catalog builds independent of Solar System trajectory builds.
+1. **Propagate full stellar-position uncertainty and epoch-dependent motion.**
+   - Extend the current radial distance posterior intervals into a documented 3D position uncertainty representation.
+   - Propagate Gaia's correlated RA, Dec, parallax, and proper-motion errors rather than treating the astrometric parameters as independent.
+   - Evaluate source-specific Gaia parallax zero-point corrections when all required calibration inputs are available; retain uncorrected results and correction provenance for comparison.
+   - Add epoch controls that propagate positions from J2016.0 using proper motion, and radial velocity only where measured and suitable.
+   - Validate coordinate transformations, covariance propagation, units, epochs, reference frames, and the limits of linear space-motion assumptions.
+   - Keep the stellar model build independent of Solar System trajectory builds.
 
-2. **Establish a defensible nearby-star spatial layer.**
-   - Define the coordinate transformations and distance-estimation model used to place stars in three dimensions.
-   - Preserve measurement-level uncertainty and provenance through every derived position.
-   - Add validation for derived coordinates, units, epochs, frames, and uncertainty propagation.
-   - Include a small reviewed sample before expanding beyond the initial ten stars.
+2. **Review and expand the nearby-star spatial layer.**
+   - Review the ten-star posterior positions and their uncertainty representation against independent authoritative astrometry.
+   - Add a small reviewed sample before expanding beyond the initial ten stars.
 
 3. **Add real spacecraft trajectories and mission-imaging layers.**
    - Select a mission with authoritative navigation or reconstructed trajectory data.
@@ -110,6 +108,14 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 7. **Automated checks and deployment**
    - Added GitHub Actions workflows for Python tests, Solar System data imports, moon-dynamics imports, browser trajectory data, and the Gaia DR3 stellar catalog.
    - The latest observed Python model test run and GitHub Pages deployment completed successfully on 2026-12-01.
+
+8. **Independent Gaia DR3 nearby-star browser layer**
+   - Added `tools/build-stellar-playback.py` and the independent `data/stellar-playback.json` artifact; the browser does not fetch or rebuild stellar measurements at runtime.
+   - Added an exponentially decreasing space-density distance posterior using Gaia parallax and its formal uncertainty, with 16th/50th/84th percentile distance summaries. The current artifact explicitly leaves the Gaia parallax zero point uncorrected because the curated input does not yet include all source-specific calibration inputs.
+   - Converted posterior-median distances and Gaia ICRS positions into equatorial Cartesian coordinates in parsecs. Display names use recognizable alternate names while preserving SIMBAD canonical identifiers and Gaia DR3 source IDs.
+   - Added a separate nearby-star view with proper-motion direction vectors referenced to J2016.0 TCB, ten-star selection, astrometric measurement inspection, uncertainty display, and linked SIMBAD/Gaia source provenance.
+   - Added an independent GitHub Actions build workflow for the stellar browser artifact, plus deterministic builder tests. The workflow does not rebuild Solar System trajectories.
+   - Confirmed the stellar artifact build and validation succeeded, the complete Python test suite passed, and the GitHub Pages build succeeded on 2026-12-01. Deployment completion was still pending at the time this README update was prepared.
 
 ## Project entry points
 
