@@ -123,7 +123,7 @@ def test_gaia_fetch_uses_official_esa_dr3_table_and_exact_source_ids(monkeypatch
     rows, _ = gaia_dr3.fetch_gaia_dr3_sources([SOURCE_ID])
 
     assert rows[0]["source_id"] == SOURCE_ID
-    assert captured["endpoint"] == "https://gaia.ari.uni-heidelberg.de/tap/sync"
+    assert captured["endpoint"] == "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync"
     assert "FROM gaiadr3.gaia_source" in captured["query"]
     assert f"WHERE source_id IN ({SOURCE_ID})" in captured["query"]
 
