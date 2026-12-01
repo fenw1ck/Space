@@ -374,7 +374,7 @@ The schemas are an initial foundation, not a populated or scientifically validat
 
 ## Python ingestion and validation
 
-The Python package in `src/space_model/` provides JSON Schema validation, cross-record integrity checks, conflict-safe bundle merging, and a first live source adapter for the NASA/JPL Small-Body Database.
+The Python package in `src/space_model/` provides JSON Schema validation, cross-record integrity checks, conflict-safe bundle merging, and a first live source adapter for the NASA/JPL Small-Body Database. It also checks Cartesian state-vector completeness, duplicate components, finite TDB epochs, and JPL Horizons frame/unit/provenance consistency before imported bundles can be written.
 
 Install and validate:
 
