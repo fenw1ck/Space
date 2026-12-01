@@ -199,7 +199,7 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
         "radial_velocity, radial_velocity_error, phot_g_mean_mag, "
         "ruwe, astrometric_excess_noise, visibility_periods_used "
-        "FROM gaiadr3.gaia_source "
+        "FROM gaiadr3.gaiadr3.gaia_source "
         f"WHERE source_id IN ({', '.join(normalized)})"
     )
     rows, url = _tap_csv(GAIA_TAP_URL, query, timeout=timeout)
