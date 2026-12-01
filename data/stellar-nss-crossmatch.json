@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "artifact": "gaia-dr3-nss-ten-star-crossmatch",
   "release": "Gaia DR3",
-  "retrieved_at_utc": "2026-12-01T23:53:32.416612+00:00",
+  "retrieved_at_utc": "2026-12-01T23:55:40.498605+00:00",
   "source_catalog": "data/stellar-catalog.json",
   "source_id_count": 10,
   "source_ids": [

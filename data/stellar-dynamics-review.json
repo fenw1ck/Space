@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "stellar-non-nss-dynamics-review",
+  "sample_size": 10,
+  "sample_expansion_permitted": false,
+  "propagation_changed": false,
+  "high_ruwe_targets": {
+    "epsilon_eridani": {
+      "source_id": "5164707970261890560",
+      "quality": {
+        "ruwe": "2.7166147",
+        "astrometric_excess_noise": "1.0014182",
+        "astrometric_excess_noise_sig": "1968.9072",
+        "visibility_periods_used": "15",
+        "astrometric_params_solved": "95",
+        "astrometric_primary_flag": "0",
+        "astrometric_n_obs_al": "256",
+        "astrometric_n_good_obs_al": "250",
+        "astrometric_n_bad_obs_al": "6",
+        "astrometric_gof_al": "31.407982",
+        "astrometric_chi2_al": "56334.438",
+        "astrometric_sigma5d_max": "0.23341273",
+        "astrometric_matched_transits": "30",
+        "matched_transits": "30",
+        "matched_transits_removed": "0",
+        "ipd_frac_multi_peak": "0",
+        "ipd_frac_odd_win": "0",
+        "ipd_gof_harmonic_amplitude": "0.018614754",
+        "ipd_gof_harmonic_phase": "104.84425",
+        "scan_direction_strength_k1": null,
+        "scan_direction_strength_k2": null,
+        "scan_direction_strength_k3": null,
+        "scan_direction_strength_k4": null,
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_bp_n_obs": "28",
+        "phot_rp_n_obs": "28",
+        "phot_bp_n_blended_transits": "0",
+        "phot_rp_n_blended_transits": "0",
+        "phot_bp_n_contaminated_transits": "0",
+        "phot_rp_n_contaminated_transits": "0",
+        "rv_method_used": null,
+        "rv_nb_transits": null,
+        "rv_nb_deblended_transits": null,
+        "rv_time_duration": null,
+        "rv_amplitude_robust": null,
+        "rv_chisq_pvalue": null,
+        "has_epoch_rv": "0"
+      },
+      "corrected_flux_excess": {
+        "G_mag": 3.465752,
+        "BP_RP_mag": 1.1402977,
+        "raw_flux_excess": 1.198171,
+        "expected_colour_excess": 1.2304047847715913,
+        "C_star": -0.03223378477159122,
+        "sigma_C_star_formula": 0.005989914218679165,
+        "abs_C_star_over_sigma": 5.3813433038944405,
+        "NSS_limit_sigma": 1.645,
+        "sigma_gate_applicable": false,
+        "gate_result": "not_applicable_G_le_4_saturation_limit",
+        "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
+        "source": "https://doi.org/10.1051/0004-6361/202039587"
+      },
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains unexplained and is not a binary classification."
+    },
+    "tau_ceti": {
+      "source_id": "2452378776434477184",
+      "quality": {
+        "ruwe": "2.634341",
+        "astrometric_excess_noise": "1.1073081",
+        "astrometric_excess_noise_sig": "2114.046",
+        "visibility_periods_used": "18",
+        "astrometric_params_solved": "95",
+        "astrometric_primary_flag": "0",
+        "astrometric_n_obs_al": "356",
+        "astrometric_n_good_obs_al": "349",
+        "astrometric_n_bad_obs_al": "7",
+        "astrometric_gof_al": "35.675915",
+        "astrometric_chi2_al": "67277.64",
+        "astrometric_sigma5d_max": "0.2614549",
+        "astrometric_matched_transits": "41",
+        "matched_transits": "55",
+        "matched_transits_removed": "0",
+        "ipd_frac_multi_peak": "0",
+        "ipd_frac_odd_win": "0",
+        "ipd_gof_harmonic_amplitude": "0.028922442",
+        "ipd_gof_harmonic_phase": "18.14434",
+        "scan_direction_strength_k1": null,
+        "scan_direction_strength_k2": null,
+        "scan_direction_strength_k3": null,
+        "scan_direction_strength_k4": null,
+        "duplicated_source": "0",
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_bp_n_obs": "54",
+        "phot_rp_n_obs": "53",
+        "phot_bp_n_blended_transits": "0",
+        "phot_rp_n_blended_transits": "0",
+        "phot_bp_n_contaminated_transits": "0",
+        "phot_rp_n_contaminated_transits": "0",
+        "rv_method_used": null,
+        "rv_nb_transits": null,
+        "rv_nb_deblended_transits": null,
+        "rv_time_duration": null,
+        "rv_amplitude_robust": null,
+        "rv_chisq_pvalue": null,
+        "has_epoch_rv": "0"
+      },
+      "corrected_flux_excess": {
+        "G_mag": 3.3003998,
+        "BP_RP_mag": 1.0512211,
+        "raw_flux_excess": 1.1578794,
+        "expected_colour_excess": 1.2216557656878426,
+        "C_star": -0.06377636568784273,
+        "sigma_C_star_formula": 0.005989878703026741,
+        "abs_C_star_over_sigma": 10.647355121835096,
+        "NSS_limit_sigma": 1.645,
+        "sigma_gate_applicable": false,
+        "gate_result": "not_applicable_G_le_4_saturation_limit",
+        "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
+        "source": "https://doi.org/10.1051/0004-6361/202039587"
+      },
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains unexplained and is not a binary classification."
+    }
+  },
+  "sixty_one_cygni": {
+    "component_identity": {
+      "A": {
+        "gaia_dr3_source_id": "1872046609345556480",
+        "hip_id": 104214
+      },
+      "B": {
+        "gaia_dr3_source_id": "1872046574983497216",
+        "hip_id": 104217
+      },
+      "identity_validation": "Exact Gaia source IDs are cross-linked to HIP 104214 and HIP 104217 in the committed Hipparcos reference fixture.",
+      "reference_epoch": "J2016.0",
+      "frame": "ICRS"
+    },
+    "gaia_relative_astrometry": {
+      "angular_separation_arcsec": 31.593207337790872,
+      "delta_pmra_B_minus_A_mas_yr": -58.23226407517723,
+      "delta_pmdec_B_minus_A_mas_yr": -93.67224402123247,
+      "parallax_A_mas": 285.99494829578117,
+      "parallax_B_mas": 286.0053518616485,
+      "ruwe_A": 1.2043179,
+      "ruwe_B": 0.9611461
+    },
+    "orbit_review": {
+      "primary_study": "Izmailov & Apetyan 2024, Astronomische Nachrichten 345, e230004",
+      "doi": "https://doi.org/10.1002/asna.20230004",
+      "method": "visual/positional astrometry including Gaia, differential radial velocities, radial accelerations",
+      "accessible_data": "Publisher exposed abstract/bibliographic metadata but not the adopted element table or covariance.",
+      "independent_context": {
+        "period": "about 7 centuries",
+        "relative_semimajor_axis": "about 24.5 arcsec or 85 au",
+        "eccentricity": "about 0.4",
+        "photometric_mass_ratio_B_over_A": {
+          "value": 0.93,
+          "uncertainty": 0.11
+        },
+        "astrometric_mass_ratio_B_over_A": {
+          "value": 0.76,
+          "uncertainty": 0.05
+        },
+        "source": "https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf"
+      },
+      "missing": [
+        "complete adopted orbital elements",
+        "full covariance/posterior",
+        "reference epoch and time scale",
+        "node convention and component orientation",
+        "component masses consistent with adopted orbit"
+      ],
+      "status": "not_validated_for_propagation"
+    },
+    "gaia_epoch_rv": {
+      "table": "gaiadr3.vari_epoch_radial_velocity",
+      "query_status": "complete",
+      "rows_total": 0,
+      "rows_accepted": 0,
+      "accepted_rv_min_km_s": null,
+      "accepted_rv_max_km_s": null,
+      "accepted_rv_median_km_s": null,
+      "first_rv_obs_time_days": null,
+      "last_rv_obs_time_days": null,
+      "source": "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/"
+    },
+    "independent_rv_reference": {
+      "value_km_s": -64.248,
+      "formal_error_km_s": 0.0009,
+      "reference": "Soubiran et al. 2018 Gaia DR2 radial-velocity standard-star catalogue",
+      "uri": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/A%2BA/616/A7?format=html&tex=true",
+      "epoch_status": "No observation epoch is given in the extracted reference; not epoch-matched.",
+      "gaia_mean_rv_km_s": -64.593544,
+      "gaia_mean_rv_error_km_s": 0.118319,
+      "residual_gaia_minus_reference_km_s": -0.34554399999998964
+    },
+    "rv_conclusion": "The standard-star mean is not epoch-tagged. The residual cannot be interpreted as a contemporaneous orbital RV residual without epoch-matched external spectra."
+  },
+  "proxima_wide_orbit": {
+    "orbit": {
+      "a_kau": 8.2,
+      "e": 0.497,
+      "period_kyr": 511,
+      "a_uncertainty_kau": [
+        -0.3,
+        0.4
+      ],
+      "e_uncertainty": [
+        -0.06,
+        0.057
+      ],
+      "period_uncertainty_kyr": [
+        -30,
+        41
+      ],
+      "source": "https://doi.org/10.3847/1538-3881/abfaff"
+    },
+    "interval": {
+      "playback_start_year": 2026,
+      "playback_end_year": 2038,
+      "state_reference_epoch": 2016,
+      "years_from_reference_at_start": 10.0,
+      "years_from_reference_at_end": 22.0
+    },
+    "assumptions": {
+      "Alpha_Cen_AB_mass_solar": 2.0,
+      "Proxima_distance_pc": 1.3020833333333333,
+      "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris"
+    },
+    "near_apastron_estimate": {
+      "separation_au": 12275.4,
+      "acceleration_au_yr2": 5.23984483868879e-07,
+      "velocity_change_since_J2016_m_s": 0.054646525320479686,
+      "departure_from_J2016_linear_state_at_2026_au": 2.6199224193443952e-05,
+      "departure_from_J2016_linear_state_at_2038_au": 0.00012680424509626872,
+      "curvature_accumulated_during_2026_2038_au": 0.00010060502090282478,
+      "angular_departure_at_2038_mas": 0.09738566023393438,
+      "angular_curvature_during_2026_2038_mas": 0.07726465605336942
+    },
+    "worst_case_periastron_bound": {
+      "separation_au": 4124.6,
+      "acceleration_au_yr2": 4.6411548372212544e-06,
+      "velocity_change_since_J2016_m_s": 0.4840276632923052,
+      "departure_from_J2016_linear_state_at_2026_au": 0.0002320577418610627,
+      "departure_from_J2016_linear_state_at_2038_au": 0.0011231594706075435,
+      "curvature_accumulated_during_2026_2038_au": 0.0008911017287464807,
+      "angular_departure_at_2038_mas": 0.8625864734265933,
+      "angular_curvature_during_2026_2038_mas": 0.6843661276772972
+    },
+    "decision": "negligible_for_parsec_scale_playback",
+    "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling."
+  },
+  "global_decision": {
+    "ten_star_sample_unchanged": true,
+    "rectilinear_propagation_unchanged": true,
+    "orbital_or_acceleration_corrections_applied": false,
+    "reason": "Proxima curvature is negligible over the 12-year playback. The complete 61 Cyg orbit/covariance and epoch-matched external RVs remain unresolved; Epsilon/Tau residual causes remain unclassified."
+  },
+  "sources": [
+    "https://doi.org/10.1002/asna.20230004",
+    "https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf",
+    "https://doi.org/10.1051/0004-6361/202039587",
+    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
+    "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/",
+    "https://doi.org/10.3847/1538-3881/abfaff"
+  ]
+}
