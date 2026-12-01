@@ -41,6 +41,70 @@ def _schema_errors(record: dict[str, Any], schema: dict[str, Any], label: str) -
     ]
 
 
+STATE_VECTOR_UNITS = {
+    "position_x": "AU", "position_y": "AU", "position_z": "AU",
+    "velocity_x": "AU/d", "velocity_y": "AU/d", "velocity_z": "AU/d",
+}
+STATE_VECTOR_QUANTITIES = frozenset(STATE_VECTOR_UNITS)
+
+
+def _state_vector_errors(records, frames, sources) -> list[str]:
+    """Validate completeness and frame/unit semantics for Cartesian state vectors."""
+    errors: list[str] = []
+    groups: dict[tuple[str, str, str], dict[str, str]] = {}
+    for index, record in enumerate(records):
+        if not isinstance(record, dict) or record.get("quantity") not in STATE_VECTOR_QUANTITIES:
+            continue
+        label = f"measurements[{index}]"
+        frame_id = record.get("reference_frame_id")
+        epoch = record.get("epoch")
+        if not frame_id:
+            errors.append(f"{label}: state-vector component requires a reference_frame_id")
+            continue
+        if epoch is None:
+            errors.append(f"{label}: state-vector component requires an epoch")
+            continue
+        frame = frames.get(frame_id)
+        if frame is None:
+            continue
+        frame_time = frame.get("time_standard", "").upper()
+        if frame_time == "TDB":
+            try:
+                numeric_epoch = float(epoch)
+                if not math.isfinite(numeric_epoch):
+                    raise ValueError
+            except (TypeError, ValueError):
+                errors.append(f"{label}: TDB state-vector epoch must be a finite Julian Date")
+        expected_unit = STATE_VECTOR_UNITS[record["quantity"]]
+        is_horizons = record.get("method") == "JPL Horizons geometric state vector"
+        if is_horizons and record.get("unit") != expected_unit:
+            errors.append(f"{label}: JPL Horizons {record['quantity']} must use {expected_unit}, not {record.get('unit')!r}")
+        if is_horizons:
+            if frame.get("coordinate_system") != "ICRF":
+                errors.append(f"{label}: JPL Horizons state vectors require an ICRF frame")
+            if frame_time != "TDB":
+                errors.append(f"{label}: JPL Horizons state vectors require the TDB time standard")
+            frame_units = frame.get("units") or {}
+            if frame_units.get("position") != "AU" or frame_units.get("velocity") != "AU/d":
+                errors.append(f"{label}: JPL Horizons frame units must be AU and AU/d")
+            for source_id in record.get("source_ids", []):
+                source = sources.get(source_id)
+                if source and (not source.get("uri") or not source.get("accessed_at")):
+                    errors.append(f"{label}: JPL Horizons source {source_id!r} must retain its URI and retrieval timestamp")
+        key = (str(record.get("subject_object_id")), str(frame_id), str(epoch))
+        components = groups.setdefault(key, {})
+        quantity = record["quantity"]
+        if quantity in components:
+            errors.append(f"{label}: duplicate {quantity} component for object/frame/epoch {key[0]}/{key[1]}/{key[2]}")
+        else:
+            components[quantity] = label
+    required = set(STATE_VECTOR_QUANTITIES)
+    for (object_id, frame_id, epoch), components in groups.items():
+        missing = sorted(required - set(components))
+        if missing:
+            errors.append(f"state vector {object_id}/{frame_id}/{epoch}: missing components {', '.join(missing)}")
+    return errors
+
 def validate_bundle(bundle: dict[str, Any], schema_dir: Path) -> list[str]:
     """Return all schema, duplicate-ID, and cross-reference errors."""
     errors: list[str] = []
@@ -73,6 +137,15 @@ def validate_bundle(bundle: dict[str, Any], schema_dir: Path) -> list[str]:
                 seen.add(key)
         ids[collection] = seen
 
+    frame_records = {
+        item["reference_frame_id"]: item for item in records["reference_frames"]
+        if isinstance(item, dict) and isinstance(item.get("reference_frame_id"), str)
+    }
+    source_records = {
+        item["source_id"]: item for item in records["sources"]
+        if isinstance(item, dict) and isinstance(item.get("source_id"), str)
+    }
+    errors.extend(_state_vector_errors(records["measurements"], frame_records, source_records))
     object_ids = ids["objects"]
     source_ids = ids["sources"]
     frame_ids = ids["reference_frames"]
