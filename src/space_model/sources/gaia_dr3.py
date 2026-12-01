@@ -12,7 +12,6 @@ import math
 from decimal import Decimal, InvalidOperation
 import os
 import time
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
