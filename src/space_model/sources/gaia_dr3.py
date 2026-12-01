@@ -228,7 +228,7 @@ def fetch_gaia_dr3_sources(source_ids: list[str], timeout: int = 60) -> tuple[li
         "dec_parallax_corr, dec_pmra_corr, dec_pmdec_corr, "
         "parallax_pmra_corr, parallax_pmdec_corr, pmra_pmdec_corr, "
         "radial_velocity, radial_velocity_error, rv_method_used, rv_nb_transits, "
-        "phot_g_mean_mag, nu_eff_used_in_astrometry, pseudocolour, pseudocolour_error, "
+        "phot_g_mean_mag, nu_eff_used_in_astrometry, pseudocolour, pseudocolour_error, ecl_lat, "
         "ruwe, astrometric_excess_noise, visibility_periods_used "
         "FROM gaiadr3.gaia_source "
         f"WHERE source_id IN ({', '.join(normalized)})"
@@ -364,6 +364,7 @@ def normalize_gaia_star(
             "nu_eff_used_in_astrometry": _finite_number(row.get("nu_eff_used_in_astrometry")),
             "pseudocolour": _finite_number(row.get("pseudocolour")),
             "pseudocolour_error": _finite_number(row.get("pseudocolour_error")),
+            "ecl_lat": _finite_number(row.get("ecl_lat")),
             "ruwe": _finite_number(row.get("ruwe")),
             "astrometric_excess_noise": _finite_number(row.get("astrometric_excess_noise")),
             "visibility_periods_used": _finite_number(row.get("visibility_periods_used")),
