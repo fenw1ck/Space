@@ -51,31 +51,52 @@ def cstar(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 def proxima_bound() -> dict[str, Any]:
-    # a=8.2 kAU, e=.497, P=511 kyr; use rounded M(Alpha Cen AB)=2 Msun.
-    a, e, mass, dt, distance_pc = 8200.0, 0.497, 2.0, 12.0, 1/0.768
+    # Akeson et al. (2021): a=8.2 kAU, e=0.497, P=511 kyr.
+    # The current orbit is near apastron; periapsis is retained as a conservative bound.
+    a, e, mass, distance_pc = 8200.0, 0.497, 2.0, 1/0.768
+    t_start, t_end = 10.0, 22.0  # years since the J2016.0 Gaia state epoch
     def at(r):
         acc = 4*math.pi**2*mass/r**2
-        dx = 0.5*acc*dt**2
-        dv = acc*dt
-        return {"separation_au": r, "acceleration_au_yr2": acc,
-                "delta_velocity_m_s": dv*4.7404704635*1000,
-                "departure_au": dx,
-                "angular_departure_mas": dx/(distance_pc*206264.806247)*206264806.247}
+        dx_start = 0.5*acc*t_start**2
+        dx_end = 0.5*acc*t_end**2
+        dx_across = dx_end - dx_start
+        dv_end = acc*t_end
+        scale_au = distance_pc*206264.806247
+        return {
+            "separation_au": r,
+            "acceleration_au_yr2": acc,
+            "velocity_change_since_J2016_m_s": dv_end*4.7404704635*1000,
+            "departure_from_J2016_linear_state_at_2026_au": dx_start,
+            "departure_from_J2016_linear_state_at_2038_au": dx_end,
+            "curvature_accumulated_during_2026_2038_au": dx_across,
+            "angular_departure_at_2038_mas": dx_end/scale_au*206264806.247,
+            "angular_curvature_during_2026_2038_mas": dx_across/scale_au*206264806.247,
+        }
     return {
-        "orbit": {"a_kau": 8.2, "e": e, "period_kyr": 511,
-                  "a_uncertainty_kau": [-0.3, 0.4], "e_uncertainty": [-0.060, 0.057],
-                  "period_uncertainty_kyr": [-30, 41],
-                  "source": "https://doi.org/10.3847/1538-3881/abfaff"},
-        "interval": {"playback_start_year": 2026, "playback_end_year": 2038,
-                     "state_reference_epoch": 2016, "years_from_reference_at_start": t_start,
-                     "years_from_reference_at_end": t_end},
-        "assumptions": {"Alpha_Cen_AB_mass_solar": mass, "Proxima_distance_pc": distance_pc,
-                        "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris"},
+        "orbit": {
+            "a_kau": 8.2, "e": e, "period_kyr": 511,
+            "a_uncertainty_kau": [-0.3, 0.4],
+            "e_uncertainty": [-0.060, 0.057],
+            "period_uncertainty_kyr": [-30, 41],
+            "source": "https://doi.org/10.3847/1538-3881/abfaff",
+        },
+        "interval": {
+            "playback_start_year": 2026, "playback_end_year": 2038,
+            "state_reference_epoch": 2016,
+            "years_from_reference_at_start": t_start,
+            "years_from_reference_at_end": t_end,
+        },
+        "assumptions": {
+            "Alpha_Cen_AB_mass_solar": mass,
+            "Proxima_distance_pc": distance_pc,
+            "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris",
+        },
         "near_apastron_estimate": at(a*(1+e)),
         "worst_case_periastron_bound": at(a*(1-e)),
-        "decision": "negligible_for_12_year_playback",
-        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across the displayed 2026-2038 interval. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for the parsec-scale spatial playback, though not a replacement for precision astrometric modelling.",
+        "decision": "negligible_for_parsec_scale_playback",
+        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling.",
     }
+
 
 def main():
     snap = json.loads(INPUT.read_text())
