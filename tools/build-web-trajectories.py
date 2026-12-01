@@ -100,6 +100,22 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle:
     barycentric_objects = _objects(cycle) if cycle and "sol" in cycle_raw else daily_objects
     barycentric_interval = "30 d" if cycle and "sol" in cycle_raw else "1 d"
     daily_helio = _series(daily, f"{RELATIVE_PREFIX}-heliocentric")
+    cycle_helio = {}
+    if cycle_raw.get("sol"):
+        sun_states = cycle_raw["sol"]
+        for object_id in PLANETS:
+            if object_id not in cycle_raw:
+                continue
+            relative = {}
+            for epoch, child_state in cycle_raw[object_id].items():
+                sun_state = sun_states.get(epoch)
+                if sun_state and all(key in child_state and key in sun_state for key in COMPONENTS):
+                    relative[epoch] = {key: child_state[key] - sun_state[key] for key in COMPONENTS}
+            if relative:
+                cycle_helio[object_id] = relative
+    heliocentric_series = cycle_helio if cycle_helio else daily_helio
+    heliocentric_objects = barycentric_objects if cycle_helio else daily_objects
+    heliocentric_interval = barycentric_interval if cycle_helio else "1 d"
     daily_parent = {
         parent: _series(daily, f"{RELATIVE_PREFIX}-{parent}")
         for parent in PARENTS
@@ -115,10 +131,10 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle:
         if object_id != "solar-system-barycenter"
         and barycentric_objects.get(object_id, {}).get("object_type") != "natural_satellite"
     ]
-    helio_bodies = [_zero_body("sol", "Sun", sorted({e for states in daily_helio.values() for e in states}))]
+    helio_bodies = [_zero_body("sol", "Sun", sorted({e for states in heliocentric_series.values() for e in states}))]
     helio_bodies.extend(
-        _body(object_id, objects, daily_helio[object_id], "1 d")
-        for object_id in PLANETS if object_id in daily_helio
+        _body(object_id, heliocentric_objects, heliocentric_series[object_id], heliocentric_interval)
+        for object_id in PLANETS if object_id in heliocentric_series
     )
 
     planet_views = {}
@@ -173,10 +189,10 @@ def build_playback_catalog(daily: dict[str, Any], hourly: dict[str, Any], cycle:
             },
             "heliocentric": {
                 "title": "Heliocentric",
-                "description": "Planet trajectories relative to the Sun. The Sun is the origin in this frame; its barycentric wobble is available in the SSB view.",
+                "description": "Planet trajectories relative to the Sun, derived by subtracting simultaneous barycentric states. The Sun is the origin in this frame; its barycentric wobble is available in the SSB view.",
                 "reference_frame_id": f"{RELATIVE_PREFIX}-heliocentric",
                 "origin_id": "sol",
-                "sample_interval": "1 d",
+                "sample_interval": heliocentric_interval,
                 "bodies": helio_bodies,
             },
             "planet_centered": planet_views,
