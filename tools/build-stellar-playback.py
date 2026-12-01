@@ -362,6 +362,8 @@ def build_stellar_playback(bundle: dict[str, Any]) -> dict[str, Any]:
             "astrometric_parameter_order": list(PARAMETERS),
             "covariance_units": ["mas", "mas", "mas", "mas/yr", "mas/yr"],
             "correlations": "All ten Gaia DR3 within-source pairwise correlation coefficients are used. RA uncertainty is Gaia's alpha*cos(dec) uncertainty.",
+            "gaia_source_model_reference": "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
+            "gaia_correlation_reference": "https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html",
             "method": "Conditional multivariate Gaussian sampling given latent parallax, combined with posterior distance sampling.",
             "sample_count": STATE_SAMPLE_COUNT,
             "limitations": "Formal source-level covariance only; Gaia between-source spatially correlated systematics and zero-point model uncertainty are not included.",
@@ -373,6 +375,8 @@ def build_stellar_playback(bundle: dict[str, Any]) -> dict[str, Any]:
             "sign_convention": "Corrected parallax = observed parallax - zero point.",
             "validity": "The implementation's published calibration domain is enforced; out-of-range or incomplete inputs are not extrapolated.",
             "caveat": "The correction is an approximate calibration recipe, not a direct per-star measurement; its model uncertainty is not included in the formal Gaia error.",
+            "reference_uri": "https://doi.org/10.1051/0004-6361/202140862",
+            "implementation_uri": "https://gitlab.com/icc-ub/public/gaiadr3_zeropoint",
         },
         "epoch_motion_model": {
             "type": "Rectilinear barycentric space motion in ICRS Cartesian coordinates",
@@ -381,6 +385,7 @@ def build_stellar_playback(bundle: dict[str, Any]) -> dict[str, Any]:
             "method": "Position at epoch t = sampled reference position + sampled constant space velocity × (t - 2016.0).",
             "radial_velocity": "Use a measured Gaia DR3 radial velocity and its uncertainty when present; otherwise radial velocity is explicitly unavailable and omitted, so radial-perspective effects are not modelled.",
             "limitations": "No Galactic gravitational acceleration, binary orbital motion, or light-time correction. Interpret long-baseline paths as a local linear kinematic model, not an orbit or exact ephemeris.",
+            "reference_uri": "https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_intro/ssec_cu3ast_intro_tansforms.html",
         },
         "sources": sorted({s["source_id"]: {
             "source_id": s["source_id"], "title": s.get("title", ""),
