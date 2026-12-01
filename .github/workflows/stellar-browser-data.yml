@@ -10,6 +10,8 @@ on:
     paths:
       - "tools/build-stellar-playback.py"
       - "data/stellar-catalog.json"
+      - "data/stellar-reference-checks.json"
+      - "tools/validate-stellar-references.py"
       - ".github/workflows/stellar-browser-data.yml"
       - "pyproject.toml"
   workflow_dispatch:
@@ -51,11 +53,24 @@ jobs:
           assert data["reference_frame"]["time_standard"] == "TCB"
           print("Validated ten stars, correlated 3D uncertainty, zero-point status, and epoch state samples.")
           PY
-      - name: Commit browser stellar artifact
+      - name: Build independent stellar validation report
+        run: |
+          python tools/validate-stellar-references.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/stellar-validation.json").read_text())
+          assert report["coverage"]["gaia_star_count"] == 10
+          assert report["coverage"]["hipparcos_comparisons"] == 8
+          assert report["coverage"]["independent_radial_velocity_comparisons"] == 5
+          assert report["coverage"]["stars_with_missing_gaia_radial_velocity"] == 5
+          print("Validated independent Hipparcos, spectroscopy, missing-RV and quality-diagnostic coverage.")
+          PY
+      - name: Commit browser stellar artifact and validation report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git add data/stellar-playback.json
+          git add data/stellar-playback.json data/stellar-validation.json
           if git diff --cached --quiet; then
             echo "Stellar browser artifact is already current."
             exit 0
