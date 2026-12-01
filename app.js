@@ -20,7 +20,7 @@
   const state = {
     data: null, mode: "ssb", parent: "earth", selected: null,
     jd: 0, minJD: 0, maxJD: 0, playing: false, raf: 0, lastTick: 0,
-    zoom: 1, rotationX: -0.42, rotationY: 0.18, hover: null, positions: new Map(), canvasScale: 1, origin: [0, 0],
+    zoom: 1, rotationX: -Math.PI / 4, rotationY: 0.18, hover: null, positions: new Map(), canvasScale: 1, origin: [0, 0],
   };
 
   const COLORS = {
@@ -245,8 +245,9 @@
     const rx=x*cy-y*sy;
     const ry=x*sy+y*cy;
     const rz=ry*sx+z*cx;
-    const depthY=ry*cx-z*sx;
-    return [rx-0.38*depthY,rz-0.28*rx-0.28*depthY];
+    // Orthographic projection preserves the intended foreshortening:
+    // a 45-degree camera elevation makes a circular orbital plane appear elliptical.
+    return [rx,rz];
   }
   function setupCanvas() {
     const rect = ui.canvas.getBoundingClientRect();
