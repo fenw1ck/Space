@@ -68,7 +68,7 @@ def _state_vector_errors(records, frames, sources) -> list[str]:
         frame = frames.get(frame_id)
         if frame is None:
             continue
-        frame_time = frame.get("time_standard", "").upper()
+        frame_time = str(frame.get("time_standard") or "").upper()
         if frame_time == "TDB":
             try:
                 numeric_epoch = float(epoch)
@@ -86,9 +86,11 @@ def _state_vector_errors(records, frames, sources) -> list[str]:
             if frame_time != "TDB":
                 errors.append(f"{label}: JPL Horizons state vectors require the TDB time standard")
             frame_units = frame.get("units") or {}
+            if not isinstance(frame_units, dict):
+                frame_units = {}
             if frame_units.get("position") != "AU" or frame_units.get("velocity") != "AU/d":
                 errors.append(f"{label}: JPL Horizons frame units must be AU and AU/d")
-            for source_id in record.get("source_ids", []):
+            for source_id in (record.get("source_ids") if isinstance(record.get("source_ids"), list) else []):
                 source = sources.get(source_id)
                 if source and (not source.get("uri") or not source.get("accessed_at")):
                     errors.append(f"{label}: JPL Horizons source {source_id!r} must retain its URI and retrieval timestamp")
