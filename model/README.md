@@ -62,3 +62,21 @@ The initial example records only the identities and structural relationships of 
 The imported elements are attached to an explicit heliocentric ecliptic reference-frame record and an `orbits` relationship to the Sun. If the API response does not report an equinox, the record says `not-reported`; the importer does not silently assume one.
 
 This adapter is limited to asteroids and comets represented in SBDB. It does not provide planetary or spacecraft state vectors. Those will be ingested separately from JPL Horizons, where the requested center, frame, time scale, and vector correction must be explicit.
+
+
+## Cultural sky patterns and constellation membership
+
+Constellations and asterisms are named cultural/observational patterns, not physical systems. Model them as their own entities (object_type: constellation or asterism) and connect stars to the specific named pattern through a relationship explicitly classified as cultural or apparent-sky-pattern membership. Never infer gravitational association from a constellation membership link.
+
+The relationship record therefore supports an optional relationship_domain classification. Use cultural for a named tradition or pattern, apparent_sky_pattern for the observer-projected grouping, and physical for actual physical associations. Predicate values identify the specific relation (for example, appears_in_constellation or part_of_asterism); the target object identifies which named constellation or asterism, rather than a generic “constellation” category.
+
+Keep these concepts separate:
+- IAU constellation regions and their standardized boundaries.
+- Culturally specific constellation figures and star-membership traditions.
+- Asterisms, which may be parts of constellations or span multiple regions.
+- Physical star clusters and associations.
+- Observer-dependent sky projections, including epoch and coordinate frame.
+
+The Pleiades (M45) is an open star cluster located within Taurus, not one of the 88 IAU constellations. Its cluster membership is a physical association; its named sky pattern also has cultural histories. It is therefore a useful contrast case, not an example of unrelated stars that only appear close together. For the latter concept, use a constellation pattern such as Orion and compare its apparent sky view with the stars' measured three-dimensional distances.
+
+The dedicated Constellations tab should render a hemispheric sky view with stars as points and documented pattern lines. Hover highlights a pattern and its member stars; selection opens its name origin, tradition, membership convention, source references, and notable facts. The Interactive Universe should link that view to a three-dimensional representation, clearly distinguishing angular proximity from physical proximity.
