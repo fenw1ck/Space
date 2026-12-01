@@ -75,7 +75,17 @@ def fetch_vectors(
     result = payload.get("result")
     if not isinstance(result, str):
         raise HorizonsError("Horizons response did not contain a text result table")
-    return {"url": url, "payload": payload}
+    return {
+        "url": url,
+        "request": {
+            "command": command.strip(),
+            "center": center.strip(),
+            "start_time": start_time.strip(),
+            "stop_time": stop_time.strip(),
+            "step_size": step_size.strip(),
+        },
+        "payload": payload,
+    }
 
 
 def parse_vector_rows(result_text: str) -> list[dict[str, Any]]:
@@ -120,12 +130,12 @@ def normalize_vectors(
     if signature.get("source") and "Horizons" not in signature["source"]:
         raise HorizonsError(f"Unexpected Horizons signature source: {signature['source']}")
 
-    query = payload.get("query") or {}
-    command = str(query.get("COMMAND") or "not-recorded")
-    center = str(query.get("CENTER") or "500@0")
-    start = str(query.get("START_TIME") or "not-recorded")
-    stop = str(query.get("STOP_TIME") or "not-recorded")
-    step = str(query.get("STEP_SIZE") or "not-recorded")
+    request = response.get("request") or {}
+    command = str(request.get("command") or "not-recorded")
+    center = str(request.get("center") or "500@0")
+    start = str(request.get("start_time") or "not-recorded")
+    stop = str(request.get("stop_time") or "not-recorded")
+    step = str(request.get("step_size") or "not-recorded")
     now = (accessed_at or datetime.now(timezone.utc)).isoformat()
     source_id = f"jpl-horizons-{object_id}-{start[:10]}-{stop[:10]}".lower().replace(" ", "-")
 
