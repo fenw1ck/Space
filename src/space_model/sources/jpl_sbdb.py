@@ -156,6 +156,6 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
             "provider": "NASA/JPL SBDB API",
             "query": payload.get("query", {}),
             "retrieved_at": now,
-            "orbit_solution_date": (orbit.get("solution") or {}).get("date"),
+            "orbit_solution_date": obj.get("soln_date"),
         },
     }
