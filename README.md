@@ -20,7 +20,7 @@ python tools/build-web-trajectories.py
 
 The builder uses the twelve-year monthly barycentric series for the broad SSB view, the same twelve-year barycentric states for monthly heliocentric planet trajectories, and prefers hourly parent-relative states for moon systems where available. It preserves the source bundles unchanged. `.github/workflows/browser-data.yml` rebuilds and commits the compact file whenever either source catalog or the builder changes.
 
-The browser data file is approximately 411 KB. The long-baseline Horizons import has 147 monthly epochs and 11 JPL source records; the compact playback file links 60 source records across its three trajectory layers. The sampled maximum Sun-to-SSB distance is about 0.00775 AU in this interval. The browser interpolates between source epochs with cubic-Hermite position/velocity interpolation. It refuses extrapolation. Exact source epochs and interpolated display samples are distinguished in the inspector. Interpolated positions are not additional Horizons measurements.
+The browser data file is approximately 584 KB. The long-baseline Horizons import has 147 monthly epochs and 11 JPL source records; the compact playback file links 60 source records across its three trajectory layers. The sampled maximum Sun-to-SSB distance is about 0.00775 AU in this interval. The browser interpolates between source epochs with cubic-Hermite position/velocity interpolation. It refuses extrapolation. Exact source epochs and interpolated display samples are distinguished in the inspector. Interpolated positions are not additional Horizons measurements.
 
 ## Project purpose
 
