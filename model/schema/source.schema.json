@@ -87,6 +87,19 @@
     },
     "notes": {
       "type": "string"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Typed catalog-specific source metadata needed to reproduce calibration and interpretation of source measurements.",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "integer",
+          "boolean",
+          "null"
+        ]
+      }
     }
   }
 }
