@@ -1,0 +1,55 @@
+{
+  "model_version": "0.1.0",
+  "objects": [
+    {
+      "object_id": "sol",
+      "canonical_name": "Sun",
+      "object_type": "star",
+      "alternate_names": [
+        "Sol"
+      ],
+      "status": "confirmed"
+    },
+    {
+      "object_id": "earth",
+      "canonical_name": "Earth",
+      "object_type": "planet",
+      "status": "confirmed"
+    },
+    {
+      "object_id": "moon",
+      "canonical_name": "Moon",
+      "object_type": "natural_satellite",
+      "alternate_names": [
+        "Luna"
+      ],
+      "status": "confirmed"
+    }
+  ],
+  "relationships": [
+    {
+      "relationship_id": "earth-orbits-sol",
+      "subject_object_id": "earth",
+      "predicate": "orbits",
+      "object_object_id": "sol",
+      "directionality": "directed",
+      "source_ids": [
+        "source-to-be-added"
+      ]
+    },
+    {
+      "relationship_id": "moon-orbits-earth",
+      "subject_object_id": "moon",
+      "predicate": "orbits",
+      "object_object_id": "earth",
+      "directionality": "directed",
+      "source_ids": [
+        "source-to-be-added"
+      ]
+    }
+  ],
+  "measurements": [],
+  "sources": [],
+  "reference_frames": [],
+  "notes": "Structural example only. No numerical measurements are included. Replace source-to-be-added placeholders with verified source records before treating the relationships as production catalog data."
+}
