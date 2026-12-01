@@ -7,6 +7,7 @@ on:
       - "tools/build-stellar-playback.py"
       - "data/stellar-catalog.json"
       - ".github/workflows/stellar-browser-data.yml"
+      - "pyproject.toml"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Space model and stellar calibration dependencies
+        run: python -m pip install -e .
       - name: Build independent stellar browser artifact
         run: python tools/build-stellar-playback.py
       - name: Validate artifact invariants
@@ -34,8 +37,12 @@ jobs:
           assert all(star["position_icrs_pc"] and len(star["position_icrs_pc"]) == 3 for star in data["stars"])
           assert all(star["distance_posterior"]["q16_pc"] < star["distance_posterior"]["median_pc"] < star["distance_posterior"]["q84_pc"] for star in data["stars"])
           assert all(star["proper_motion"]["reference_epoch"] == "J2016.0" for star in data["stars"])
+          assert all(len(star["state_samples_pc_pcyr"]) == data["uncertainty_model"]["sample_count"] for star in data["stars"])
+          assert all(len(star["position_uncertainty_3d"]["position_covariance_pc2"]) == 3 for star in data["stars"])
+          assert all(star["radial_velocity"]["status"] in ("measured", "unavailable") for star in data["stars"])
+          assert all(star["parallax_zero_point"]["status"] in ("applied", "not_applied_missing_calibration_inputs", "not_applied_outside_calibration_domain") for star in data["stars"])
           assert data["reference_frame"]["time_standard"] == "TCB"
-          print("Validated 10 stellar records and independent astrometric projection.")
+          print("Validated ten stars, correlated 3D uncertainty, zero-point status, and epoch state samples.")
           PY
       - name: Commit browser stellar artifact
         run: |
