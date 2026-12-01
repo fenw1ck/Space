@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "artifact": "gaia-dr3-nss-ten-star-crossmatch",
   "release": "Gaia DR3",
-  "retrieved_at_utc": "2026-12-01T20:35:34.902174+00:00",
+  "retrieved_at_utc": "2026-12-01T20:36:36.037378+00:00",
   "source_catalog": "data/stellar-catalog.json",
   "source_id_count": 10,
   "source_ids": [
@@ -33,9 +33,16 @@
         "radial_velocity": null,
         "ruwe": "1.3042897",
         "astrometric_excess_noise": "0.5613684",
+        "astrometric_excess_noise_sig": "282.95636",
         "visibility_periods_used": "13",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "12.263103",
+        "bp_rp": "4.5285025",
+        "phot_bp_rp_excess_factor": "1.6780396",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.017829955",
+        "astrometric_params_solved": "31"
       },
       "762815470562110464": {
         "source_id": "762815470562110464",
@@ -48,9 +55,16 @@
         "radial_velocity": "-85.11064",
         "ruwe": "0.9638494",
         "astrometric_excess_noise": "0.19310217",
+        "astrometric_excess_noise_sig": "36.868797",
         "visibility_periods_used": "16",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "6.551172",
+        "bp_rp": "2.2156086",
+        "phot_bp_rp_excess_factor": "1.3874384",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.01042395",
+        "astrometric_params_solved": "95"
       },
       "1872046574983497216": {
         "source_id": "1872046574983497216",
@@ -63,9 +77,16 @@
         "radial_velocity": "-64.593544",
         "ruwe": "0.9611461",
         "astrometric_excess_noise": "0.2566724",
+        "astrometric_excess_noise_sig": "104.4348",
         "visibility_periods_used": "25",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "5.4506445",
+        "bp_rp": "1.7153406",
+        "phot_bp_rp_excess_factor": "1.2990199",
+        "ipd_frac_multi_peak": "1",
+        "ipd_gof_harmonic_amplitude": "0.028972903",
+        "astrometric_params_solved": "31"
       },
       "1872046609345556480": {
         "source_id": "1872046609345556480",
@@ -78,9 +99,16 @@
         "radial_velocity": "-65.97495",
         "ruwe": "1.2043179",
         "astrometric_excess_noise": "0.5273935",
+        "astrometric_excess_noise_sig": "438.7525",
         "visibility_periods_used": "24",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "4.766713",
+        "bp_rp": "1.4625897",
+        "phot_bp_rp_excess_factor": "1.2611508",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.02393919",
+        "astrometric_params_solved": "95"
       },
       "2452378776434477184": {
         "source_id": "2452378776434477184",
@@ -93,9 +121,16 @@
         "radial_velocity": null,
         "ruwe": "2.634341",
         "astrometric_excess_noise": "1.1073081",
+        "astrometric_excess_noise_sig": "2114.046",
         "visibility_periods_used": "18",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "3.3003998",
+        "bp_rp": "1.0512211",
+        "phot_bp_rp_excess_factor": "1.1578794",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.028922442",
+        "astrometric_params_solved": "95"
       },
       "3796072592206250624": {
         "source_id": "3796072592206250624",
@@ -108,9 +143,16 @@
         "radial_velocity": null,
         "ruwe": "1.0825819",
         "astrometric_excess_noise": "0.2159712",
+        "astrometric_excess_noise_sig": "53.123463",
         "visibility_periods_used": "16",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "9.601",
+        "bp_rp": "3.0332584",
+        "phot_bp_rp_excess_factor": "1.5032625",
+        "ipd_frac_multi_peak": "4",
+        "ipd_gof_harmonic_amplitude": "0.007634324",
+        "astrometric_params_solved": "31"
       },
       "3864972938605115520": {
         "source_id": "3864972938605115520",
@@ -123,9 +165,16 @@
         "radial_velocity": null,
         "ruwe": "0.8353354",
         "astrometric_excess_noise": "0.5361268",
+        "astrometric_excess_noise_sig": "315.54974",
         "visibility_periods_used": "15",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "11.038391",
+        "bp_rp": "4.1848364",
+        "phot_bp_rp_excess_factor": "1.6632524",
+        "ipd_frac_multi_peak": "3",
+        "ipd_gof_harmonic_amplitude": "0.018037157",
+        "astrometric_params_solved": "95"
       },
       "4472832130942575872": {
         "source_id": "4472832130942575872",
@@ -138,9 +187,16 @@
         "radial_velocity": "-110.46822",
         "ruwe": "1.0848505",
         "astrometric_excess_noise": "0.20481846",
+        "astrometric_excess_noise_sig": "21.045145",
         "visibility_periods_used": "17",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "8.1939745",
+        "bp_rp": "2.8336968",
+        "phot_bp_rp_excess_factor": "1.4803807",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.024416974",
+        "astrometric_params_solved": "31"
       },
       "5164707970261890560": {
         "source_id": "5164707970261890560",
@@ -153,9 +209,16 @@
         "radial_velocity": null,
         "ruwe": "2.7166147",
         "astrometric_excess_noise": "1.0014182",
+        "astrometric_excess_noise_sig": "1968.9072",
         "visibility_periods_used": "15",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "3.465752",
+        "bp_rp": "1.1402977",
+        "phot_bp_rp_excess_factor": "1.198171",
+        "ipd_frac_multi_peak": "0",
+        "ipd_gof_harmonic_amplitude": "0.018614754",
+        "astrometric_params_solved": "95"
       },
       "5853498713190525696": {
         "source_id": "5853498713190525696",
@@ -168,9 +231,16 @@
         "radial_velocity": "-21.942726",
         "ruwe": "0.97145325",
         "astrometric_excess_noise": "0.48888475",
+        "astrometric_excess_noise_sig": "395.84827",
         "visibility_periods_used": "26",
         "duplicated_source": "0",
-        "phot_variable_flag": "NOT_AVAILABLE"
+        "phot_variable_flag": "NOT_AVAILABLE",
+        "phot_g_mean_mag": "8.984749",
+        "bp_rp": "3.8045802",
+        "phot_bp_rp_excess_factor": "1.6316793",
+        "ipd_frac_multi_peak": "11",
+        "ipd_gof_harmonic_amplitude": "0.0073555144",
+        "astrometric_params_solved": "95"
       }
     }
   },
