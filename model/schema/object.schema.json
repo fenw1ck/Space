@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fenw1ck.github.io/Space/model/schema/object.schema.json",
+  "title": "Astronomical Object",
+  "description": "Stable identity and descriptive classification for an astronomical or mission object. Measurements are stored separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object_id",
+    "canonical_name",
+    "object_type"
+  ],
+  "properties": {
+    "object_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._:-]*$",
+      "description": "Stable Space project identifier; never reuse."
+    },
+    "canonical_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alternate_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "object_type": {
+      "type": "string",
+      "enum": [
+        "star",
+        "planet",
+        "dwarf_planet",
+        "natural_satellite",
+        "small_solar_system_body",
+        "exoplanet",
+        "star_system",
+        "star_cluster",
+        "nebula",
+        "galaxy",
+        "galaxy_group",
+        "galaxy_cluster",
+        "large_scale_structure",
+        "black_hole",
+        "neutron_star",
+        "supernova_remnant",
+        "spacecraft",
+        "人工_object",
+        "other"
+      ]
+    },
+    "catalog_identifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "catalog",
+          "identifier"
+        ],
+        "properties": {
+          "catalog": {
+            "type": "string",
+            "minLength": 1
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "descriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "language"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "discovery_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "discoverer": {
+          "type": "string"
+        },
+        "discovery_source_id": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "candidate",
+        "historical",
+        "reclassified",
+        "uncertain"
+      ]
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
