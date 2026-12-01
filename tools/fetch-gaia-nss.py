@@ -1,0 +1,150 @@
+"""Fetch a complete, source_id-keyed Gaia DR3 NSS snapshot for the curated sample.
+
+All rows are retained: a Gaia source may have multiple independent solutions
+within or across NSS tables. An empty per-source list is meaningful only when
+the corresponding table query completed successfully.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from typing import Any, Callable
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "data" / "stellar-catalog.json"
+OUTPUT = ROOT / "data" / "stellar-nss-crossmatch.json"
+TAP_SYNC = "https://gea.esac.esa.int/tap-server/tap/sync"
+TABLES = (
+    "nss_acceleration_astro",
+    "nss_two_body_orbit",
+    "nss_non_linear_spectro",
+    "nss_vim_fl",
+)
+
+
+def sample_source_ids(catalog: dict[str, Any]) -> list[str]:
+    found: set[str] = set()
+    for obj in catalog.get("objects", []):
+        for identifier in obj.get("catalog_identifiers", []):
+            if identifier.get("catalog") == "Gaia DR3 source_id":
+                value = str(identifier.get("identifier", "")).strip()
+                if value:
+                    found.add(value)
+    if len(found) != 10:
+        raise ValueError(f"Expected exactly ten unique Gaia DR3 source IDs; found {len(found)}")
+    return sorted(found)
+
+
+def parse_csv_rows(payload: str, expected_ids: set[str]) -> list[dict[str, str | None]]:
+    reader = csv.DictReader(io.StringIO(payload))
+    if not reader.fieldnames or "source_id" not in reader.fieldnames:
+        raise ValueError("Gaia TAP response is not a CSV table containing source_id")
+    rows: list[dict[str, str | None]] = []
+    for raw in reader:
+        source_id = (raw.get("source_id") or "").strip()
+        if source_id not in expected_ids:
+            raise ValueError(f"Gaia TAP returned unexpected source_id {source_id!r}")
+        rows.append({key: (value if value != "" else None) for key, value in raw.items()})
+    return rows
+
+
+def query_table(table: str, source_ids: list[str], opener: Callable[..., Any] = urlopen) -> list[dict[str, str | None]]:
+    if table not in TABLES:
+        raise ValueError(f"Unsupported Gaia NSS table: {table}")
+    ids = set(source_ids)
+    adql = (
+        "SELECT * FROM gaiadr3." + table +
+        " WHERE source_id IN (" + ",".join(source_ids) + ")"
+    )
+    url = TAP_SYNC + "?" + urlencode({
+        "REQUEST": "doQuery",
+        "LANG": "ADQL",
+        "FORMAT": "csv",
+        "QUERY": adql,
+    })
+    request = Request(url, headers={"User-Agent": "fenw1ck-Space/stellar-nss-crossmatch"})
+    with opener(request, timeout=120) as response:
+        payload = response.read().decode("utf-8-sig")
+    if payload.lstrip().startswith("<"):
+        raise RuntimeError(f"Gaia TAP returned a non-CSV response for {table}")
+    return parse_csv_rows(payload, ids)
+
+
+def build_crossmatch(
+    catalog: dict[str, Any],
+    fetcher: Callable[[str, list[str]], list[dict[str, str | None]]],
+    retrieved_at: str | None = None,
+) -> dict[str, Any]:
+    source_ids = sample_source_ids(catalog)
+    objects_by_source: dict[str, dict[str, Any]] = {}
+    for obj in catalog["objects"]:
+        gaia_id = next(
+            str(item["identifier"])
+            for item in obj.get("catalog_identifiers", [])
+            if item.get("catalog") == "Gaia DR3 source_id"
+        )
+        objects_by_source[gaia_id] = {
+            "object_id": obj["object_id"],
+            "name": obj.get("alternate_names", [obj.get("canonical_name")])[0],
+            "tables": {table: [] for table in TABLES},
+        }
+
+    table_summaries = {}
+    for table in TABLES:
+        rows = fetcher(table, source_ids)
+        for row in rows:
+            sid = str(row["source_id"])
+            objects_by_source[sid]["tables"][table].append(row)
+        table_summaries[table] = {
+            "query_status": "complete",
+            "row_count": len(rows),
+            "matched_source_count": len({str(row["source_id"]) for row in rows}),
+            "solution_count_by_source": {
+                sid: len(objects_by_source[sid]["tables"][table]) for sid in source_ids
+            },
+        }
+
+    return {
+        "schema_version": "1.0.0",
+        "artifact": "gaia-dr3-nss-ten-star-crossmatch",
+        "release": "Gaia DR3",
+        "retrieved_at_utc": retrieved_at or datetime.now(timezone.utc).isoformat(),
+        "source_catalog": "data/stellar-catalog.json",
+        "source_id_count": len(source_ids),
+        "source_ids": source_ids,
+        "tables": table_summaries,
+        "objects": [objects_by_source[sid] for sid in source_ids],
+        "interpretation_policy": {
+            "multiple_solutions": "All returned rows are retained; no solution is silently selected.",
+            "no_match": "An empty table list means no row was returned for that exact source_id in a successfully queried table; it is not proof that the star is single.",
+            "propagation": "This cross-match is diagnostic only. It does not alter the rectilinear playback model. Orbit or acceleration propagation requires separate solution-level validation and epoch/frame compatibility checks.",
+            "ruwe": "RUWE is a review statistic, not a binary classification and not a substitute for an NSS source_id match.",
+        },
+        "provenance": {
+            "archive": "ESA Gaia Archive TAP",
+            "tables": [f"gaiadr3.{table}" for table in TABLES],
+            "query_method": "SELECT * with exact source_id IN (...) predicate; all returned columns and rows retained",
+            "documentation": "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/",
+        },
+    }
+
+
+def main() -> int:
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    report = build_crossmatch(catalog, query_table)
+    OUTPUT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    total = sum(item["row_count"] for item in report["tables"].values())
+    print(f"Queried {len(report['source_ids'])} exact Gaia DR3 source IDs across {len(TABLES)} NSS tables; retained {total} rows.")
+    for table, summary in report["tables"].items():
+        print(f"{table}: {summary['row_count']} rows, {summary['matched_source_count']} matched sources")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
