@@ -6,6 +6,10 @@ NSS_PATH = ROOT / "tools" / "fetch-gaia-nss.py"
 SPEC = importlib.util.spec_from_file_location("fetch_gaia_nss", NSS_PATH)
 NSS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NSS)
+REVIEW_PATH = ROOT / "tools" / "review-stellar-nss.py"
+REVIEW_SPEC = importlib.util.spec_from_file_location("review_stellar_nss", REVIEW_PATH)
+REVIEW = importlib.util.module_from_spec(REVIEW_SPEC)
+REVIEW_SPEC.loader.exec_module(REVIEW)
 
 
 def minimal_catalog():
@@ -75,3 +79,34 @@ def test_nss_crossmatch_fails_when_any_catalog_source_id_is_absent_from_gaia_sou
         assert "identity check failed" in str(error)
     else:
         raise AssertionError("Missing Gaia source identities must fail closed")
+
+
+def test_nss_review_requires_ten_verified_source_ids_and_keeps_rectilinear_model():
+    catalog = minimal_catalog()
+
+    def fetcher(table, source_ids):
+        if table == "gaia_source":
+            return [
+                {
+                    "source_id": sid, "ra": str(index), "dec": "0",
+                    "ref_epoch": "2016.0", "parallax": "286",
+                    "pmra": str(index), "pmdec": str(index * 2),
+                    "radial_velocity": None, "ruwe": "1.0",
+                    "astrometric_excess_noise": "0.2",
+                    "astrometric_excess_noise_sig": "3.0",
+                    "visibility_periods_used": "20", "duplicated_source": "0",
+                    "phot_variable_flag": "NOT_AVAILABLE", "phot_g_mean_mag": "8",
+                    "bp_rp": "1.2", "phot_bp_rp_excess_factor": "1.2",
+                    "ipd_frac_multi_peak": "0", "ipd_gof_harmonic_amplitude": "0.02",
+                    "astrometric_params_solved": "31",
+                }
+                for index, sid in enumerate(source_ids)
+            ]
+        return []
+
+    snapshot = NSS.build_crossmatch(catalog, fetcher, retrieved_at="2026-12-01T00:00:00+00:00")
+    review = REVIEW.build_review(snapshot)
+    assert review["sample_size"] == 10
+    assert review["sample_expansion_permitted"] is False
+    assert review["global_decision"]["gaia_dr3_nss_supports_non_rectilinear_propagation"] is False
+    assert all(item["total_nss_solutions"] == 0 for item in review["objects"])
