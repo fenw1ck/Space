@@ -274,7 +274,7 @@ def normalize_gaia_star(
         "source_type": "dataset",
         "title": f"Gaia Data Release 3 astrometry: {designation}",
         "responsible_institution": "European Space Agency; Gaia Data Processing and Analysis Consortium",
-        "release_date": "2023-06-13",
+        "release_date": "2022-06-13",
         "accessed_at": timestamp,
         "uri": gaia_query_url or "https://gea.esac.esa.int/archive/",
         "catalog_identifier": designation,
@@ -362,8 +362,6 @@ def normalize_gaia_star(
             "reported_value": str(row["radial_velocity"]),
             "method": "Gaia DR3 Radial Velocity Spectrometer pipeline",
             "method_details": "Published Gaia DR3 barycentric radial velocity; availability is limited to sources with suitable RVS spectra.",
-            "reference_frame_id": GAIA_FRAME_ID,
-            "epoch": "J2016.0 TCB",
             "instrument": "Gaia Radial Velocity Spectrometer",
             "data_product_id": designation,
             "derivation": {"kind": "calibrated", "method_description": "Published Gaia DR3 radial-velocity catalog parameter."},
@@ -420,6 +418,15 @@ def fetch_stellar_catalog(
             bundle[collection].extend(fragment[collection])
 
     # The common frame is one record in the bundle, not one duplicate per star.
-    frames = {frame["reference_frame_id"]: frame for frame in bundle["reference_frames"]}
+    frames: dict[str, dict[str, Any]] = {}
+    for frame in bundle["reference_frames"]:
+        frame_id = frame["reference_frame_id"]
+        if frame_id not in frames:
+            frames[frame_id] = dict(frame)
+        else:
+            existing_ids = frames[frame_id].setdefault("source_ids", [])
+            for source_id in frame.get("source_ids", []):
+                if source_id not in existing_ids:
+                    existing_ids.append(source_id)
     bundle["reference_frames"] = list(frames.values())
     return bundle
