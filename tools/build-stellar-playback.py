@@ -101,7 +101,7 @@ def source_parallax_zero_point(
         "phot_g_mean_mag": metadata.get("phot_g_mean_mag"),
         "nu_eff_used_in_astrometry": metadata.get("nu_eff_used_in_astrometry"),
         "pseudocolour": metadata.get("pseudocolour"),
-        "ecl_lat": _ecliptic_latitude_deg(ra_deg, dec_deg),
+        "ecl_lat": metadata.get("ecl_lat") if metadata.get("ecl_lat") is not None else _ecliptic_latitude_deg(ra_deg, dec_deg),
         "astrometric_params_solved": metadata.get("astrometric_params_solved"),
     }
     solution = inputs["astrometric_params_solved"]
