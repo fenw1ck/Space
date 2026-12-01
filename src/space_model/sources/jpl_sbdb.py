@@ -77,9 +77,10 @@ def normalize_sbdb(response: dict[str, Any], accessed_at: datetime | None = None
     fullname = str(obj.get("fullname") or obj.get("des") or spkid).strip()
     kind = str(obj.get("kind") or "")
     object_type = "comet" if kind.startswith("c") else "small_solar_system_body"
-    source_id = f"jpl-sbdb-spk-{spkid}"
     object_id = f"jpl.spk.{spkid}"
-    now = (accessed_at or datetime.now(timezone.utc)).isoformat()
+    retrieved = accessed_at or datetime.now(timezone.utc)
+    now = retrieved.isoformat()
+    source_id = f"jpl-sbdb-spk-{spkid}-{retrieved.strftime('%Y%m%dT%H%M%SZ')}"
     source_uri = response.get("url", API_URL)
 
     identifiers = [{"catalog": "JPL SBDB SPK-ID", "identifier": spkid}]
