@@ -34,7 +34,8 @@
       "object_object_id": "sol",
       "directionality": "directed",
       "source_ids": [
-        "source-to-be-added"
+        "source-nasa-sun",
+        "source-nasa-earth"
       ]
     },
     {
@@ -44,12 +45,41 @@
       "object_object_id": "earth",
       "directionality": "directed",
       "source_ids": [
-        "source-to-be-added"
+        "source-nasa-earth",
+        "source-nasa-moon"
       ]
     }
   ],
   "measurements": [],
-  "sources": [],
+  "sources": [
+    {
+      "source_id": "source-nasa-sun",
+      "source_type": "institutional_page",
+      "title": "NASA Science: Sun",
+      "responsible_institution": "NASA",
+      "uri": "https://science.nasa.gov/sun/",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Solar physics and Solar System overview"
+    },
+    {
+      "source_id": "source-nasa-earth",
+      "source_type": "institutional_page",
+      "title": "NASA Science: Earth",
+      "responsible_institution": "NASA",
+      "uri": "https://science.nasa.gov/earth/",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "Earth and its orbit"
+    },
+    {
+      "source_id": "source-nasa-moon",
+      "source_type": "institutional_page",
+      "title": "NASA Science: Moon",
+      "responsible_institution": "NASA",
+      "uri": "https://science.nasa.gov/moon/",
+      "peer_review_status": "not_applicable",
+      "domain_relevance": "The Moon and its orbit around Earth"
+    }
+  ],
   "reference_frames": [],
-  "notes": "Structural example only. No numerical measurements are included. Replace source-to-be-added placeholders with verified source records before treating the relationships as production catalog data."
+  "notes": "Structural example only. No numerical measurements are included. The NASA pages are introductory source references; production measurements must cite the specific dataset or technical source used."
 }
