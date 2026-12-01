@@ -32,8 +32,19 @@ GAIA_SOURCE_COLUMNS = (
     "ruwe,astrometric_excess_noise,astrometric_excess_noise_sig,"
     "visibility_periods_used,duplicated_source,phot_variable_flag,"
     "phot_g_mean_mag,bp_rp,phot_bp_rp_excess_factor,"
-    "ipd_frac_multi_peak,ipd_gof_harmonic_amplitude,astrometric_params_solved"
+    "ipd_frac_multi_peak,ipd_frac_odd_win,ipd_gof_harmonic_amplitude,ipd_gof_harmonic_phase,"
+    "astrometric_params_solved,astrometric_primary_flag,astrometric_n_obs_al,"
+    "astrometric_n_good_obs_al,astrometric_n_bad_obs_al,astrometric_gof_al,"
+    "astrometric_chi2_al,astrometric_sigma5d_max,astrometric_matched_transits,"
+    "matched_transits,matched_transits_removed,scan_direction_strength_k1,"
+    "scan_direction_strength_k2,scan_direction_strength_k3,scan_direction_strength_k4,"
+    "phot_bp_n_obs,phot_rp_n_obs,phot_bp_n_blended_transits,phot_rp_n_blended_transits,"
+    "phot_bp_n_contaminated_transits,phot_rp_n_contaminated_transits,"
+    "phot_bp_mean_mag,phot_rp_mean_mag,phot_bp_mean_flux,phot_rp_mean_flux,phot_g_mean_flux,"
+    "rv_method_used,rv_nb_transits,rv_nb_deblended_transits,rv_time_duration,"
+    "rv_amplitude_robust,rv_chisq_pvalue,has_epoch_rv"
 )
+AUXILIARY_TABLES = ("vari_epoch_radial_velocity",)
 
 
 def sample_source_ids(catalog: dict[str, Any]) -> list[str]:
@@ -63,7 +74,7 @@ def parse_csv_rows(payload: str, expected_ids: set[str]) -> list[dict[str, str |
 
 
 def query_table(table: str, source_ids: list[str], opener: Callable[..., Any] = urlopen) -> list[dict[str, str | None]]:
-    if table not in (*TABLES, GAIA_SOURCE_TABLE):
+    if table not in (*TABLES, *AUXILIARY_TABLES, GAIA_SOURCE_TABLE):
         raise ValueError(f"Unsupported Gaia DR3 table: {table}")
     ids = set(source_ids)
     columns = GAIA_SOURCE_COLUMNS if table == GAIA_SOURCE_TABLE else "*"
@@ -141,8 +152,22 @@ def build_crossmatch(
             },
         }
 
+    auxiliary_rows_by_source = {sid: [] for sid in source_ids}
+    auxiliary_summaries = {}
+    for table in AUXILIARY_TABLES:
+        rows = fetcher(table, source_ids)
+        for row in rows:
+            auxiliary_rows_by_source[str(row["source_id"])].append(row)
+        auxiliary_summaries[table] = {
+            "query_status": "complete",
+            "row_count": len(rows),
+            "matched_source_count": len({str(row["source_id"]) for row in rows}),
+            "row_count_by_source": {sid: len(auxiliary_rows_by_source[sid]) for sid in source_ids},
+            "rows_by_source_id": auxiliary_rows_by_source,
+        }
+
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "artifact": "gaia-dr3-nss-ten-star-crossmatch",
         "release": "Gaia DR3",
         "retrieved_at_utc": retrieved_at or datetime.now(timezone.utc).isoformat(),
@@ -156,6 +181,7 @@ def build_crossmatch(
             "rows_by_source_id": source_rows_by_id,
         },
         "tables": table_summaries,
+        "auxiliary_tables": auxiliary_summaries,
         "objects": [objects_by_source[sid] for sid in source_ids],
         "interpretation_policy": {
             "multiple_solutions": "All returned rows are retained; no solution is silently selected.",
