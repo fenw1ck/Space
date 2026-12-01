@@ -29,6 +29,8 @@ jobs:
       - name: Run model and adapter tests before importing data
         run: pytest
       - name: Resolve named stars and fetch Gaia DR3 astrometry
+        env:
+          GAIA_AIP_TOKEN: ${{ secrets.GAIA_AIP_TOKEN }}
         run: space-data fetch-gaia-stars --into data/stellar-catalog.json
       - name: Validate and inspect the stellar bundle
         shell: bash
