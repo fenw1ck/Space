@@ -97,3 +97,26 @@ def test_long_baseline_cycle_replaces_short_barycentric_window():
     jupiter = next(body for body in heliocentric["bodies"] if body["id"] == "jupiter")
     assert len(jupiter["states"]) == 3
     assert jupiter["states"][0][1] == 20.0
+
+
+def test_committed_browser_playback_catalog_is_complete_and_provenanced():
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    data = json.loads((root / "data" / "trajectory-playback.json").read_text(encoding="utf-8"))
+    sources = {item["source_id"] for item in data["sources"]}
+    views = data["views"]
+    assert data["time_standard"] == "TDB"
+    assert data["coordinate_axes"] == "ICRF"
+    assert views["ssb"]["sample_interval"] == "30 d"
+    assert views["heliocentric"]["sample_interval"] == "30 d"
+    assert len(views["ssb"]["bodies"]) == 10
+    assert len(views["heliocentric"]["bodies"]) == 10
+    assert len(views["ssb"]["bodies"][0]["states"]) == 147
+    assert set(views["planet_centered"]) == {"earth", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"}
+    for view in (views["ssb"], views["heliocentric"], *views["planet_centered"].values()):
+        for body in view["bodies"]:
+            assert body["states"]
+            assert all(len(row) == 7 for row in body["states"])
+            assert body["states"] == sorted(body["states"], key=lambda row: row[0])
+            assert set(body["source_ids"]).issubset(sources)
