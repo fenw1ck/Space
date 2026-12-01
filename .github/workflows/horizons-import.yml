@@ -1,0 +1,88 @@
+name: First live Horizons catalog import
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/horizons-import.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Space data tools
+        run: python -m pip install -e .
+      - name: Fetch live JPL Horizons vectors and derive trajectories
+        shell: bash
+        run: |
+          START="$(date -u +%Y-%m-%d)"
+          STOP="$(date -u -d '+7 days' +%Y-%m-%d)"
+          echo "Import interval: $START through $STOP (TDB output epochs)"
+          space-data fetch-system-dynamics --start "$START" --stop "$STOP" --step "1 d" --into data/catalog.json
+      - name: Inspect imported catalog and reference-frame layers
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+
+          with open("data/catalog.json", encoding="utf-8") as handle:
+              bundle = json.load(handle)
+
+          objects = {item["object_id"]: item for item in bundle["objects"]}
+          measurements = bundle["measurements"]
+          frames = {item["reference_frame_id"]: item for item in bundle["reference_frames"]}
+          raw_id = "jpl-horizons-ssb-icrf-tdb"
+          derived_prefix = "jpl-horizons-relative-icrf-tdb"
+          raw = [m for m in measurements if m.get("reference_frame_id") == raw_id]
+          derived = [m for m in measurements if m.get("reference_frame_id", "").startswith(derived_prefix)]
+          epochs = sorted({m["epoch"] for m in raw})
+          print(f"Objects: {len(objects)}")
+          print(f"Sources: {len(bundle['sources'])}")
+          print(f"Epochs: {len(epochs)} ({epochs[0]} to {epochs[-1]})")
+          print(f"Raw SSB-relative measurements: {len(raw)}")
+          print(f"Derived parent-relative measurements: {len(derived)}")
+          print("Frame kinds:", dict(Counter(frame["frame_kind"] for frame in frames.values())))
+          expected = {"sol", "earth", "moon", "mars", "phobos", "jupiter", "io",
+                      "saturn", "titan", "uranus", "titania", "neptune", "triton",
+                      "pluto", "charon"}
+          missing = sorted(expected - set(objects))
+          if missing:
+              raise SystemExit(f"Missing expected imported objects: {missing}")
+
+          def sample(object_id, frame_id):
+              matches = [m for m in measurements
+                         if m["subject_object_id"] == object_id
+                         and m.get("reference_frame_id") == frame_id
+                         and m["epoch"] == epochs[0]
+                         and m["quantity"] in {"position_x", "position_y", "position_z"}]
+              return {m["quantity"]: m["value"] for m in matches}
+
+          print("First-epoch Sun relative to SSB (AU):", sample("sol", raw_id))
+          print("First-epoch Earth relative to Sun (AU):",
+                sample("earth", f"{derived_prefix}-heliocentric"))
+          print("First-epoch Moon relative to Earth (AU):",
+                sample("moon", f"{derived_prefix}-earth"))
+          print("First-epoch Io relative to Jupiter (AU):",
+                sample("io", f"{derived_prefix}-jupiter"))
+          if not raw or not derived or len(epochs) < 2:
+              raise SystemExit("Catalog is missing raw vectors, derived vectors, or multiple epochs")
+          PY
+      - name: Commit validated catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json
+          if git diff --cached --quiet; then
+            echo "Catalog is already current; no commit needed."
+          else
+            git commit -m "Import first live JPL Horizons Solar System catalog"
+            git push
+          fi
