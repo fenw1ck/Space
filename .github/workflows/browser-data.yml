@@ -7,6 +7,7 @@ on:
       - "tools/build-web-trajectories.py"
       - "data/catalog.json"
       - "data/moon-dynamics-hourly.json"
+      - "data/barycentric-cycle.json"
       - ".github/workflows/browser-data.yml"
   workflow_dispatch:
 
