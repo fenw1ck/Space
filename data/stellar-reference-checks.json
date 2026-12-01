@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Independent epoch-propagation and parallax validation fixtures; not inputs to the Gaia catalog or stellar posterior build.",
+  "reference_catalog": {
+    "name": "Hipparcos and Tycho Catalogues (ESA 1997), I/239/hip_main",
+    "reference_epoch": "J1991.25",
+    "coordinate_frame": "ICRS",
+    "source_uri": "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=I/239/hip_main",
+    "accessed_at": "2026-12-01",
+    "notes": "Independent astrometric mission/catalog from Gaia DR3. Coordinates, parallax and proper motion are the Hipparcos catalog measurements at J1991.25."
+  },
+  "comparison_method": {
+    "position": "Propagate Gaia DR3 posterior state samples from J2016.0 to J1991.25 using the implemented rectilinear 3D motion model; compare the median ICRS direction to Hipparcos ICRS position.",
+    "parallax": "Compare Gaia DR3 posterior median distance converted to parallax with the Hipparcos trigonometric parallax.",
+    "caveat": "Hipparcos and Gaia observe different epochs and have different systematics. This is a broad independent sanity check, not a substitute for a joint astrometric solution or binary-orbit model.",
+    "tolerances": {
+      "angular_separation_arcsec": 1,
+      "parallax_difference_mas": 2
+    }
+  },
+  "references": [
+    {
+      "name": "61 Cygni A",
+      "hip_id": 104214,
+      "gaia_dr3_source_id": "1872046609345556480",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 316.71181258,
+      "dec_icrs_deg": 38.74149446,
+      "parallax_mas": 287.13,
+      "parallax_error_mas": 1.51,
+      "pmra_cosdec_mas_yr": 4155.1,
+      "pmdec_mas_yr": 3258.9,
+      "position_error_ra_cosdec_mas": 0.84,
+      "position_error_dec_mas": 1.05
+    },
+    {
+      "name": "61 Cygni B",
+      "hip_id": 104217,
+      "gaia_dr3_source_id": "1872046574983497216",
+      "epoch_julian_year": 1991.25,
+      "ra_icrs_deg": 316.71746843,
+      "dec_icrs_deg": 38.73441392,
+      "parallax_mas": 285.42,
+      "parallax_error_mas": 0.72,
+      "pmra_cosdec_mas_yr": 4107.4,
+      "pmdec_mas_yr": 3143.72,
+      "position_error_ra_cosdec_mas": 0.41,
+      "position_error_dec_mas": 0.5
+    }
+  ]
+}
