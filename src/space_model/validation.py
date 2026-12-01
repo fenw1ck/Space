@@ -142,7 +142,9 @@ def _gaia_astrometry_errors(records, frames, sources) -> list[str]:
             errors.append(f"{label}: Gaia DR3 astrometry epoch must be J2016.0 TCB")
         if record.get("uncertainty_status") != "reported":
             errors.append(f"{label}: Gaia DR3 five-parameter astrometry requires reported formal uncertainty")
-        uncertainty = record.get("uncertainty") or {}
+        uncertainty = record.get("uncertainty")
+        if not isinstance(uncertainty, dict):
+            uncertainty = {}
         if uncertainty.get("unit") != expected_error_unit:
             errors.append(f"{label}: Gaia DR3 {component[1:]} uncertainty must use {expected_error_unit}")
         frame = frames.get("gaia-dr3-icrs-j2016-tcb")
@@ -156,10 +158,11 @@ def _gaia_astrometry_errors(records, frames, sources) -> list[str]:
         ]
         if not dataset_sources:
             errors.append(f"{label}: Gaia DR3 astrometry requires a Gaia DR3 dataset source record")
+        frame_source_ids = frame.get("source_ids") if frame and isinstance(frame.get("source_ids"), list) else []
         for source in dataset_sources:
             if not source.get("uri") or not source.get("accessed_at"):
                 errors.append(f"{label}: Gaia DR3 source must retain its query URI and retrieval timestamp")
-            if frame and source.get("source_id") not in frame.get("source_ids", []):
+            if frame and source.get("source_id") not in frame_source_ids:
                 errors.append(f"{label}: Gaia DR3 source must be linked from the reference-frame provenance")
         value = record.get("value")
         if component == ".ra" and isinstance(value, (int, float)) and not 0 <= value < 360:
