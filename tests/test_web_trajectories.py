@@ -62,3 +62,33 @@ def test_browser_catalog_contains_all_three_reference_frame_views_and_prefers_ho
     moon = next(x for x in result["views"]["planet_centered"]["earth"]["bodies"] if x["id"] == "moon")
     assert moon["sample_interval"] == "1 h"
     assert moon["states"][0][1] == 2.0
+
+
+def test_long_baseline_cycle_replaces_short_barycentric_window():
+    raw = "jpl-horizons-ssb-icrf-tdb"
+    daily = _bundle(
+        {"sol": "Sun", "earth": "Earth", "moon": "Moon"},
+        [
+            ("sol", raw, [2461000, 2461001], 0),
+            ("earth", raw, [2461000, 2461001], 10),
+            ("moon", raw, [2461000, 2461001], 11),
+            ("earth", "jpl-horizons-relative-icrf-tdb-heliocentric", [2461000, 2461001], 10),
+        ],
+    )
+    hourly = _bundle(
+        {"earth": "Earth", "moon": "Moon"},
+        [("moon", "jpl-horizons-relative-icrf-tdb-earth", [2461000, 2461000.04], 1)],
+    )
+    cycle = _bundle(
+        {"sol": "Sun", "earth": "Earth", "jupiter": "Jupiter"},
+        [
+            ("sol", raw, [2461000, 2461030, 2461060], 0),
+            ("earth", raw, [2461000, 2461030, 2461060], 10),
+            ("jupiter", raw, [2461000, 2461030, 2461060], 20),
+        ],
+    )
+    result = build_playback_catalog(daily, hourly, cycle)
+    barycentric = result["views"]["ssb"]
+    assert barycentric["sample_interval"] == "30 d"
+    assert all(len(body["states"]) == 3 for body in barycentric["bodies"])
+    assert {body["id"] for body in barycentric["bodies"]} == {"sol", "earth", "jupiter"}
