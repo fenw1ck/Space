@@ -72,7 +72,7 @@ def test_simbad_resolution_uses_exact_gaia_cross_id_and_rejects_ambiguity(monkey
     result = gaia_dr3.resolve_simbad_identifier("Proxima Centauri")
 
     assert result["gaia_source_id"] == SOURCE_ID
-    assert "requested.id = 'Proxima Centauri'" in captured["query"]
+    assert "LOWER(requested.id) = LOWER('Proxima Centauri')" in captured["query"]
     assert "Gaia DR3 %" in captured["query"]
 
 
@@ -177,6 +177,7 @@ def test_gaia_bundle_passes_canonical_schema_validation(tmp_path):
     schema_dir = Path(__file__).resolve().parents[1] / "model" / "schema"
     assert validate_bundle(bundle, schema_dir) == []
 
+
 def test_gaia_validator_rejects_missing_component_and_frame_mismatch():
     from pathlib import Path
     from space_model.validation import validate_bundle
@@ -192,4 +193,3 @@ def test_gaia_validator_rejects_missing_component_and_frame_mismatch():
     errors = validate_bundle(bundle, Path(__file__).resolve().parents[1] / "model" / "schema")
     assert any("missing components .dec" in error for error in errors)
     assert any("frame metadata must be ICRS, J2016.0, and TCB" in error for error in errors)
-
