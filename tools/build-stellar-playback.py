@@ -7,6 +7,7 @@ vectors. Browser controls only transform these committed samples.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -332,8 +333,12 @@ def build_stellar_playback(bundle: dict[str, Any]) -> dict[str, Any]:
             "status": obj["status"],
             "notes": obj.get("notes", ""),
         })
+    source_fingerprint = hashlib.sha256(
+        json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
     return {
         "schema_version": "2.0.0",
+        "source_bundle_sha256": source_fingerprint,
         "artifact": "curated-nearby-stars-epoch-motion-posterior",
         "source_artifact": "data/stellar-catalog.json",
         "catalog_release": "Gaia DR3",
