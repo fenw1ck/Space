@@ -72,3 +72,40 @@ def test_merge_is_idempotent_for_identical_records():
     current = minimal_bundle()
     merged = merge_bundles(current, minimal_bundle())
     assert merged["objects"] == current["objects"]
+
+
+
+def test_merge_unions_provenance_without_changing_scientific_values():
+    existing = minimal_bundle()
+    incoming = minimal_bundle()
+    existing["objects"][0]["source_ids"] = ["src-old"]
+    incoming["objects"][0]["source_ids"] = ["src-new"]
+    existing["measurements"] = [{
+        "measurement_id": "earth-distance",
+        "subject_object_id": "earth",
+        "quantity": "distance",
+        "value": 1.0,
+        "unit": "AU",
+        "method": "test method",
+        "source_ids": ["src-old"],
+        "uncertainty_status": "not_reported",
+    }]
+    incoming["measurements"] = [{
+        "measurement_id": "earth-distance",
+        "subject_object_id": "earth",
+        "quantity": "distance",
+        "value": 1.0,
+        "unit": "AU",
+        "method": "test method",
+        "source_ids": ["src-new"],
+        "uncertainty_status": "not_reported",
+    }]
+    incoming["sources"].append({
+        "source_id": "src-new",
+        "source_type": "other",
+        "title": "Second test source",
+    })
+    existing["sources"][0]["source_id"] = "src-old"
+    merged = merge_bundles(existing, incoming)
+    assert merged["objects"][0]["source_ids"] == ["src-old", "src-new"]
+    assert merged["measurements"][0]["source_ids"] == ["src-old", "src-new"]
