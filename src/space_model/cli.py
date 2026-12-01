@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .ingest import merge_bundles, read_bundle, write_bundle
 from .validation import validate_bundle, validate_file
+from .sources.jpl_sbdb import fetch_sbdb, normalize_sbdb
 
 
 def _default_root() -> Path:
@@ -26,13 +27,17 @@ def main() -> int:
     merge_parser.add_argument("incoming", type=Path)
     merge_parser.add_argument("--into", type=Path, required=True)
 
+    sbdb_parser = subparsers.add_parser("fetch-sbdb", help="Fetch and import one object from NASA/JPL SBDB")
+    sbdb_parser.add_argument("query", help="Object name or designation, e.g. Eros or 433")
+    sbdb_parser.add_argument("--into", type=Path, default=Path("data/catalog.json"))
+
     args = parser.parse_args()
     schema_dir = args.root / "model" / "schema"
 
     try:
         if args.command == "validate":
             errors = validate_file(args.bundle, schema_dir)
-        else:
+        elif args.command == "merge-json":
             existing = read_bundle(args.into)
             incoming = read_bundle(args.incoming)
             merged = merge_bundles(existing, incoming)
@@ -40,6 +45,19 @@ def main() -> int:
             if not errors:
                 write_bundle(merged, args.into)
                 print(f"Validated and merged into {args.into}")
+                return 0
+        else:
+            incoming = normalize_sbdb(fetch_sbdb(args.query))
+            if args.into.exists():
+                existing = read_bundle(args.into)
+            else:
+                existing = {key: [] for key in ("objects", "measurements", "relationships", "sources", "reference_frames")}
+            merged = merge_bundles(existing, incoming)
+            errors = validate_bundle(merged, schema_dir)
+            if not errors:
+                write_bundle(merged, args.into)
+                imported_name = incoming["objects"][0]["canonical_name"]
+                print(f"Imported {imported_name} and validated {len(incoming['measurements'])} orbital elements into {args.into}")
                 return 0
 
         if errors:
