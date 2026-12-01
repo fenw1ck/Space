@@ -48,7 +48,8 @@
         "supernova_remnant",
         "spacecraft",
         "artificial_object",
-        "other"
+        "other",
+        "comet"
       ]
     },
     "catalog_identifiers": {
