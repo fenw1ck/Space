@@ -691,3 +691,6 @@ The selected operational R load order is a project-defined chronological composi
 
 
 **Pulkovo weighting implication:** using the published program-average errors, each annual mean carries roughly 15.8 times the weight of one nightly observation in separation and 9.3 times in position angle. Six means therefore represent approximately 95 nightly-observation equivalents in separation and 56 in position angle. If they are aggregates of the same nightly data, treating both programs as independent could nearly double the effective weight of this Pulkovo series.
+
+
+**Pulkovo metadata clarification:** the paper defines its epoch field as \(T=2000+\) decimal year, so the raw value 14.542 means 2014.542. The paper describes Table 2's N as observation nights, while the online ReadMe labels it CCD frames. The annual means are weighted using errors from nightly CCD processing, but the exact formula must be reconstructed and checked against the six published means. The source also warns that O−C residuals can exceed its formal observational errors, indicating additional systematics.
