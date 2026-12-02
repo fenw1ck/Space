@@ -196,3 +196,9 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - [Astronomical data model](model/README.md)
 - [Data ingestion and validation tools](tools/README.md)
 - [Scientific data directory](data/README.md)
+
+### Epsilon Eridani 2025 input acquisition update
+
+The Thompson et al. (2025) paper states that the posterior for its seventh/full model is **available by request**, not as a public posterior download. The corresponding author is William Thompson (`william.thompson@nrc-cnrc.gc.ca`). The request should ask for posterior samples, parameter labels/units, sampler diagnostics, model code/configuration, and derived astrometric input vectors/covariances. The eight RV instruments are APF, HIRES, HARPS, Lick, CFHT, CHIRON, EXPRES, and CES; Lick, CES, and HARPS are split into multiple independent data series. The full model has 66 parameters and includes a quasi-periodic Gaussian-process activity model.
+
+The paper identifies the Hipparcos input as the ESA Java Tool IAD for HIP 16537, target file `H016537.d`, with uncertainties renormalized and the catalogue solution reproduced as validation. The exact archive path is identified, but direct retrieval was blocked in this environment by ESA's access response; no substitute file has been accepted. No observational inputs have yet been ingested, no posterior has been reproduced, and no orbital correction has been applied. Details and remaining acquisition steps are recorded in `data/stellar-dynamics-review.json`.
