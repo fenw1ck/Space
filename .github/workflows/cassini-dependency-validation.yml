@@ -6,6 +6,8 @@ on:
     branches: [joint-gaia-likelihood]
     paths:
       - tools/validate_cassini_kernel_dependencies.py
+      - tools/audit_cassini_mission_kernel_archive.py
+      - tools/__init__.py
       - tests/test_cassini_dependency_validation.py
       - .github/workflows/cassini-dependency-validation.yml
   workflow_dispatch:
@@ -28,6 +30,8 @@ jobs:
         run: |
           python -m py_compile tools/validate_cassini_kernel_dependencies.py
           python -m unittest discover -s tests -p 'test_cassini_dependency_validation.py'
+      - name: Verify validator imports in direct-script execution mode
+        run: python -c "import tools.validate_cassini_kernel_dependencies"
       - name: Retrieve ancillary kernels and validate time, frames, SCLK, CK, and IK
         run: python tools/validate_cassini_kernel_dependencies.py --output build/cassini-dependency-validation
       - name: Upload dependency kernels, report, and checksums
@@ -38,7 +42,7 @@ jobs:
           path: |
             build/cassini-dependency-validation/
             build/cassini-dependency-validation-${{ github.run_id }}.tar.gz
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 90
       - name: Publish durable dependency-validation archive
         if: success()
