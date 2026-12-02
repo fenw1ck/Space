@@ -58,7 +58,7 @@ def main() -> None:
     selected = []
     for index, entry in enumerate(entries):
         expanded = expand_path(entry, symbols)
-        url = urljoin(mk_url, expanded)
+        # NAIF PATH_VALUES is relative to the archive data root for this file.\n        url = urljoin(BASE, expanded)
         record = {"load_order": index, "literal": entry, "expanded": expanded, "url": url}
         ordered.append(record)
         base = Path(urlparse(url).path).name
