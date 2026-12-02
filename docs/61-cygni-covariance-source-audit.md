@@ -152,6 +152,7 @@ For the Pulkovo 2014–2019 observations, the published decimal-year epoch is re
 
 Additional sources:
 - Vasiliev et al. (2021), *Gaia EDR3 view on galactic globular clusters*, MNRAS 505, 5978: https://doi.org/10.1093/mnras/stab1475
+- Maíz Apellániz et al. (2021), *Validation of the accuracy and precision of Gaia EDR3 parallaxes with globular clusters*, A&A 649, A13: https://doi.org/10.1051/0004-6361/202140418
 - Gaia DR3 documentation, correlations in the Gaia data: https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html
 
 
