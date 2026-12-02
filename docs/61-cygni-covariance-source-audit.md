@@ -134,3 +134,10 @@ Additional sources:
 
 
 The potential dependence is not a negligible bookkeeping detail. Using the program-average marginal uncertainties in Giovinazzi et al. (2025), the six annual means have about 15.8 times the weight of one nightly observation in rho and 9.3 times the weight in PA. Taken together, the six means therefore carry approximately the weight of 95 nightly rho observations and 56 nightly PA observations under an independent-error likelihood. Since they are derived from the nightly series, treating both sets as independent could nearly double the effective weight of this Pulkovo material. These are scale estimates from program-average errors, not a replacement for the row-level covariance calculation.
+
+
+### Pulkovo source metadata clarification
+
+The original Pulkovo paper states that its epoch field is \(T = 2000 + \text{decimal year}\); for example, 14.542 means 2014.542. This conversion is now explicit in the source-audit script. The paper also clarifies that Table 1 contains single-night positions and Table 2 contains annual-average positions; its Table 2 note defines N as the number of observation nights. The online ReadMe's byte-by-byte description instead labels Table 2 N as CCD frames. The audit records this metadata inconsistency rather than silently choosing one interpretation.
+
+The paper says annual positions use weights based on errors derived during nightly CCD-image processing, but does not state a complete numerical formula in the table description. The source audit therefore tests inverse-variance reconstruction against all six published annual means and their reported errors; it does not assume that formula is correct in advance. The paper additionally warns that observed-minus-calculated residuals often substantially exceed the listed observational errors, consistent with possible systematic errors. This supports keeping instrument/systematic uncertainty separate from the random rho/PA covariance estimate.
