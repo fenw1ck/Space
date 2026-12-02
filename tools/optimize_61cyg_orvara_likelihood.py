@@ -246,7 +246,6 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                   if min(abs(x[i]-bounds[i][0]), abs(x[i]-bounds[i][1])) < 1e-4*max(1, abs(bounds[i][0]), abs(bounds[i][1]))]
 
     best_joint = evaluate_joint_likelihood(x, jitters)
-    residual = observed - np.asarray(best_joint.get("model_rv", []), dtype=float)
     # The adapter's RV objective is the authoritative normalized contribution.
     # Per-instrument residual chi-square is independently reconstructed using
     # the same profiled jitters and zero-point convention for interpretability.
@@ -290,7 +289,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
             for key, value in rv_instruments.items()
         },
     }
-        report = {
+    report = {
         "schema_version": "1.0.0",
         "artifact": "61-cygni-deterministic-orvara-likelihood-optimization",
         "sampler_invoked": False,
