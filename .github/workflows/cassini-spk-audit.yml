@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
@@ -29,6 +29,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cassini-naif-2017-meta-kernel-spk-audit
-          path: build/cassini-spk-audit/
+          path: |
+            build/cassini-spk-audit/
+            build/cassini-spk-audit-${{ github.run_id }}.tar.gz
           if-no-files-found: error
           retention-days: 90
+      - name: Publish durable Cassini source and SPK audit archive
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cassini-spk-audit-${{ github.run_id }}
+          name: Cassini NAIF SPK audit ${{ github.run_id }}
+          prerelease: true
+          files: build/cassini-spk-audit-${{ github.run_id }}.tar.gz
+          fail_on_unmatched_files: true
