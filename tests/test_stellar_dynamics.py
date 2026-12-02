@@ -51,7 +51,9 @@ def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
     assert abs(gaia["position_angle_residual_deg"]) < 0.01
     assert abs(gaia["delta_pmra_residual_mas_yr"]) < 2.0
     assert abs(gaia["delta_pmdec_residual_mas_yr"]) < 0.2
-    assert review["status"].startswith("2025_relative_orbit_validated")
+    assert abs(gaia["delta_pmra_residual_in_gaia_formal_sigma"]) > 20
+    assert gaia["periastron_epoch_marginal_1sigma_phase_sensitivity_years"] > 3.0
+    assert review["status"].startswith("2025_relative_position_and_RV_validated")
 
 
 def test_61_cyg_orbital_curvature_is_material_for_component_astrometry():
