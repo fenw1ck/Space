@@ -3,10 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
 
+
 @dataclass(frozen=True)
 class CovarianceScenario:
     name: str
     standardized_cross_source: np.ndarray
+
 
 def _spd(matrix, name):
     matrix = np.asarray(matrix, dtype=float)
@@ -18,9 +20,11 @@ def _spd(matrix, name):
         raise ValueError(f"{name} must be positive definite")
     return matrix
 
+
 def build_joint_source_covariance(cov_a, cov_b, standardized_cross_source=None):
     """Build 10x10 covariance with cross block L_A K L_B.T.
 
+    Source parameter order is (alpha*, delta, parallax, pmra, pmdec).
     K is an explicit dimensionless sensitivity parameter, not a measured
     Gaia cross-source covariance. Spectral norm(K)<1 guarantees SPD.
     """
@@ -36,22 +40,35 @@ def build_joint_source_covariance(cov_a, cov_b, standardized_cross_source=None):
     cross = la @ k @ lb.T
     return _spd(np.block([[a, cross], [cross.T, b]]), "joint covariance")
 
-def observable_transform(cos_dec_b=1.0):
-    """Map A,B five-parameter vectors to A-B tangent position and both PMs."""
-    if not np.isfinite(cos_dec_b) or abs(cos_dec_b) < 1e-8:
-        raise ValueError("cos_dec_b must be finite and nonzero")
-    j = np.zeros((6, 10))
+
+def observable_transform():
+    """Map both Gaia 5-parameter solutions to eight joint observables.
+
+    Input order: A(alpha*, delta, parallax, pmra, pmdec), then B in
+    the same order. Output order: A-B east, A-B north, parallax_A,
+    parallax_B, pmra_A, pmdec_A, pmra_B, pmdec_B.
+
+    Gaia's RA astrometric coordinate and covariance are in the local
+    tangent-plane alpha*cos(delta) convention. The close angular spacing
+    of the pair makes the A/B tangent-plane scale difference negligible
+    at the precision represented by this linearized catalogue covariance.
+    """
+    j = np.zeros((8, 10))
     j[0, 0], j[0, 5] = 1., -1.
     j[1, 1], j[1, 6] = 1., -1.
-    j[2, 3], j[3, 4], j[4, 8], j[5, 9] = 1., 1., 1., 1.
+    j[2, 2], j[3, 7] = 1., 1.
+    j[4, 3], j[5, 4], j[6, 8], j[7, 9] = 1., 1., 1., 1.
     return j
 
-def transform_joint_covariance(source_covariance, cos_dec_b=1.0):
+
+def transform_joint_covariance(source_covariance):
+    """Propagate the full 10-parameter source covariance to 8 observables."""
     source = _spd(source_covariance, "source_covariance")
     if source.shape != (10, 10):
         raise ValueError("source_covariance must be 10x10")
-    j = observable_transform(cos_dec_b)
+    j = observable_transform()
     return _spd(j @ source @ j.T, "observable covariance")
+
 
 def inflate_covariance_once(covariance, factor, already_inflated=False):
     """Errors scale by factor; covariance therefore scales by factor squared."""
@@ -62,6 +79,7 @@ def inflate_covariance_once(covariance, factor, already_inflated=False):
         raise ValueError("Refusing to apply covariance inflation twice")
     return c * factor**2
 
+
 def gaussian_log_likelihood(residual, covariance):
     r, c = np.asarray(residual, dtype=float), _spd(covariance, "covariance")
     if r.shape != (c.shape[0],) or not np.all(np.isfinite(r)):
@@ -70,6 +88,7 @@ def gaussian_log_likelihood(residual, covariance):
     if sign <= 0:
         raise ValueError("covariance determinant must be positive")
     return float(-0.5 * (r @ np.linalg.solve(c, r) + logdet + len(r)*np.log(2*np.pi)))
+
 
 def scenario_set():
     return (
