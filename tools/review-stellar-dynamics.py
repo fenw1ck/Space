@@ -227,6 +227,7 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
             "frame":"ICRS","parallax_used_mas":parallax,
             "gaia_G_magnitude_A":gmag_a,"gaia_G_magnitude_B":gmag_b,
             "bright_source_astrometry_caveat":"Both components are bright Gaia sources (G=4.77 and 5.45). Kervella et al. 2021 note Gaia EDR3 astrometry degrades rapidly for G≲6 and may bias the inferred 61 Cyg mass ratio; the 24-sigma formal RA proper-motion residual is therefore not a valid stand-alone rejection statistic.",
+            "bright_source_astrometry_caveat_source":"https://doi.org/10.1051/0004-6361/202141344",
             "observed_relative_separation_arcsec":sep_obs,
             "predicted_relative_separation_arcsec":sep_pred,
             "separation_residual_mas":(sep_pred-sep_obs)*1000,
