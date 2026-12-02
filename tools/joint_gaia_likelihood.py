@@ -70,6 +70,39 @@ def transform_joint_covariance(source_covariance):
     return _spd(j @ source @ j.T, "observable covariance")
 
 
+def build_orbit_nuisance_design(
+    relative_east_au, relative_north_au,
+    pm_a_east_au_per_year, pm_a_north_au_per_year,
+    pm_b_east_au_per_year, pm_b_north_au_per_year,
+):
+    """Build the 8x3 design for shared parallax and barycentric proper motion.
+
+    The nuisance vector is (parallax_mas, barycentric_pmra_mas_per_year,
+    barycentric_pmdec_mas_per_year). Orbit inputs must be signed consistently
+    with the observed A-minus-B tangent-plane position and the absolute
+    orbital motions of A and B. This function does not infer those signs.
+    """
+    values = np.asarray([
+        relative_east_au, relative_north_au,
+        pm_a_east_au_per_year, pm_a_north_au_per_year,
+        pm_b_east_au_per_year, pm_b_north_au_per_year,
+    ], dtype=float)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("All orbital coefficients must be finite")
+    east, north, a_e, a_n, b_e, b_n = values
+    design = np.array([
+        [east, 0., 0.],
+        [north, 0., 0.],
+        [1., 0., 0.],
+        [1., 0., 0.],
+        [a_e, 1., 0.],
+        [a_n, 0., 1.],
+        [b_e, 1., 0.],
+        [b_n, 0., 1.],
+    ])
+    return design
+
+
 def marginalize_linear_nuisance(residual, design, covariance):
     """Analytically marginalize linear nuisance parameters with flat priors.
 
