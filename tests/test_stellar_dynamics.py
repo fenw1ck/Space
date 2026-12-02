@@ -56,7 +56,7 @@ def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
     assert gaia["periastron_epoch_marginal_1sigma_phase_sensitivity_years"] > 3.0
     assert gaia["gaia_G_magnitude_A"] < 6.0
     assert gaia["gaia_G_magnitude_B"] < 6.0
-    assert "bright-source" in gaia["bright_source_astrometry_caveat"]
+    assert "bright Gaia sources" in gaia["bright_source_astrometry_caveat"]
     assert review["status"].startswith("2025_relative_position_and_RV_validated")
 
 
