@@ -131,3 +131,6 @@ For the Pulkovo 2014–2019 observations, the published decimal-year epoch is re
 Additional sources:
 - Vasiliev et al. (2021), *Gaia EDR3 view on galactic globular clusters*, MNRAS 505, 5978: https://doi.org/10.1093/mnras/stab1475
 - Gaia DR3 documentation, correlations in the Gaia data: https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html
+
+
+The potential dependence is not a negligible bookkeeping detail. Using the program-average marginal uncertainties in Giovinazzi et al. (2025), the six annual means have about 15.8 times the weight of one nightly observation in rho and 9.3 times the weight in PA. Taken together, the six means therefore carry approximately the weight of 95 nightly rho observations and 56 nightly PA observations under an independent-error likelihood. Since they are derived from the nightly series, treating both sets as independent could nearly double the effective weight of this Pulkovo material. These are scale estimates from program-average errors, not a replacement for the row-level covariance calculation.
