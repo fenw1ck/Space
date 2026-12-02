@@ -13,3 +13,24 @@ def test_relative_position_angle_reverses_component_order():
     assert convert_position_angle_to_companion_relative_primary(0.0) == 180.0
     assert convert_position_angle_to_companion_relative_primary(152.5) == 332.5
     assert convert_position_angle_to_companion_relative_primary(270.0) == 90.0
+
+def test_published_orbit_geometry_matches_gaia_epoch_reference():
+    import math
+
+    eccentricity = 0.4424
+    omega = math.radians(150.61)
+    params = (
+        0.6289,
+        0.6771,
+        86.76,
+        math.sqrt(eccentricity) * math.sin(omega),
+        math.sqrt(eccentricity) * math.cos(omega),
+        math.radians(52.99),
+        math.radians(355.73),
+        math.radians(313.66),
+    )
+    separation, position_angle = module.relative_position(
+        params, 2457388.5, 286.006
+    )
+    assert abs(float(separation) - 31.5951) < 0.002
+    assert abs(float(position_angle) - 152.5716) < 0.002
