@@ -133,10 +133,12 @@ Prepare the B-primary `orvara` inputs after placing `HGCA_vEDR3.fits` in the rep
 ```bash
 python tools/prepare_61cyg_orvara_inputs.py
 orvara-config --check build/orvara_61cyg/61cyg_B.ini
+python tools/validate_61cyg_orvara_preflight.py --config build/orvara_61cyg/61cyg_B.ini --output-dir build/orvara_61cyg
+# The fit workflow additionally passes --require-likelihood-pass before sampling.
 fit_orbit --output-dir build/orvara_61cyg/output build/orvara_61cyg/61cyg_B.ini
 ```
 
-The prepared model uses 61 Cyg B as the primary (HIP 104217), A as the resolved Gaia companion, B's 601 RV rows as the likelihood RV series, and the 1,358 relative-astrometry rows with the position angle reversed from B−A to A−B. A's 933 RV rows remain held out for predictive checking. The 2025 Table 6 orbit supplies walker initialization only. B's instrument zero points are marginalized independently and jitter is fit per instrument. The fit-specific HGCA copy applies the published 1.28 parallax-error inflation without modifying the original FITS.
+The prepared model uses 61 Cyg B as the primary (HIP 104217), A as the resolved Gaia companion, B's 601 RV rows as the likelihood RV series, and the 1,358 relative-astrometry rows passed through unchanged. The J2016.000 Table 2 angle (332.5743°) matches the published Table 6 prediction for A relative to B (332.5716°); the Table 2 `Star` field is a target label, not a vector origin. A's 933 RV rows remain held out for predictive checking. The 2025 Table 6 orbit supplies walker initialization only. B's instrument zero points are marginalized independently and jitter is fit per instrument. The fit-specific HGCA copy applies the published 1.28 parallax-error inflation without modifying the original FITS.
 
 The relative-astrometry table does not provide a rho/PA correlation; the generated input explicitly sets it to zero as a working likelihood assumption. The HGCA provides within-source RA/Dec proper-motion correlations for Gaia, Hipparcos-Gaia, and Hipparcos, but not cross-source A/B covariance or orbit/Gaia posterior covariance. The separate A/B RV series are not concatenated. `orvara`'s `relRVFile` lacks a differential instrument-zero-point parameter for these data, and the pinned upstream likelihood currently overwrites rather than accumulates its relative-RV chi-square. Do not use that input until the issue is corrected and regression-tested.
 
