@@ -21,7 +21,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
    - Add a small reviewed sample before expanding beyond the initial ten stars.
 
 3. **Add real spacecraft trajectories and mission-imaging layers.**
-   - Select a mission with authoritative navigation or reconstructed trajectory data.
+   - **Mission selection complete:** Cassini-Huygens is selected as the first trajectory/imaging integration target. The PDS/NAIF archive includes operational NAV reconstructed SPK products, spacecraft attitude and instrument geometry kernels, and a long mission coverage; the PDS Ring-Moon Systems Node provides the associated ISS image archive with pointing/navigation metadata. Selection rationale, authoritative source links, kernel-selection cautions, and the ingestion checklist are recorded in [docs/cassini-mission-selection.md](docs/cassini-mission-selection.md). No Cassini trajectory or image data have yet been imported.
    - Distinguish planned, reconstructed, and observed trajectory products.
    - Connect trajectory segments to real mission images and instrument metadata where available.
    - Make image records inspectable, with mission, instrument, wavelength/bandpass, observation date, processing context, attribution, license, and source links.
@@ -601,3 +601,10 @@ Pending work is identified and scoped but is not counted as completed. Review th
 **Run status:** the baseline-plus-covariance-sensitivity workflow is [46830623080](https://github.com/fenw1ck/Space/actions/runs/46830623080). At this documentation update, the deterministic K=0 optimizer step is still running; neither the refreshed diagnostic report nor the 1.37 refit has been archived yet. No sampler has been invoked, and the ten-star propagation and published orbit remain unchanged.
 
 **Next step:** let workflow 46830623080 finish, inspect the per-observable Gaia and relative-astrometry residual reports, compare the formal-covariance and 1.37-inflated optimized solutions, then archive the validated reports and update this handoff. Keep MCMC paused until the covariance and local-basin results are assessed.
+
+
+## Additional work-item completion (2026-12-02)
+
+**Completed:** selected Cassini-Huygens as the first mission for the spacecraft trajectory and mission-imaging layer. The selection is supported by the PDS/NAIF Cassini SPICE archive and the PDS Ring-Moon Systems Node Cassini ISS archive. The documented baseline uses explicitly identified reconstructed operational NAV SPK products, keeps predicted products distinct, and does not silently substitute the later RU uniform reconstruction, which NAIF says was archived for the record but omitted from its meta-kernels because it was not judged better than the operational reconstruction. The image plan uses ISS PDS labels and associated pointing/navigation/orientation metadata. See [docs/cassini-mission-selection.md](docs/cassini-mission-selection.md).
+
+**Still pending for this work item:** inventory and validate the selected SPK intervals, establish kernel precedence and exact reference frames/time systems, validate sample epochs, and link a small ISS image sample with instrument and processing metadata. Mission selection is complete; trajectory ingestion and the mission-imaging layer are not.
