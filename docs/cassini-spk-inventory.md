@@ -1,6 +1,6 @@
 # Cassini operational reconstructed SPK inventory and frame policy
 
-**Status:** archive-level inventory and precedence policy established; segment-level validation and numerical trajectory ingestion remain pending.
+**Status:** source-file retrieval, exact meta-kernel parsing, SPK segment metadata extraction, and operational-R/RU overlap precedence are validated; numerical trajectory ingestion remains pending.
 
 ## Source snapshot
 
@@ -98,7 +98,7 @@ Sources: NAIF [meta-kernel directory index](https://naif.jpl.nasa.gov/pub/naif/p
 
 Added `tools/audit_cassini_spk_archive.py` and workflow [cassini-spk-audit.yml](../.github/workflows/cassini-spk-audit.yml). The workflow runs in a network-enabled GitHub Actions runner and retrieves the original `cas_2017_v05.tm` from the NAIF archive, preserving its bytes under `build/cassini-spk-audit/source/` and recording SHA-256. It parses the meta-kernel's path symbols and literal ordered kernel list, selects the operational SCPSE and merged cruise SPKs, downloads those source files, and uses SPICE DAF summary APIs to record segment target, center, frame, type, exact ET start/stop, segment order, and source checksum. It also identifies same-target overlaps and computes precedence from meta-kernel load order and within-file segment order.
 
-The first workflow run is [46833564073](https://github.com/fenw1ck/Space/actions/runs/46833564073). At the time of this handoff it had started but had not yet reached the retrieval/inspection step. Therefore the exact meta-kernel SHA-256, ordered list, and segment metadata are still **pending**. Do not treat the script's existence or workflow start as validation; inspect the completed artifact and verify its manifest and all source checksums before using any segment in a numerical trajectory.
+The initial workflow [46833564073](https://github.com/fenw1ck/Space/actions/runs/46833564073) failed on URL resolution before SPK retrieval. That defect was corrected. The final successful, checksummed archive is [cassini-spk-audit-46836616322](https://github.com/fenw1ck/Space/releases/tag/cassini-spk-audit-46836616322); its source and SPK checksums were independently verified.
 
 
 ## Direct retrieval of the 2017 terminal-year meta-kernel (2026-12-02)
@@ -113,7 +113,7 @@ The file has `PATH_VALUES = ('./data')`, `PATH_SYMBOLS = ('KERNELS')`, and 102 o
 
 **Important source discrepancy:** this 2026 meta-kernel explicitly loads the nine post-mission RU spacecraft reconstructions, despite the older 2024 `spkinfo.txt` statement that RU spacecraft SPKs were excluded from archive meta-kernels. It does not list operational R-series SCPSE spacecraft files. Thus, the 2017 meta-kernel's actual order is now known, but it cannot be used as evidence that the operational R-series was selected for the terminal year. Keep RU and operational NAV products separate pending comparison of segment comments, exact ET coverage, and source provenance.
 
-The first automated segment-audit attempt failed with HTTP 404 because the script initially resolved the meta-kernel's `./data` path relative to `extras/mk/` instead of the archive root. This URL-resolution defect has been corrected in commit `1498528df2ee4efbb2fcaf6d11cd5355219c4833`; the next workflow run must confirm that all nine SPK downloads and DAF segment extraction succeed. The original meta-kernel bytes and checksum are already preserved in the failed-run artifact above; segment-level metadata and overlap results remain pending.
+The first automated segment-audit attempt failed with HTTP 404 because the script initially resolved the meta-kernel's `./data` path relative to `extras/mk/` instead of the archive root. The URL-resolution defect was corrected and the final audit now downloads and inspects all selected RU and operational R SPKs. The final release includes the original source bytes, all downloaded SPKs, exact DAF metadata, and verified SHA256SUMS.
 
 
 ## Segment-level result for the 2017 meta-kernel (2026-12-02)
@@ -138,4 +138,27 @@ Each adjacent spacecraft segment overlaps its successor for exactly one ET secon
 
 The successful artifact [15581455991](https://github.com/fenw1ck/Space/actions/runs/46834030561/artifacts/15581455991) has ZIP SHA-256 `797bcb800fdef2e5f712b87bfe6f17e57315422be7a98a5e63cfe7b227f34f8b`. The final release workflow [46834255820](https://github.com/fenw1ck/Space/actions/runs/46834255820) adds a checksummed tarball and durable release; its completion and release digest must be verified before marking archive retention complete.
 
-**Operational-R versus RU decision remains open:** the actual 2017 v05 meta-kernel contains RU files only for Cassini target -82. The NAIF SPK directory separately lists six terminal 2017 operational R-series files (`170720R` through `171214R`), absent from the 2017 v05 kernel list. They must be inspected independently and compared with the RU set; do not merge the two product families or assume the 2017 meta-kernel load order applies to files it does not list.
+**Operational-R versus RU selection:** the 2017 v05 meta-kernel lists nine RU files, not operational R files. The operational R baseline is reconstructed from the latest annual meta-kernel versions still listing R products: `cas_2016_v06.tm` followed by `cas_2017_v03.tm`. This yields the verified eight-file sequence `170323R`, `170509R`, `170720R`, `170811R`, `171017R`, `171024R`, `171031R`, `171214R`. Keep the RU set as a separate post-mission alternative; do not merge the two reconstruction families.
+
+
+## Operational R-series segment audit and verified project load order (2026-12-02)
+
+The final successful workflow [46836616322](https://github.com/fenw1ck/Space/actions/runs/46836616322) retrieved all eight 2016 meta-kernel versions and all four prior 2017 versions, then selected the latest annual meta-kernel versions that still list operational R-series spacecraft files: `cas_2016_v06.tm` and `cas_2017_v03.tm`. The later 2016 versions v07/v08 and 2017 versions v04/v05 list RU rather than R products for the relevant spacecraft coverage.
+
+The operational R-series project load order is the deduplicated concatenation of the R-series entries from those two exact `KERNELS_TO_LOAD` arrays:
+1. `170323R_SCPSE_16329_16363.bsp`
+2. `170509R_SCPSE_16363_17061.bsp`
+3. `170720R_SCPSE_17061_17104.bsp`
+4. `170811R_SCPSE_17104_17117.bsp`
+5. `171017R_SCPSE_17117_17146.bsp`
+6. `171024R_SCPSE_17146_17177.bsp`
+7. `171031R_SCPSE_17177_17224.bsp`
+8. `171214R_SCPSE_17224_17258.bsp`
+
+This is an explicit project sequence assembled from two verified annual lists, not a single published all-mission meta-kernel. Under NAIF SPK precedence, later-loaded files supersede earlier ones; within each SPK file, later DAF segments supersede earlier segments. This resolves the seven cross-file boundary overlaps and 67 within-file segment-boundary overlaps in the operational R series.
+
+The eight R files contain 299 total SPK segment descriptors, including 75 for Cassini target -82. Every Cassini spacecraft segment has center 6, frame 1 (J2000), and SPK type 1. The R-series spacecraft coverage is continuous over ET 533296800.000–558743640.000 seconds past J2000. Its 67 within-file overlaps are resolved by DAF segment order. Its seven cross-file overlaps occur only at adjacent event boundaries (0 or 0.005 seconds) and are resolved by the composed annual load order.
+
+The nine RU files listed by `cas_2017_v05.tm` contain nine Cassini target -82 segments, each center 6, frame 1, type 1, covering ET 533296800.000–558744258.991 seconds past J2000. Their eight adjacent overlaps are one second and are resolved by the verified order in `cas_2017_v05.tm`. The R and RU segment sets have 83 pairwise cross-family intersections; they are alternative reconstruction products and are not loaded together. RU extends 618.991 seconds beyond the operational R-series coverage, but must not be silently used to extend the operational baseline.
+
+The durable archive is [cassini-spk-audit-46836616322](https://github.com/fenw1ck/Space/releases/tag/cassini-spk-audit-46836616322). Its tarball SHA-256 is `ec26e1a21cce3611ce071df0b345b2ac021cde2ab6a2b0bfffa3348043c7e6a0`; the Actions artifact SHA-256 is `30a932001528e96d6c25441173066ce44a3af9b10dc5f3676e0e80e6bed24429`. All 31 source/SPK/inventory hashes in `SHA256SUMS` were recomputed and matched. Numerical state ingestion remains a separate next phase.
