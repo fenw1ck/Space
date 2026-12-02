@@ -86,25 +86,34 @@ Sources:
 - Giovinazzi et al. (2025), Table 2 and Section 2.2.2: https://doi.org/10.3847/1538-3881/add922
 
 
-### Preliminary Pulkovo paired-residual calculation (diagnostic only)
+### Direct Pulkovo source reconciliation and residual covariance
 
-A first pass selected the 130 retained nightly rows by matching their epochs to the Pulkovo Table 1 series and the 2025 machine-readable table. Separate polynomial trends were fitted to rho and PA, following the 2025 paper's per-program quadratic approach. The residual correlation depends on how the heteroscedastic measurements are handled:
+The original Pulkovo source files have now been retrieved and reconciled against the 2025 machine-readable relative-astrometry table. The audit is reproducible in tools/audit_61_cygni_pulkovo_source.py; its original source files, row mapping, report, and checksums are preserved in the successful [GitHub Actions artifact](https://github.com/fenw1ck/Space/actions/runs/46864679494).
 
-| Trend fit | Fit weighting | Raw residual correlation | Correlation after standardizing each residual by its reported error |
+- Pulkovo Table 1 contains **131** single-night 61 Cygni AB positions. Table 2 contains **six** annual-average positions. The six Table 2 observation-night counts are 27, 27, 12, 6, 33, and 26, summing to 131.
+- The 2025 machine-readable table contains **130** of the 131 nightly positions and all six annual means. The unmatched nightly source row is epoch **2018.600**. It is absent from the retained 2025 nightly series but contributes to the published annual means.
+- The six annual means are not independent measurements. Recomputing each annual position from the original nightly data with inverse-variance weights \(w_i=1/\sigma_i^2\), separately for rho and theta, reproduces all six published annual positions to better than 0.0001 arcsec and 0.0001 degrees. This confirms that the annual values are aggregates of the nightly observations.
+- The simple inverse-variance standard errors \(\sqrt{1/\sum_i w_i}\) do **not** reproduce all six published annual-mean errors. Their error calculation or additional scatter/systematic term remains to be reconstructed.
+- Based on the source-table average errors, the six annual means carry approximately **94.3 nightly-observation equivalents in rho** and **54.4 in PA** under an independent-error likelihood. Including them as independent points alongside the nightly series could nearly double the effective weight of this Pulkovo material.
+
+For one coordinate \(x\), if \(\bar{x}=\sum_i w_i x_i/\sum_i w_i\), the random-error covariance between a nightly observation and its annual mean is \(\operatorname{Cov}(x_i,\bar{x})=w_i\sigma_i^2/\sum_j w_j\). Under inverse-variance weights this reduces to \(1/\sum_j w_j\). The six annual means therefore require a joint covariance with their contributing nightly positions, not six independent likelihood terms. The 2018.600 night must also be represented in that aggregation because it is absent from the 130-point cleaned nightly series but contributes to the six means. The safe sensitivity case is to retain the 130 nightly points and omit the six derived means; this does not alter the published 2025 orbit.
+
+#### Source-derived rho/PA residual correlation
+
+The direct calculation uses all 131 original Pulkovo nightly observations, fits separate linear, quadratic, and cubic trends, and standardizes paired residuals by their reported per-night errors:
+
+| Trend | Fit | Raw residual correlation | Standardized residual correlation |
 |---|---|---:|---:|
-| Linear | Unweighted | -0.503 | +0.031 |
-| Quadratic | Unweighted | -0.507 | -0.006 |
-| Cubic | Unweighted | -0.504 | -0.040 |
-| Linear | Inverse-variance | -0.505 | +0.069 |
-| Quadratic | Inverse-variance | -0.513 | +0.065 |
-| Cubic | Inverse-variance | -0.515 | +0.061 |
+| Linear | Unweighted | +0.292 | +0.079 |
+| Quadratic | Unweighted | +0.295 | +0.074 |
+| Cubic | Unweighted | +0.279 | +0.078 |
+| Linear | Inverse-variance | +0.282 | +0.069 |
+| Quadratic | Inverse-variance | +0.274 | +0.077 |
+| Cubic | Inverse-variance | +0.277 | +0.066 |
 
-The large negative correlation of the unstandardized residuals is not a defensible measurement-error correlation: it changes substantially after accounting for the very different per-observation uncertainties. The standardized estimates are small and change sign with the fitting/weighting choice. The reported marginal errors also leave standardized residual RMS values above one (roughly 1.2–1.4), so they do not fully describe the observed scatter.
+The raw residual correlation is not the measurement-error correlation because the observations are heteroscedastic. The standardized residual correlation is consistently small and positive, approximately **+0.07**, across these fits. This is a source-derived diagnostic, not yet a production covariance: the standardized residual RMS remains above one (about 1.33 in rho and 1.21 in theta), the Pulkovo paper reports additional systematic errors, and a block/bootstrap uncertainty assessment is still needed.
 
-**Conclusion:** this pass does not establish a nonzero rho/PA error correlation. It also does not justify fixing the correlation to zero. Treat the result as a diagnostic only; the production covariance requires exact source-row reconciliation, a documented treatment of the Pulkovo annual means, and a block/bootstrap uncertainty assessment that respects the time-series structure. The 2025 orbit and current likelihood inputs are not changed by this calculation.
-
-The 2025 retained nightly series has 130 rows matched by epoch. The Pulkovo source table contains one additional nightly epoch, 2018.600, that is absent from the retained 2025 table; the exact rejection record should be recovered rather than assuming why it was removed.
-
+The Pulkovo paper defines its epoch field as \(T=2000+\) decimal year; the raw value 14.542 means 2014.542. Table 2's paper note defines N as observation nights, although the online ReadMe byte description labels it CCD frames. The audit preserves this metadata discrepancy. The paper states that annual means use weights based on errors from nightly CCD-image processing, which is consistent with the inverse-variance reconstruction of the published mean positions. The reported annual-mean error formula remains unresolved.
 
 ### Gaia EDR3 proper-motion covariance benchmark
 
