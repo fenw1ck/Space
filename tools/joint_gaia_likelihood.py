@@ -882,7 +882,12 @@ def orvara_runtime_joint_likelihood(
     if not np.isclose(relative_diagnostics["chi_square_sum"],
                       relative_diagnostics["chi_square_from_block"],
                       rtol=1e-9, atol=1e-8):
-        raise AssertionError("relative-astrometry diagnostic chi-square does not match likelihood block")
+        raise AssertionError(
+            "relative-astrometry diagnostic chi-square mismatch: "
+            f"per-row={relative_diagnostics['chi_square_sum']:.12g}, "
+            f"block={relative_diagnostics['chi_square_from_block']:.12g}, "
+            f"parallax_mas={beta[0]:.12g}"
+        )
 
     block_diagnostics = {}
     for name, block in astrometry["blocks"].items():
