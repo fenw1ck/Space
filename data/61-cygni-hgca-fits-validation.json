@@ -38,10 +38,22 @@
   ],
   "artifact": "61-cygni-official-hgca-edr3-fits-validation",
   "covariance_assessment": {
-    "covariance_named_columns_present": false,
-    "interpretation": "Column names and exact source rows are preserved for review. Do not infer cross-source or orbit/Gaia covariance from marginal errors."
+    "cross_source_covariance_fields": [],
+    "cross_source_covariance_fields_present": false,
+    "interpretation": "The three pmra_pmdec_* fields are within-source RA/Dec proper-motion correlation coefficients for Gaia, Hipparcos-Gaia, and Hipparcos. They are not cross-source A/B covariance or orbit/Gaia posterior covariance. Do not infer those missing terms from marginal errors.",
+    "orbit_gaia_cross_covariance_available": false,
+    "within_source_ra_dec_correlation_columns": [
+      "pmra_pmdec_gaia",
+      "pmra_pmdec_hg",
+      "pmra_pmdec_hip"
+    ],
+    "within_source_ra_dec_correlation_columns_present": true
   },
-  "covariance_or_correlation_columns": [],
+  "covariance_or_correlation_columns": [
+    "pmra_pmdec_gaia",
+    "pmra_pmdec_hg",
+    "pmra_pmdec_hip"
+  ],
   "file": "HGCA_vEDR3.fits",
   "file_size_bytes": 19851840,
   "hdus": [
@@ -129,7 +141,7 @@
   },
   "retrieval_note": "CDS hostname resolution failed in the GitHub runner; retrieved the HGCA_vEDR3.fits distribution copy from the pinned orvara repository commit. The SHA-256 below identifies the exact bytes inspected.",
   "retrieved_from": "https://github.com/t-brandt/orvara/blob/764dae85c90c030431ebf5c722ce32e3729b28ba/HGCA_vEDR3.fits",
-  "retrieved_utc": "2026-12-02T03:01:55.188197+00:00",
+  "retrieved_utc": "2026-12-02T03:02:22.845327+00:00",
   "row_count": 115346,
   "schema_version": "1.0.0",
   "sha256": "23684d583baaa236775108b360c650e79770a695e16914b1201f290c1826065c",
