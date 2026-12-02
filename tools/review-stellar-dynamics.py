@@ -51,6 +51,22 @@ def cstar(row: dict[str, Any]) -> dict[str, Any]:
         "source": "https://doi.org/10.1051/0004-6361/202039587",
     }
 
+def reflex_semimajor_axis_mas(mass_mjup: float, semi_major_axis_au: float, stellar_mass_solar: float, distance_pc: float) -> float:
+    return (mass_mjup/1047.3486/stellar_mass_solar)*semi_major_axis_au/distance_pc*1000
+
+
+def reflex_window_scale(mass_mjup: float, semi_major_axis_au: float, stellar_mass_solar: float, distance_pc: float, baseline_years: float=2.84) -> dict[str, float]:
+    alpha=reflex_semimajor_axis_mas(mass_mjup,semi_major_axis_au,stellar_mass_solar,distance_pc)
+    period=math.sqrt(semi_major_axis_au**3/stellar_mass_solar)
+    half_window_phase=math.pi*baseline_years/period
+    return {
+        "reflex_semimajor_axis_mas":alpha,
+        "kepler_period_years":period,
+        "gaia_dr3_baseline_years":baseline_years,
+        "max_departure_from_midpoint_tangent_at_window_edge_mas":alpha*(1-math.cos(half_window_phase)),
+    }
+
+
 def proxima_bound() -> dict[str, Any]:
     # Akeson et al. (2021): a=8.2 kAU, e=0.497, P=511 kyr.
     # The current orbit is near apastron; periapsis is retained as a conservative bound.
@@ -441,11 +457,47 @@ def main():
     target_quality = {}
     for label in ("epsilon_eridani","tau_ceti"):
         row = rows[IDS[label]]
+        distance_pc=1000.0/float(row["parallax"])
+        if label=="epsilon_eridani":
+            planet_scale=reflex_window_scale(0.78,3.48,0.847,distance_pc)
+            companion_context={
+                "status":"known_substellar_companion",
+                "object":"epsilon Eridani b",
+                "mass_mjup":{"median":0.78,"lower_error":0.12,"upper_error":0.38},
+                "semi_major_axis_au":{"value":3.48,"error":0.02},
+                "eccentricity":{"value":0.07,"lower_error":0.05,"upper_error":0.06},
+                "reflex_scale":planet_scale,
+                "hipparcos_tangential_velocity_anomaly_m_s":{"value":7.6,"error":4.4},
+                "gaia_dr2_tangential_velocity_anomaly_m_s":{"value":5.7,"error":13.1,"interpretation":"consistent with zero"},
+                "source":"https://doi.org/10.1051/0004-6361/201834371",
+                "interpretation":"The known planet's estimated ~0.95 mas stellar reflex semimajor axis is comparable to the ~1.00 mas Gaia DR3 excess-noise scale. It could contribute to the single-star astrometric residuals, but the orbit phase/orientation and Gaia epoch astrometry have not been jointly fitted here.",
+            }
+        else:
+            low=reflex_window_scale(1.0,5.0,0.900,distance_pc)
+            high=reflex_window_scale(2.0,5.0,0.900,distance_pc)
+            companion_context={
+                "status":"tentative_substellar_companion_interpretation",
+                "candidate":"possible 1-2 M_Jup companion at approximately 5 AU; no adopted orbital solution",
+                "candidate_mass_range_mjup":[1.0,2.0],
+                "candidate_semi_major_axis_au":5.0,
+                "reflex_scale_range":{
+                    "reflex_semimajor_axis_mas":[low["reflex_semimajor_axis_mas"],high["reflex_semimajor_axis_mas"]],
+                    "kepler_period_years":low["kepler_period_years"],
+                    "max_midpoint_tangent_departure_mas":[low["max_departure_from_midpoint_tangent_at_window_edge_mas"],high["max_departure_from_midpoint_tangent_at_window_edge_mas"]],
+                    "gaia_dr3_baseline_years":2.84,
+                },
+                "hipparcos_tangential_velocity_anomaly_m_s":{"value":11.3,"error":4.0},
+                "gaia_dr2_tangential_velocity_anomaly_m_s":{"value":131.9,"error":28.2,"interpretation":"the 2019 study considered this PM vector less accurate because G~3.2 saturation degrades Gaia DR2 astrometry"},
+                "wide_visual_companion_note":"The WDS companion entry is classified as optical at approximately 137 arcsec; it is not a close physical blend and cannot explain the Gaia source-level residuals.",
+                "source":"https://doi.org/10.1051/0004-6361/201834371",
+                "interpretation":"The Hipparcos anomaly is consistent with a low-mass Jupiter-analog scenario; the Gaia DR2 anomaly is likely affected by saturation. A 1-2 M_Jup scenario gives sub-mas curvature over the Gaia baseline, comparable in scale to the ~1.11 mas Gaia DR3 excess noise, but is not a confirmed orbit.",
+            }
         target_quality[label] = {
             "source_id": IDS[label],
             "quality": {k: row.get(k) for k in QUALITY_FIELDS},
             "corrected_flux_excess": cstar(row),
-            "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+            "external_companion_context": companion_context,
+            "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise is not a binary classification. A known or tentative substellar reflex signal is of a similar angular scale, while no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
             "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
             "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922",
         }
