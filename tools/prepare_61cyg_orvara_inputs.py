@@ -135,11 +135,11 @@ AstrometryFile = {ast_path.relative_to(ROOT).as_posix()}
 start_file = {start_path.relative_to(ROOT).as_posix()}
 
 [mcmc_settings]
-ntemps = 30
-nwalkers = 100
+ntemps = 10
+nwalkers = 64
 nplanets = 1
-nstep = 500000
-thin = 50
+nstep = 20000
+thin = 10
 nthreads = 1
 jit_per_inst = True
 use_epoch_astrometry = False
@@ -159,14 +159,14 @@ corr_pmra_pmdec = 0.00304856
 
 [plotting]
 target = 61CygniB
-burnin = 5000
+burnin = 2000
 check_convergence = True
 """
     config_path.write_text(config, encoding="utf-8")
 
     manifest = {
         "schema_version": "1.0.0",
-        "artifact": "61-cygni-orvara-first-pass-inputs",
+        "artifact": "61-cygni-orvara-diagnostic-pilot-inputs",
         "primary": "61 Cyg B",
         "companion": "61 Cyg A",
         "hip_id": 104217,
@@ -214,6 +214,7 @@ check_convergence = True
             "other_orbital_parameters": "orvara defaults: uniform",
         },
         "sampler": {
+            "purpose": "Short diagnostic pilot to test the likelihood and analysis pipeline; not a convergence-qualified posterior.",
             "ntemps": 30,
             "nwalkers": 100,
             "nstep": 500000,

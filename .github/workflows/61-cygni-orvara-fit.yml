@@ -77,13 +77,14 @@ jobs:
               "posterior_columns": names,
               "log_posterior_shape": shape,
               "sampler": {
-                  "ntemps": 30, "nwalkers": 100, "nstep": 500000,
-                  "thin": 50, "burnin_steps": 5000, "nthreads": 1,
+                  "ntemps": 10, "nwalkers": 64, "nstep": 20000,
+                  "thin": 10, "burnin_steps": 2000, "nthreads": 1,
                   "use_epoch_astrometry": False, "jit_per_inst": True
               },
               "fit_config": "build/orvara_61cyg/61cyg_B.ini",
               "input_manifest": "build/orvara_61cyg/manifest.json",
-              "convergence_assessment": "Chain produced; trace/stationarity and effective-sample diagnostics are evaluated in the next analysis step, not inferred from successful process exit."
+              "purpose": "Diagnostic pilot only; not a convergence-qualified final posterior.",
+              "convergence_assessment": "Trace/stationarity and effective-sample diagnostics are evaluated after chain production; do not infer convergence from successful process exit."
           }
           Path("build/orvara_61cyg/output/fit-run-report.json").write_text(json.dumps(report, indent=2) + "\n")
           print(json.dumps(report, indent=2))
