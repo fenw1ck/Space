@@ -499,3 +499,75 @@ def assemble_orvara_joint_astrometric_statistics(
         "combined": combined,
         "marginalized": marginalize_nuisance_sufficient_statistics(combined),
     }
+
+
+def covariance_from_hgca_row(row, component):
+    """Reconstruct an ORVARA HGCA 2x2 PM covariance from a FITS row.
+
+    component is 'hip' or 'hg'. Returned covariance is in mas^2/year^2,
+    suitable for the shared astrometric assembly after ORVARA PM values
+    are converted from arcsec/year to mas/year.
+    """
+    if component not in ("hip", "hg"):
+        raise ValueError("component must be 'hip' or 'hg'")
+    e_ra = float(row[f"pmra_{component}_error"])
+    e_dec = float(row[f"pmdec_{component}_error"])
+    rho = float(row[f"pmra_pmdec_{component}"])
+    if not np.all(np.isfinite([e_ra, e_dec, rho])) or e_ra <= 0 or e_dec <= 0 or abs(rho) >= 1:
+        raise ValueError("HGCA PM errors/correlation are invalid")
+    return np.array([
+        [e_ra*e_ra, rho*e_ra*e_dec],
+        [rho*e_ra*e_dec, e_dec*e_dec],
+    ])
+
+
+def orvara_rv_minus2loglike(
+    observed_rv, error_rv, model_rv, instrument_index, jitter_variance,
+    observed_relative_rv=None, error_relative_rv=None, model_relative_rv=None,
+    preserve_pinned_relative_rv_behavior=True,
+):
+    """Reproduce the pinned ORVARA RV and relative-RV contribution.
+
+    RV zero points are analytically marginalized independently by instrument.
+    jitter_variance is the linear variance (10**the corresponding ORVARA
+    log-variance parameter). ORVARA's pinned calcL assigns, rather than adds,
+    chisq_relRV inside its loop; the default preserves that exact behavior for
+    native-equivalence work. Set preserve_pinned_relative_rv_behavior=False
+    only for an explicitly separate corrected-likelihood experiment.
+    """
+    y = np.asarray(observed_rv, dtype=float)
+    e = np.asarray(error_rv, dtype=float)
+    m = np.asarray(model_rv, dtype=float)
+    inst = np.asarray(instrument_index, dtype=int)
+    jit = np.asarray(jitter_variance, dtype=float)
+    if y.ndim != 1 or e.shape != y.shape or m.shape != y.shape or inst.shape != y.shape:
+        raise ValueError("RV arrays must be equal-length vectors")
+    if not len(y) or not np.all(np.isfinite(y)) or not np.all(np.isfinite(e)) or not np.all(np.isfinite(m)):
+        raise ValueError("RV arrays must be nonempty and finite")
+    if np.any(e <= 0) or jit.ndim != 1 or not len(jit) or not np.all(np.isfinite(jit)) or np.any(jit <= 0):
+        raise ValueError("RV errors and jitter variances must be positive and finite")
+    if np.any(inst < 0) or np.any(inst >= len(jit)):
+        raise ValueError("RV instrument index is outside the jitter vector")
+    variance = e*e + jit[inst]
+    residual = y - m
+    value = float(np.sum(np.log(variance)))
+    for k in range(len(jit)):
+        mask = inst == k
+        if not np.any(mask):
+            continue
+        ivar = 1.0 / variance[mask]
+        a = float(np.sum(ivar))
+        b = float(np.sum(-2.0 * residual[mask] * ivar))
+        c = float(np.sum(residual[mask]**2 * ivar))
+        value += c - b*b/(4.0*a) + np.log(a)
+    if observed_relative_rv is not None:
+        yr = np.asarray(observed_relative_rv, dtype=float)
+        er = np.asarray(error_relative_rv, dtype=float)
+        mr = np.asarray(model_relative_rv, dtype=float)
+        if yr.ndim != 1 or er.shape != yr.shape or mr.shape != yr.shape or not len(yr):
+            raise ValueError("relative-RV arrays must be equal-length nonempty vectors")
+        if not np.all(np.isfinite(yr)) or not np.all(np.isfinite(er)) or not np.all(np.isfinite(mr)) or np.any(er <= 0):
+            raise ValueError("relative-RV inputs must be finite with positive errors")
+        terms = ((yr - mr) / er)**2
+        value += float(terms[-1] if preserve_pinned_relative_rv_behavior else np.sum(terms))
+    return value
