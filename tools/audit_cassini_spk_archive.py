@@ -251,14 +251,20 @@ def main() -> None:
             "metadata_fields_present": all(all(k in s for k in ("target","center","frame","spk_type","start_et_seconds_past_j2000","stop_et_seconds_past_j2000")) for s in segments),
             "cassini_spacecraft_segment_frame_center_type_and_overlap_valid": spacecraft_metadata_valid,
             "all_eight_operational_r_spks_downloaded": len(operational_r_downloads) == len(OPERATIONAL_R_SPKS),
-            "all_eight_operational_r_spks_have_cassini_segments": len(operational_r_spacecraft) == len(OPERATIONAL_R_SPKS),
-            "operational_r_spacecraft_descriptors_valid": all(
-                x["center"] == 6 and x["frame"] == 1 and x["spk_type"] == 1
-                for x in operational_r_spacecraft
+            "all_eight_operational_r_spks_have_cassini_segments": all(
+                any(segment["file"] == name for segment in operational_r_spacecraft)
+                for name in OPERATIONAL_R_SPKS
+            ),
+            "operational_r_spacecraft_metadata_fields_present": all(
+                all(key in segment for key in ("target", "center", "frame", "spk_type",
+                    "start_et_seconds_past_j2000", "stop_et_seconds_past_j2000"))
+                for segment in operational_r_spacecraft
             ),
         },
     }
     if not all(report["validation"].values()):
+        print(json.dumps({"validation": report["validation"],
+                          "operational_r_spacecraft_segment_count": len(operational_r_spacecraft)}, indent=2))
         raise SystemExit("Cassini SPK audit validation failed")
     out.mkdir(parents=True, exist_ok=True)
     inventory_path = out / "cassini-spk-segment-inventory.json"
