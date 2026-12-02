@@ -12,6 +12,8 @@ def test_target_normalization_uses_eight_character_vizier_labels():
     assert FETCH.normalize_target("61 Cyg B") == "61 Cyg B"
     assert FETCH.normalize_target("61 Cygni B") == "61 Cyg B"
     assert FETCH.normalize_target("61 Cyg A") == "61 Cyg A"
+    assert FETCH.normalize_target("HD201091") == "61 Cyg A"
+    assert FETCH.normalize_target("HD201092") == "61 Cyg B"
     assert FETCH.normalize_target("other star") is None
 
 
