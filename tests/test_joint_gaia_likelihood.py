@@ -204,3 +204,47 @@ def test_relative_astrometry_duplicate_exclusion_fails_closed():
     )
     with pytest.raises(ValueError, match="exactly one"):
         relative_astrometry_nuisance_statistics(**kwargs)
+
+
+def test_orvara_public_model_adapter_uses_north_through_east_pa_and_j2016_row():
+    from tools.joint_gaia_likelihood import extract_orvara_joint_model_coefficients
+
+    class Model:
+        pmra_G_B, pmdec_G_B = 0.3, -0.4
+        pmra_G, pmdec_G = -0.1, 0.2
+        pmra_H, pmdec_H = 0.01, 0.02
+        pmra_HG, pmdec_HG = -0.03, 0.04
+
+        def return_relsep(self):
+            return np.array([8.0, 9.0, 10.0])
+
+        def return_PAs(self):
+            return np.array([0.1, np.pi/2, 0.3])
+
+    result = extract_orvara_joint_model_coefficients(
+        Model(), np.array([2010.0, 2016.0, 2020.0])
+    )
+    assert result["gaia_position_row_index"] == 1
+    assert result["relative_east_au"] == pytest.approx(9.0)
+    assert result["relative_north_au"] == pytest.approx(0.0, abs=1e-12)
+    assert result["gaia_pm_a_au_per_year"] == pytest.approx([0.3, -0.4])
+    assert result["gaia_pm_b_au_per_year"] == pytest.approx([-0.1, 0.2])
+
+
+def test_joint_gaia_audit_builder_preserves_zero_cross_source_covariance():
+    from tools.joint_gaia_likelihood import build_joint_gaia_observables_from_audit
+    a = {
+        "ra": 10.0001, "dec": 20.0002, "parallax": 100.1,
+        "pmra": 1.2, "pmdec": -2.3, "covariance_5x5": np.diag([1.,2.,3.,4.,5.]),
+    }
+    b = {
+        "ra": 10.0, "dec": 20.0, "parallax": 99.9,
+        "pmra": -1.1, "pmdec": 2.2, "covariance_5x5": np.diag([2.,3.,4.,5.,6.]),
+    }
+    observed, covariance = build_joint_gaia_observables_from_audit(a, b)
+    assert observed.shape == (8,)
+    assert observed[0] == pytest.approx(0.1 * np.cos(np.deg2rad(20.0)) * 3.6e6)
+    assert observed[1] == pytest.approx(0.0002 * 3.6e6)
+    assert observed[2:4] == pytest.approx([100.1, 99.9])
+    assert covariance.shape == (8, 8)
+    assert np.linalg.eigvalsh(covariance).min() > 0
