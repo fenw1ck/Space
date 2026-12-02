@@ -19,8 +19,8 @@ PARAMS = {
     "-out.max": "10000",
 }
 QUERY_URLS = (
-    "https://vizier.idia.ac.za/viz-bin/asu-tsv",
     "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+    "https://vizier.idia.ac.za/viz-bin/asu-tsv",
 )
 STATIC_URLS = (
     "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz",
@@ -40,8 +40,12 @@ def normalize_target(value: str) -> str | None:
     aliases = {
         "61 Cyg A": "61 Cyg A",
         "61 Cygni A": "61 Cyg A",
+        "HD201091": "61 Cyg A",
+        "HD 201091": "61 Cyg A",
         "61 Cyg B": "61 Cyg B",
         "61 Cygni B": "61 Cyg B",
+        "HD201092": "61 Cyg B",
+        "HD 201092": "61 Cyg B",
     }
     return aliases.get(name)
 
