@@ -1,12 +1,14 @@
 name: Acquire 61 Cygni orbit inputs
 
+concurrency:
+  group: 61-cygni-orbit-inputs
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/61-cygni-inputs.yml"
       - "tools/fetch-61cyg-orbit-inputs.py"
-      - "tests/test_61_cyg_orbit_inputs.py"
   workflow_dispatch:
 
 permissions:
