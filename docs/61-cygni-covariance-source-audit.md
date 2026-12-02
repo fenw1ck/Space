@@ -127,8 +127,8 @@ Using that value as a diagonal cross-source covariance for each matching proper-
 
 This is a sensitivity benchmark only, not a measured 61 Cygni covariance:
 
-- Vasiliev et al.'s cluster-based model is calibrated using Gaia EDR3 stars principally in the range 13 < G < 18. Both 61 Cygni components are much brighter (G approximately 4.77 and 5.45); the study finds lower spatial covariance for brighter samples, but does not calibrate the G < 6 regime.
-- The model concerns proper-motion covariance. It does not provide the complete cross-source position, parallax, or position/proper-motion covariance blocks required for a full joint A/B covariance.
+- Vasiliev & Baumgardt's model is inferred from Gaia EDR3 globular-cluster samples. They report a reasonably consistent proper-motion covariance amplitude across their tested magnitude ranges, but do not establish its applicability to exceptionally bright G < 6 field stars such as 61 Cygni or to this mixed 5p/6p source pair.
+- The model concerns spatial covariance of proper-motion systematics in cluster samples. Treating its value as the cross-covariance of this individual field-star pair is itself a sensitivity assumption. It does not provide the complete cross-source position, parallax, or position/proper-motion covariance blocks required for a full joint A/B covariance.
 - Component A has a six-parameter Gaia solution (`astrometric_params_solved = 95`), while B has a five-parameter solution (`astrometric_params_solved = 31`). The cluster benchmark is not a matched calibration for this mixed solution pair.
 
 Use the zero-covariance baseline and scaled versions of this benchmark as sensitivity cases, with positive-semidefinite checks on the complete joint matrix. Do not insert the full benchmark as the measured covariance or change the optimizer baseline until the source/magnitude applicability has been assessed.
