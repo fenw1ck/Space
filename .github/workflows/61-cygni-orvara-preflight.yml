@@ -53,13 +53,20 @@ jobs:
           python tools/validate_61cyg_orvara_preflight.py \
             --config build/orvara_61cyg/61cyg_B.ini \
             --output-dir build/orvara_61cyg
-      - name: Upload deterministic preflight report and inputs
+      - name: Reconstruct a bounded joint maximum-likelihood solution (no sampler)
+        run: |
+          python tools/optimize_61cyg_orvara_likelihood.py \
+            --config build/orvara_61cyg/61cyg_B.ini \
+            --output-dir build/orvara_61cyg \
+            --starts 5
+      - name: Upload deterministic preflight and optimization reports
         uses: actions/upload-artifact@v4
         with:
           name: 61-cygni-published-orbit-preflight
           path: |
             build/orvara_61cyg/published-orbit-preflight.json
             build/orvara_61cyg/likelihood-validation.json
+            build/orvara_61cyg/deterministic-likelihood-optimization.json
             build/orvara_61cyg/manifest.json
             build/orvara_61cyg/61cyg_B.ini
             build/orvara_61cyg/relative_astrometry_A_relative_to_B.txt
