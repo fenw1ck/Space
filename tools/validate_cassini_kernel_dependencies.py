@@ -298,10 +298,13 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     )
     sclk_ticks = 0.5 * (sample_start + sample_stop)
     sample_et = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
-    et_from_sclk = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
-    # The sample is selected in encoded SCLK, directly from CKCOV's SCLK window.
-    # The sample is in continuous INTERVAL coverage; use zero tolerance.
-    # A 1e9-tick tolerance would span many days and can select unrelated data.
+    roundtrip_ticks = float(spice.sce2c(CASSINI_SCLK_ID, sample_et))
+    roundtrip_et = float(spice.sct2e(CASSINI_SCLK_ID, roundtrip_ticks))
+    sclk_roundtrip_error = roundtrip_et - sample_et
+    # The CKGP query uses the original SCLK coverage midpoint, not the
+    # potentially shifted ET->SCLK round-trip value.
+    # INTERVAL coverage supports a zero-tolerance query; a 1e9-tick tolerance
+    # would span many days and can select unrelated data.
     ck_result = spice.ckgp(
         CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 0.0, "J2000"
     )
@@ -359,7 +362,8 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "profile": profile_name,
             "selected_sample_et": sample_et,
             "selected_sample_sclk_ticks": sclk_ticks,
-            "sclk_roundtrip_et": et_from_sclk,
+            "et_to_sclk_roundtrip_ticks": roundtrip_ticks,
+            "sclk_roundtrip_error_seconds": sclk_roundtrip_error,
             "coverage_interval_count": len(spacecraft_intervals),
             "coverage_intervals_et": spacecraft_intervals,
             "daf_segments_for_spacecraft_object": sum(
@@ -473,7 +477,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "sclk_id": CASSINI_SCLK_ID,
             "sample_et": sample_et,
             "sample_sclk_ticks": sclk_ticks,
-            "sclk_roundtrip_error_seconds": et_from_sclk - sample_et,
+            "sclk_roundtrip_error_seconds": sclk_roundtrip_error,
             "ckgp_found": bool(found),
             "ckgp_output_sclk_ticks": float(clkout),
             "ckgp_rotation_metrics": ck_rotation_metrics,
@@ -499,7 +503,10 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
         ),
         "saturn_radii_are_positive": bool(np.all(np.asarray(saturn_radii) > 0)),
         "cassini_spacecraft_ck_coverage_exists": bool(spacecraft_intervals),
-        "sclk_roundtrip_within_10ms": abs(et_from_sclk - sample_et) < 0.01,
+        "sample_sclk_within_ck_coverage": any(
+            start <= sclk_ticks <= stop for start, stop in spacecraft_sclk_intervals
+        ),
+        "sclk_to_et_conversion_finite": math.isfinite(sample_et),
         "ckgp_returns_spacecraft_attitude": bool(found),
         "ckgp_rotation_is_orthonormal": (
             ck_rotation_metrics["orthogonality_error_frobenius"] < 1e-10
