@@ -1,0 +1,96 @@
+name: Reproduce 61 Cygni B orbit with orvara
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/prepare_61cyg_orvara_inputs.py"
+      - "tests/test_61_cyg_orvara_prep.py"
+      - ".github/workflows/61-cygni-orvara-fit.yml"
+      - "data/61-cygni-relative-astrometry.json"
+      - "data/61-cygni-rv-full.json"
+      - "data/61-cygni-hgca-fits-validation.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Retrieve pinned orvara source and official HGCA FITS distribution
+        uses: actions/checkout@v4
+        with:
+          repository: t-brandt/orvara
+          ref: 764dae85c90c030431ebf5c722ce32e3729b28ba
+          path: .orvara-upstream
+      - name: Install FITS and orvara dependencies
+        run: |
+          python -m pip install "astropy>=6,<8"
+          python -m pip install "htof @ git+https://github.com/gmbrandt/HTOF@1.2.1"
+          python -m pip install -e ".orvara-upstream[ test ]"
+      - name: Stage the HGCA EDR3 FITS input
+        run: cp .orvara-upstream/HGCA_vEDR3.fits HGCA_vEDR3.fits
+      - name: Prepare B-primary RV, relative astrometry, and documented priors
+        run: python tools/prepare_61cyg_orvara_inputs.py
+      - name: Validate configuration before sampling
+        run: orvara-config --check build/orvara_61cyg/61cyg_B.ini
+      - name: Run first-pass parallel-tempering MCMC
+        run: |
+          mkdir -p build/orvara_61cyg/output
+          fit_orbit --output-dir build/orvara_61cyg/output build/orvara_61cyg/61cyg_B.ini
+      - name: Validate chain and save sampler metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astropy.io import fits
+
+          out = Path("build/orvara_61cyg/output")
+          chains = sorted(out.glob("*_chain*.fits"))
+          if not chains:
+              raise SystemExit("orvara completed without a chain FITS output")
+          path = chains[-1]
+          with fits.open(path, memmap=False) as hdus:
+              if len(hdus) < 2 or hdus[1].data is None:
+                  raise SystemExit("orvara chain FITS has no posterior table")
+              data = hdus[1].data
+              names = list(data.names)
+              required = {"lnp", "mpri", "msec0", "sau0", "esino0", "ecoso0", "inc0", "asc0", "lam0"}
+              if not required.issubset(names):
+                  raise SystemExit(f"chain missing required posterior columns: {sorted(required - set(names))}")
+              shape = list(data["lnp"].shape)
+          report = {
+              "chain_file": path.name,
+              "chain_sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest(),
+              "chain_bytes": path.stat().st_size,
+              "posterior_columns": names,
+              "log_posterior_shape": shape,
+              "sampler": {
+                  "ntemps": 30, "nwalkers": 100, "nstep": 500000,
+                  "thin": 50, "burnin_steps": 5000, "nthreads": 1,
+                  "use_epoch_astrometry": False, "jit_per_inst": True
+              },
+              "fit_config": "build/orvara_61cyg/61cyg_B.ini",
+              "input_manifest": "build/orvara_61cyg/manifest.json",
+              "convergence_assessment": "Chain produced; trace/stationarity and effective-sample diagnostics are evaluated in the next analysis step, not inferred from successful process exit."
+          }
+          Path("build/orvara_61cyg/output/fit-run-report.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Upload complete reproducibility bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: 61-cygni-orvara-first-pass
+          path: |
+            build/orvara_61cyg/
+            build/orvara_61cyg/output/
+            HGCA_vEDR3.fits
+          if-no-files-found: error
+          retention-days: 90
