@@ -397,18 +397,1657 @@
     },
     "epoch_matched_spectroscopy": {
       "source": "https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
+      "source_used": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000",
       "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
       "epoch_window_jd": [
         2456860.0,
         2457900.0
       ],
       "source_rows": {
-        "61_Cyg_A": 0,
-        "61_Cyg_B": 0
+        "61_Cyg_A": 246,
+        "61_Cyg_B": 203
       },
-      "status": "external_epoch_spectroscopy_unavailable",
-      "retrieval_errors": [],
-      "caution": "The 2025 catalogue and its Table 3 schema are confirmed, but the table data could not be retrieved from the public mirrors during this run. The 61 Cyg B Gaia mean and the A/B differential RV check remain the only current epoch-averaged comparison."
+      "rows_by_instrument": {
+        "APF": 189,
+        "HIRES-post": 14
+      },
+      "first_jd": 2456894.994,
+      "last_jd": 2457893.812,
+      "published_instrument_zero_points_m_s": {
+        "NEID": 752.93,
+        "HIRES-post": 712.32,
+        "APF": 729.62,
+        "Hamilton": 666.86
+      },
+      "epoch_rows_with_orbit_predictions": [
+        {
+          "jd": 2456894.994,
+          "year": 2014.647485284052,
+          "instrument": "APF",
+          "published_rv_m_s": 0.87,
+          "published_formal_error_m_s": 2.47,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.719875539682458
+        },
+        {
+          "jd": 2456896.034,
+          "year": 2014.6503326488705,
+          "instrument": "APF",
+          "published_rv_m_s": -2.76,
+          "published_formal_error_m_s": 2.77,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.719886381542008
+        },
+        {
+          "jd": 2456905.803,
+          "year": 2014.6770787132098,
+          "instrument": "APF",
+          "published_rv_m_s": -1.92,
+          "published_formal_error_m_s": 1.74,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7199882129265729
+        },
+        {
+          "jd": 2456906.857,
+          "year": 2014.6799644079395,
+          "instrument": "APF",
+          "published_rv_m_s": -6.2,
+          "published_formal_error_m_s": 1.81,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7199991987647893
+        },
+        {
+          "jd": 2456915.838,
+          "year": 2014.704553045859,
+          "instrument": "APF",
+          "published_rv_m_s": -9.9,
+          "published_formal_error_m_s": 1.97,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7200927999113442
+        },
+        {
+          "jd": 2456941.698,
+          "year": 2014.7753538672139,
+          "instrument": "APF",
+          "published_rv_m_s": -6.82,
+          "published_formal_error_m_s": 2.24,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7203622383729542
+        },
+        {
+          "jd": 2457125.0,
+          "year": 2015.2772073921972,
+          "instrument": "APF",
+          "published_rv_m_s": 1.3,
+          "published_formal_error_m_s": 2.71,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222687750859361
+        },
+        {
+          "jd": 2457125.001,
+          "year": 2015.2772101300484,
+          "instrument": "APF",
+          "published_rv_m_s": -1.94,
+          "published_formal_error_m_s": 2.71,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222687854711968
+        },
+        {
+          "jd": 2457125.003,
+          "year": 2015.2772156057495,
+          "instrument": "APF",
+          "published_rv_m_s": 1.96,
+          "published_formal_error_m_s": 2.69,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222688062417121
+        },
+        {
+          "jd": 2457125.966,
+          "year": 2015.2798521560576,
+          "instrument": "APF",
+          "published_rv_m_s": 4.31,
+          "published_formal_error_m_s": 2.56,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222788071653741
+        },
+        {
+          "jd": 2457125.967,
+          "year": 2015.2798548939088,
+          "instrument": "APF",
+          "published_rv_m_s": 1.85,
+          "published_formal_error_m_s": 3.31,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222788175504679
+        },
+        {
+          "jd": 2457125.968,
+          "year": 2015.2798576317587,
+          "instrument": "APF",
+          "published_rv_m_s": 0.23,
+          "published_formal_error_m_s": 3.19,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7222788279355565
+        },
+        {
+          "jd": 2457130.992,
+          "year": 2015.293612594114,
+          "instrument": "APF",
+          "published_rv_m_s": 5.28,
+          "published_formal_error_m_s": 2.67,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223310004608786
+        },
+        {
+          "jd": 2457130.996,
+          "year": 2015.2936235455163,
+          "instrument": "APF",
+          "published_rv_m_s": 1.12,
+          "published_formal_error_m_s": 2.6,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223310419977768
+        },
+        {
+          "jd": 2457130.998,
+          "year": 2015.2936290212187,
+          "instrument": "APF",
+          "published_rv_m_s": 4.22,
+          "published_formal_error_m_s": 2.7,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223310627662298
+        },
+        {
+          "jd": 2457133.97,
+          "year": 2015.3017659137583,
+          "instrument": "APF",
+          "published_rv_m_s": 5.4,
+          "published_formal_error_m_s": 2.93,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223619239203425
+        },
+        {
+          "jd": 2457133.972,
+          "year": 2015.3017713894594,
+          "instrument": "APF",
+          "published_rv_m_s": 1.64,
+          "published_formal_error_m_s": 2.65,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223619446877656
+        },
+        {
+          "jd": 2457133.974,
+          "year": 2015.3017768651607,
+          "instrument": "APF",
+          "published_rv_m_s": 1.67,
+          "published_formal_error_m_s": 2.99,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7223619654551874
+        },
+        {
+          "jd": 2457138.944,
+          "year": 2015.3153839835732,
+          "instrument": "APF",
+          "published_rv_m_s": 2.41,
+          "published_formal_error_m_s": 2.45,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7224135703724073
+        },
+        {
+          "jd": 2457143.957,
+          "year": 2015.3291088295687,
+          "instrument": "APF",
+          "published_rv_m_s": -3.84,
+          "published_formal_error_m_s": 3.08,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.72246561745725
+        },
+        {
+          "jd": 2457143.959,
+          "year": 2015.3291143052697,
+          "instrument": "APF",
+          "published_rv_m_s": -7.97,
+          "published_formal_error_m_s": 2.71,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7224656382212292
+        },
+        {
+          "jd": 2457151.872,
+          "year": 2015.350778918549,
+          "instrument": "APF",
+          "published_rv_m_s": -4.79,
+          "published_formal_error_m_s": 2.25,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7225477855133671
+        },
+        {
+          "jd": 2457153.898,
+          "year": 2015.3563258042439,
+          "instrument": "APF",
+          "published_rv_m_s": -4.6,
+          "published_formal_error_m_s": 2.88,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.722568816308407
+        },
+        {
+          "jd": 2457153.899,
+          "year": 2015.356328542095,
+          "instrument": "APF",
+          "published_rv_m_s": -4.8,
+          "published_formal_error_m_s": 2.66,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7225688266886855
+        },
+        {
+          "jd": 2457153.901,
+          "year": 2015.3563340177961,
+          "instrument": "APF",
+          "published_rv_m_s": -4.88,
+          "published_formal_error_m_s": 2.77,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.722568847449238
+        },
+        {
+          "jd": 2457158.853,
+          "year": 2015.3698918548941,
+          "instrument": "APF",
+          "published_rv_m_s": -3.74,
+          "published_formal_error_m_s": 2.16,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7226202484652328
+        },
+        {
+          "jd": 2457165.803,
+          "year": 2015.388919917864,
+          "instrument": "APF",
+          "published_rv_m_s": 2.62,
+          "published_formal_error_m_s": 3.21,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7226923812924947
+        },
+        {
+          "jd": 2457165.805,
+          "year": 2015.3889253935665,
+          "instrument": "APF",
+          "published_rv_m_s": -2.5,
+          "published_formal_error_m_s": 2.96,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7226924020489475
+        },
+        {
+          "jd": 2457165.807,
+          "year": 2015.3889308692676,
+          "instrument": "APF",
+          "published_rv_m_s": 1.94,
+          "published_formal_error_m_s": 2.97,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7226924228053958
+        },
+        {
+          "jd": 2457168.918,
+          "year": 2015.3974483230666,
+          "instrument": "APF",
+          "published_rv_m_s": 0.73,
+          "published_formal_error_m_s": 2.12,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7227247086276947
+        },
+        {
+          "jd": 2457168.919,
+          "year": 2015.3974510609178,
+          "instrument": "APF",
+          "published_rv_m_s": 0.42,
+          "published_formal_error_m_s": 2.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7227247190053844
+        },
+        {
+          "jd": 2457168.921,
+          "year": 2015.397456536619,
+          "instrument": "APF",
+          "published_rv_m_s": 2.95,
+          "published_formal_error_m_s": 2.05,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7227247397607591
+        },
+        {
+          "jd": 2457178.784,
+          "year": 2015.4244599589322,
+          "instrument": "APF",
+          "published_rv_m_s": -0.36,
+          "published_formal_error_m_s": 2.62,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.722827086513034
+        },
+        {
+          "jd": 2457178.786,
+          "year": 2015.4244654346335,
+          "instrument": "APF",
+          "published_rv_m_s": -2.08,
+          "published_formal_error_m_s": 2.85,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7228271072650088
+        },
+        {
+          "jd": 2457178.787,
+          "year": 2015.4244681724847,
+          "instrument": "APF",
+          "published_rv_m_s": 1.09,
+          "published_formal_error_m_s": 3.0,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7228271176409976
+        },
+        {
+          "jd": 2457188.987,
+          "year": 2015.4523942505139,
+          "instrument": "APF",
+          "published_rv_m_s": -1.46,
+          "published_formal_error_m_s": 2.75,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7229329437497517
+        },
+        {
+          "jd": 2457188.989,
+          "year": 2015.4523997262152,
+          "instrument": "APF",
+          "published_rv_m_s": -4.28,
+          "published_formal_error_m_s": 3.32,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7229329644982097
+        },
+        {
+          "jd": 2457202.952,
+          "year": 2015.490628336756,
+          "instrument": "APF",
+          "published_rv_m_s": -6.43,
+          "published_formal_error_m_s": 2.04,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230778030687643
+        },
+        {
+          "jd": 2457202.967,
+          "year": 2015.490669404518,
+          "instrument": "APF",
+          "published_rv_m_s": -3.43,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230779586461022
+        },
+        {
+          "jd": 2457202.968,
+          "year": 2015.4906721423679,
+          "instrument": "APF",
+          "published_rv_m_s": -4.43,
+          "published_formal_error_m_s": 2.51,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230779690179202
+        },
+        {
+          "jd": 2457202.97,
+          "year": 2015.4906776180703,
+          "instrument": "APF",
+          "published_rv_m_s": -9.48,
+          "published_formal_error_m_s": 2.74,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230779897615658
+        },
+        {
+          "jd": 2457203.126,
+          "year": 2015.4911047227931,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 15.79,
+          "published_formal_error_m_s": 1.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230796077634859
+        },
+        {
+          "jd": 2457204.125,
+          "year": 2015.493839835729,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 16.37,
+          "published_formal_error_m_s": 1.07,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230899690994633
+        },
+        {
+          "jd": 2457204.997,
+          "year": 2015.4962272416153,
+          "instrument": "APF",
+          "published_rv_m_s": 0.82,
+          "published_formal_error_m_s": 2.34,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230990130880222
+        },
+        {
+          "jd": 2457204.998,
+          "year": 2015.4962299794665,
+          "instrument": "APF",
+          "published_rv_m_s": -4.38,
+          "published_formal_error_m_s": 2.42,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230990234594956
+        },
+        {
+          "jd": 2457205.0,
+          "year": 2015.4962354551676,
+          "instrument": "APF",
+          "published_rv_m_s": -5.24,
+          "published_formal_error_m_s": 2.38,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7230990442024358
+        },
+        {
+          "jd": 2457207.982,
+          "year": 2015.5043997262144,
+          "instrument": "APF",
+          "published_rv_m_s": -4.57,
+          "published_formal_error_m_s": 2.19,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231299711625907
+        },
+        {
+          "jd": 2457207.983,
+          "year": 2015.5044024640658,
+          "instrument": "APF",
+          "published_rv_m_s": -3.28,
+          "published_formal_error_m_s": 2.5,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723129981533549
+        },
+        {
+          "jd": 2457207.985,
+          "year": 2015.504407939767,
+          "instrument": "APF",
+          "published_rv_m_s": -3.04,
+          "published_formal_error_m_s": 2.41,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231300022754612
+        },
+        {
+          "jd": 2457208.982,
+          "year": 2015.5071375770017,
+          "instrument": "APF",
+          "published_rv_m_s": -0.15,
+          "published_formal_error_m_s": 3.21,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231403420335791
+        },
+        {
+          "jd": 2457208.983,
+          "year": 2015.507140314853,
+          "instrument": "APF",
+          "published_rv_m_s": -1.02,
+          "published_formal_error_m_s": 3.87,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231403524043654
+        },
+        {
+          "jd": 2457211.982,
+          "year": 2015.5153511293631,
+          "instrument": "APF",
+          "published_rv_m_s": 5.31,
+          "published_formal_error_m_s": 2.63,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231714536128715
+        },
+        {
+          "jd": 2457211.984,
+          "year": 2015.5153566050656,
+          "instrument": "APF",
+          "published_rv_m_s": -0.78,
+          "published_formal_error_m_s": 2.9,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231714743534108
+        },
+        {
+          "jd": 2457211.984,
+          "year": 2015.5153566050656,
+          "instrument": "APF",
+          "published_rv_m_s": 3.99,
+          "published_formal_error_m_s": 2.89,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7231714743534108
+        },
+        {
+          "jd": 2457217.943,
+          "year": 2015.5316714579055,
+          "instrument": "APF",
+          "published_rv_m_s": -1.41,
+          "published_formal_error_m_s": 2.98,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7232332677197952
+        },
+        {
+          "jd": 2457217.944,
+          "year": 2015.5316741957568,
+          "instrument": "APF",
+          "published_rv_m_s": -1.21,
+          "published_formal_error_m_s": 2.74,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723233278089038
+        },
+        {
+          "jd": 2457217.945,
+          "year": 2015.5316769336066,
+          "instrument": "APF",
+          "published_rv_m_s": -4.57,
+          "published_formal_error_m_s": 2.86,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7232332884582755
+        },
+        {
+          "jd": 2457218.95,
+          "year": 2015.5344284736486,
+          "instrument": "APF",
+          "published_rv_m_s": 3.31,
+          "published_formal_error_m_s": 3.98,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7232437094582526
+        },
+        {
+          "jd": 2457227.894,
+          "year": 2015.558915811088,
+          "instrument": "APF",
+          "published_rv_m_s": 0.32,
+          "published_formal_error_m_s": 2.9,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233364435092315
+        },
+        {
+          "jd": 2457227.895,
+          "year": 2015.5589185489391,
+          "instrument": "APF",
+          "published_rv_m_s": 0.86,
+          "published_formal_error_m_s": 2.88,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233364538767597
+        },
+        {
+          "jd": 2457227.896,
+          "year": 2015.5589212867903,
+          "instrument": "APF",
+          "published_rv_m_s": 2.02,
+          "published_formal_error_m_s": 2.82,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233364642442882
+        },
+        {
+          "jd": 2457229.92,
+          "year": 2015.5644626967828,
+          "instrument": "APF",
+          "published_rv_m_s": -0.48,
+          "published_formal_error_m_s": 2.61,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233574477653502
+        },
+        {
+          "jd": 2457229.921,
+          "year": 2015.564465434634,
+          "instrument": "APF",
+          "published_rv_m_s": -2.92,
+          "published_formal_error_m_s": 2.38,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233574581325304
+        },
+        {
+          "jd": 2457229.922,
+          "year": 2015.564468172484,
+          "instrument": "APF",
+          "published_rv_m_s": -0.36,
+          "published_formal_error_m_s": 2.28,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233574684997043
+        },
+        {
+          "jd": 2457232.899,
+          "year": 2015.5726187542784,
+          "instrument": "APF",
+          "published_rv_m_s": 0.87,
+          "published_formal_error_m_s": 2.35,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233883308242876
+        },
+        {
+          "jd": 2457232.9,
+          "year": 2015.5726214921285,
+          "instrument": "APF",
+          "published_rv_m_s": 2.76,
+          "published_formal_error_m_s": 3.11,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233883411909494
+        },
+        {
+          "jd": 2457232.901,
+          "year": 2015.5726242299797,
+          "instrument": "APF",
+          "published_rv_m_s": -3.4,
+          "published_formal_error_m_s": 2.76,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233883515576159
+        },
+        {
+          "jd": 2457232.937,
+          "year": 2015.5727227926077,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 15.12,
+          "published_formal_error_m_s": 1.08,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7233887247574254
+        },
+        {
+          "jd": 2457238.903,
+          "year": 2015.5890568104037,
+          "instrument": "APF",
+          "published_rv_m_s": -2.39,
+          "published_formal_error_m_s": 2.74,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7234505691757049
+        },
+        {
+          "jd": 2457238.904,
+          "year": 2015.589059548255,
+          "instrument": "APF",
+          "published_rv_m_s": -5.31,
+          "published_formal_error_m_s": 2.8,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7234505795413373
+        },
+        {
+          "jd": 2457238.906,
+          "year": 2015.589065023956,
+          "instrument": "APF",
+          "published_rv_m_s": 0.31,
+          "published_formal_error_m_s": 2.64,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7234506002725964
+        },
+        {
+          "jd": 2457245.779,
+          "year": 2015.6078822724164,
+          "instrument": "APF",
+          "published_rv_m_s": 7.14,
+          "published_formal_error_m_s": 2.22,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235218391812632
+        },
+        {
+          "jd": 2457247.828,
+          "year": 2015.6134921286796,
+          "instrument": "APF",
+          "published_rv_m_s": 1.79,
+          "published_formal_error_m_s": 2.51,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235430755706227
+        },
+        {
+          "jd": 2457247.829,
+          "year": 2015.6134948665294,
+          "instrument": "APF",
+          "published_rv_m_s": 5.76,
+          "published_formal_error_m_s": 2.79,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235430859347131
+        },
+        {
+          "jd": 2457247.831,
+          "year": 2015.6135003422307,
+          "instrument": "APF",
+          "published_rv_m_s": 1.9,
+          "published_formal_error_m_s": 2.98,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235431066628981
+        },
+        {
+          "jd": 2457249.852,
+          "year": 2015.619033538672,
+          "instrument": "APF",
+          "published_rv_m_s": 0.95,
+          "published_formal_error_m_s": 3.49,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235640521433557
+        },
+        {
+          "jd": 2457252.847,
+          "year": 2015.6272334017797,
+          "instrument": "APF",
+          "published_rv_m_s": -5.39,
+          "published_formal_error_m_s": 2.81,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235950907873949
+        },
+        {
+          "jd": 2457252.848,
+          "year": 2015.6272361396311,
+          "instrument": "APF",
+          "published_rv_m_s": -4.89,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235951011506256
+        },
+        {
+          "jd": 2457252.849,
+          "year": 2015.627238877481,
+          "instrument": "APF",
+          "published_rv_m_s": -4.95,
+          "published_formal_error_m_s": 2.67,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7235951115138516
+        },
+        {
+          "jd": 2457256.811,
+          "year": 2015.6380862423005,
+          "instrument": "APF",
+          "published_rv_m_s": -1.56,
+          "published_formal_error_m_s": 3.2,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236361692752138
+        },
+        {
+          "jd": 2457256.812,
+          "year": 2015.6380889801503,
+          "instrument": "APF",
+          "published_rv_m_s": -3.93,
+          "published_formal_error_m_s": 3.65,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236361796377567
+        },
+        {
+          "jd": 2457256.813,
+          "year": 2015.6380917180015,
+          "instrument": "APF",
+          "published_rv_m_s": -3.46,
+          "published_formal_error_m_s": 3.02,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723636190000305
+        },
+        {
+          "jd": 2457258.778,
+          "year": 2015.6434715947978,
+          "instrument": "APF",
+          "published_rv_m_s": -4.04,
+          "published_formal_error_m_s": 2.96,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236565520712891
+        },
+        {
+          "jd": 2457258.779,
+          "year": 2015.6434743326492,
+          "instrument": "APF",
+          "published_rv_m_s": -2.11,
+          "published_formal_error_m_s": 2.57,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236565624334986
+        },
+        {
+          "jd": 2457258.78,
+          "year": 2015.643477070499,
+          "instrument": "APF",
+          "published_rv_m_s": -2.86,
+          "published_formal_error_m_s": 2.88,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723656572795703
+        },
+        {
+          "jd": 2457260.812,
+          "year": 2015.6490403832988,
+          "instrument": "APF",
+          "published_rv_m_s": -0.96,
+          "published_formal_error_m_s": 2.33,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236776284459451
+        },
+        {
+          "jd": 2457260.813,
+          "year": 2015.64904312115,
+          "instrument": "APF",
+          "published_rv_m_s": 1.79,
+          "published_formal_error_m_s": 2.7,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236776388078041
+        },
+        {
+          "jd": 2457260.814,
+          "year": 2015.6490458590001,
+          "instrument": "APF",
+          "published_rv_m_s": 0.43,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236776491696578
+        },
+        {
+          "jd": 2457262.811,
+          "year": 2015.654513347023,
+          "instrument": "APF",
+          "published_rv_m_s": 2.77,
+          "published_formal_error_m_s": 2.56,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236983414553196
+        },
+        {
+          "jd": 2457262.812,
+          "year": 2015.6545160848732,
+          "instrument": "APF",
+          "published_rv_m_s": -0.1,
+          "published_formal_error_m_s": 2.77,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.72369835181683
+        },
+        {
+          "jd": 2457262.814,
+          "year": 2015.6545215605743,
+          "instrument": "APF",
+          "published_rv_m_s": 1.19,
+          "published_formal_error_m_s": 2.62,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7236983725398544
+        },
+        {
+          "jd": 2457265.825,
+          "year": 2015.6627652292955,
+          "instrument": "APF",
+          "published_rv_m_s": 0.88,
+          "published_formal_error_m_s": 2.44,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237295702746255
+        },
+        {
+          "jd": 2457265.826,
+          "year": 2015.6627679671456,
+          "instrument": "APF",
+          "published_rv_m_s": 1.38,
+          "published_formal_error_m_s": 2.32,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237295806356165
+        },
+        {
+          "jd": 2457265.828,
+          "year": 2015.662773442848,
+          "instrument": "APF",
+          "published_rv_m_s": 4.25,
+          "published_formal_error_m_s": 2.62,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237296013576079
+        },
+        {
+          "jd": 2457267.803,
+          "year": 2015.6681806981514,
+          "instrument": "APF",
+          "published_rv_m_s": 7.92,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237500639847361
+        },
+        {
+          "jd": 2457267.804,
+          "year": 2015.6681834360027,
+          "instrument": "APF",
+          "published_rv_m_s": 4.1,
+          "published_formal_error_m_s": 2.52,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237500743453917
+        },
+        {
+          "jd": 2457267.805,
+          "year": 2015.6681861738539,
+          "instrument": "APF",
+          "published_rv_m_s": 4.61,
+          "published_formal_error_m_s": 2.54,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237500847060471
+        },
+        {
+          "jd": 2457269.65,
+          "year": 2015.6732375085555,
+          "instrument": "APF",
+          "published_rv_m_s": -2.14,
+          "published_formal_error_m_s": 2.84,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.72376919981865
+        },
+        {
+          "jd": 2457269.651,
+          "year": 2015.6732402464067,
+          "instrument": "APF",
+          "published_rv_m_s": -1.56,
+          "published_formal_error_m_s": 2.7,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237692101789873
+        },
+        {
+          "jd": 2457269.652,
+          "year": 2015.6732429842568,
+          "instrument": "APF",
+          "published_rv_m_s": -1.83,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237692205393197
+        },
+        {
+          "jd": 2457271.734,
+          "year": 2015.6789431895966,
+          "instrument": "APF",
+          "published_rv_m_s": 0.25,
+          "published_formal_error_m_s": 2.53,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723790790384541
+        },
+        {
+          "jd": 2457271.735,
+          "year": 2015.6789459274466,
+          "instrument": "APF",
+          "published_rv_m_s": -4.96,
+          "published_formal_error_m_s": 2.47,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7237908007445149
+        },
+        {
+          "jd": 2457271.736,
+          "year": 2015.6789486652979,
+          "instrument": "APF",
+          "published_rv_m_s": -1.0,
+          "published_formal_error_m_s": 2.63,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.723790811104493
+        },
+        {
+          "jd": 2457274.643,
+          "year": 2015.6869075975364,
+          "instrument": "APF",
+          "published_rv_m_s": -0.73,
+          "published_formal_error_m_s": 2.78,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238209268289887
+        },
+        {
+          "jd": 2457274.65,
+          "year": 2015.686926762491,
+          "instrument": "APF",
+          "published_rv_m_s": 0.67,
+          "published_formal_error_m_s": 2.55,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238209993453144
+        },
+        {
+          "jd": 2457274.651,
+          "year": 2015.6869295003423,
+          "instrument": "APF",
+          "published_rv_m_s": -2.08,
+          "published_formal_error_m_s": 2.68,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238210097047914
+        },
+        {
+          "jd": 2457274.653,
+          "year": 2015.6869349760436,
+          "instrument": "APF",
+          "published_rv_m_s": -1.11,
+          "published_formal_error_m_s": 2.69,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238210304237385
+        },
+        {
+          "jd": 2457276.682,
+          "year": 2015.692490075291,
+          "instrument": "APF",
+          "published_rv_m_s": -1.55,
+          "published_formal_error_m_s": 2.69,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238420494428043
+        },
+        {
+          "jd": 2457276.683,
+          "year": 2015.6924928131423,
+          "instrument": "APF",
+          "published_rv_m_s": 2.39,
+          "published_formal_error_m_s": 2.68,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7238420598019311
+        },
+        {
+          "jd": 2457283.673,
+          "year": 2015.7116303901437,
+          "instrument": "APF",
+          "published_rv_m_s": 6.87,
+          "published_formal_error_m_s": 3.56,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239144658783792
+        },
+        {
+          "jd": 2457283.674,
+          "year": 2015.711633127995,
+          "instrument": "APF",
+          "published_rv_m_s": 7.63,
+          "published_formal_error_m_s": 3.6,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239144762363021
+        },
+        {
+          "jd": 2457283.675,
+          "year": 2015.7116358658448,
+          "instrument": "APF",
+          "published_rv_m_s": 4.21,
+          "published_formal_error_m_s": 3.46,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239144865942202
+        },
+        {
+          "jd": 2457286.63,
+          "year": 2015.719726214921,
+          "instrument": "APF",
+          "published_rv_m_s": 3.07,
+          "published_formal_error_m_s": 2.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239450934991712
+        },
+        {
+          "jd": 2457290.652,
+          "year": 2015.7307378507865,
+          "instrument": "APF",
+          "published_rv_m_s": 3.04,
+          "published_formal_error_m_s": 2.6,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239867496188946
+        },
+        {
+          "jd": 2457290.654,
+          "year": 2015.730743326489,
+          "instrument": "APF",
+          "published_rv_m_s": -0.67,
+          "published_formal_error_m_s": 2.84,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239867703323373
+        },
+        {
+          "jd": 2457290.655,
+          "year": 2015.730746064339,
+          "instrument": "APF",
+          "published_rv_m_s": -1.61,
+          "published_formal_error_m_s": 2.8,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7239867806890534
+        },
+        {
+          "jd": 2457305.605,
+          "year": 2015.771676933607,
+          "instrument": "APF",
+          "published_rv_m_s": 6.42,
+          "published_formal_error_m_s": 3.24,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.724141594405572
+        },
+        {
+          "jd": 2457308.606,
+          "year": 2015.7798932238197,
+          "instrument": "APF",
+          "published_rv_m_s": -4.09,
+          "published_formal_error_m_s": 3.42,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7241726664220121
+        },
+        {
+          "jd": 2457308.607,
+          "year": 2015.7798959616696,
+          "instrument": "APF",
+          "published_rv_m_s": 0.32,
+          "published_formal_error_m_s": 3.26,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7241726767756378
+        },
+        {
+          "jd": 2457308.608,
+          "year": 2015.7798986995208,
+          "instrument": "APF",
+          "published_rv_m_s": 2.78,
+          "published_formal_error_m_s": 3.28,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7241726871292686
+        },
+        {
+          "jd": 2457311.599,
+          "year": 2015.788087611225,
+          "instrument": "APF",
+          "published_rv_m_s": -0.73,
+          "published_formal_error_m_s": 2.12,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242036540633608
+        },
+        {
+          "jd": 2457311.601,
+          "year": 2015.7880930869262,
+          "instrument": "APF",
+          "published_rv_m_s": -2.38,
+          "published_formal_error_m_s": 2.87,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242036747695871
+        },
+        {
+          "jd": 2457311.602,
+          "year": 2015.7880958247774,
+          "instrument": "APF",
+          "published_rv_m_s": -0.83,
+          "published_formal_error_m_s": 2.72,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242036851227023
+        },
+        {
+          "jd": 2457311.603,
+          "year": 2015.7880985626286,
+          "instrument": "APF",
+          "published_rv_m_s": 3.18,
+          "published_formal_error_m_s": 2.69,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242036954758174
+        },
+        {
+          "jd": 2457318.654,
+          "year": 2015.8074031485287,
+          "instrument": "APF",
+          "published_rv_m_s": 4.98,
+          "published_formal_error_m_s": 2.87,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.724276690999651
+        },
+        {
+          "jd": 2457318.655,
+          "year": 2015.8074058863785,
+          "instrument": "APF",
+          "published_rv_m_s": 5.52,
+          "published_formal_error_m_s": 3.1,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242767013515475
+        },
+        {
+          "jd": 2457318.656,
+          "year": 2015.8074086242298,
+          "instrument": "APF",
+          "published_rv_m_s": 9.23,
+          "published_formal_error_m_s": 3.2,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7242767117034491
+        },
+        {
+          "jd": 2457321.631,
+          "year": 2015.8155537303219,
+          "instrument": "APF",
+          "published_rv_m_s": 1.03,
+          "published_formal_error_m_s": 3.22,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.724307507842619
+        },
+        {
+          "jd": 2457321.632,
+          "year": 2015.815556468173,
+          "instrument": "APF",
+          "published_rv_m_s": 5.98,
+          "published_formal_error_m_s": 3.5,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.724307518194008
+        },
+        {
+          "jd": 2457321.633,
+          "year": 2015.815559206023,
+          "instrument": "APF",
+          "published_rv_m_s": 7.44,
+          "published_formal_error_m_s": 3.47,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7243075285453919
+        },
+        {
+          "jd": 2457325.591,
+          "year": 2015.8263956194387,
+          "instrument": "APF",
+          "published_rv_m_s": 4.76,
+          "published_formal_error_m_s": 2.76,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7243484979872999
+        },
+        {
+          "jd": 2457325.592,
+          "year": 2015.82639835729,
+          "instrument": "APF",
+          "published_rv_m_s": 3.05,
+          "published_formal_error_m_s": 3.0,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7243485083380077
+        },
+        {
+          "jd": 2457325.593,
+          "year": 2015.82640109514,
+          "instrument": "APF",
+          "published_rv_m_s": 6.57,
+          "published_formal_error_m_s": 3.04,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.72434851868871
+        },
+        {
+          "jd": 2457332.608,
+          "year": 2015.845607118412,
+          "instrument": "APF",
+          "published_rv_m_s": -0.05,
+          "published_formal_error_m_s": 2.93,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244211246534927
+        },
+        {
+          "jd": 2457332.609,
+          "year": 2015.8456098562633,
+          "instrument": "APF",
+          "published_rv_m_s": 5.11,
+          "published_formal_error_m_s": 3.07,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244211350029927
+        },
+        {
+          "jd": 2457332.611,
+          "year": 2015.8456153319646,
+          "instrument": "APF",
+          "published_rv_m_s": -6.6,
+          "published_formal_error_m_s": 3.04,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244211557019874
+        },
+        {
+          "jd": 2457334.6,
+          "year": 2015.8510609171803,
+          "instrument": "APF",
+          "published_rv_m_s": 1.47,
+          "published_formal_error_m_s": 2.56,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244417405126188
+        },
+        {
+          "jd": 2457334.601,
+          "year": 2015.8510636550302,
+          "instrument": "APF",
+          "published_rv_m_s": 2.09,
+          "published_formal_error_m_s": 2.63,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244417508617712
+        },
+        {
+          "jd": 2457334.602,
+          "year": 2015.8510663928814,
+          "instrument": "APF",
+          "published_rv_m_s": 1.64,
+          "published_formal_error_m_s": 2.44,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244417612109286
+        },
+        {
+          "jd": 2457337.644,
+          "year": 2015.8593949349756,
+          "instrument": "APF",
+          "published_rv_m_s": 4.35,
+          "published_formal_error_m_s": 1.99,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244732425445957
+        },
+        {
+          "jd": 2457339.821,
+          "year": 2015.8653552361395,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 17.37,
+          "published_formal_error_m_s": 1.26,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7244957711079026
+        },
+        {
+          "jd": 2457340.587,
+          "year": 2015.8674524298422,
+          "instrument": "APF",
+          "published_rv_m_s": 1.23,
+          "published_formal_error_m_s": 2.59,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245036978222935
+        },
+        {
+          "jd": 2457340.588,
+          "year": 2015.8674551676934,
+          "instrument": "APF",
+          "published_rv_m_s": 2.86,
+          "published_formal_error_m_s": 2.61,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245037081704203
+        },
+        {
+          "jd": 2457340.589,
+          "year": 2015.8674579055446,
+          "instrument": "APF",
+          "published_rv_m_s": -0.21,
+          "published_formal_error_m_s": 2.82,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245037185185469
+        },
+        {
+          "jd": 2457344.632,
+          "year": 2015.878527036277,
+          "instrument": "APF",
+          "published_rv_m_s": -0.11,
+          "published_formal_error_m_s": 2.81,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245455545809965
+        },
+        {
+          "jd": 2457344.634,
+          "year": 2015.8785325119784,
+          "instrument": "APF",
+          "published_rv_m_s": 2.9,
+          "published_formal_error_m_s": 3.03,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245455752758525
+        },
+        {
+          "jd": 2457344.635,
+          "year": 2015.8785352498282,
+          "instrument": "APF",
+          "published_rv_m_s": 1.91,
+          "published_formal_error_m_s": 3.0,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245455856232784
+        },
+        {
+          "jd": 2457347.597,
+          "year": 2015.8866447638607,
+          "instrument": "APF",
+          "published_rv_m_s": -4.77,
+          "published_formal_error_m_s": 3.28,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245762339520969
+        },
+        {
+          "jd": 2457347.598,
+          "year": 2015.8866475017119,
+          "instrument": "APF",
+          "published_rv_m_s": -6.89,
+          "published_formal_error_m_s": 3.52,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7245762442990171
+        },
+        {
+          "jd": 2457350.573,
+          "year": 2015.8947926078024,
+          "instrument": "APF",
+          "published_rv_m_s": -2.41,
+          "published_formal_error_m_s": 2.09,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7246070256209933
+        },
+        {
+          "jd": 2457354.612,
+          "year": 2015.9058507871327,
+          "instrument": "APF",
+          "published_rv_m_s": 2.88,
+          "published_formal_error_m_s": 2.23,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7246488133550151
+        },
+        {
+          "jd": 2457358.572,
+          "year": 2015.9166926762496,
+          "instrument": "APF",
+          "published_rv_m_s": 0.64,
+          "published_formal_error_m_s": 3.08,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7246897810252876
+        },
+        {
+          "jd": 2457358.573,
+          "year": 2015.9166954140996,
+          "instrument": "APF",
+          "published_rv_m_s": 0.36,
+          "published_formal_error_m_s": 3.6,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7246897913703152
+        },
+        {
+          "jd": 2457358.574,
+          "year": 2015.9166981519509,
+          "instrument": "APF",
+          "published_rv_m_s": 3.9,
+          "published_formal_error_m_s": 2.95,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7246898017153468
+        },
+        {
+          "jd": 2457365.588,
+          "year": 2015.9359014373717,
+          "instrument": "APF",
+          "published_rv_m_s": -0.33,
+          "published_formal_error_m_s": 3.27,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7247623575256168
+        },
+        {
+          "jd": 2457365.591,
+          "year": 2015.935909650924,
+          "instrument": "APF",
+          "published_rv_m_s": 2.46,
+          "published_formal_error_m_s": 3.17,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7247623885570872
+        },
+        {
+          "jd": 2457365.595,
+          "year": 2015.9359206023278,
+          "instrument": "APF",
+          "published_rv_m_s": 0.1,
+          "published_formal_error_m_s": 2.83,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7247624299323802
+        },
+        {
+          "jd": 2457415.597,
+          "year": 2016.0728186173856,
+          "instrument": "APF",
+          "published_rv_m_s": 3.87,
+          "published_formal_error_m_s": 2.22,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7252794267002045
+        },
+        {
+          "jd": 2457444.009,
+          "year": 2016.1506064339496,
+          "instrument": "APF",
+          "published_rv_m_s": -2.17,
+          "published_formal_error_m_s": 3.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7255730016204726
+        },
+        {
+          "jd": 2457444.01,
+          "year": 2016.1506091717995,
+          "instrument": "APF",
+          "published_rv_m_s": -2.96,
+          "published_formal_error_m_s": 3.52,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7255730119508054
+        },
+        {
+          "jd": 2457444.012,
+          "year": 2016.150614647502,
+          "instrument": "APF",
+          "published_rv_m_s": -1.59,
+          "published_formal_error_m_s": 3.5,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7255730326114815
+        },
+        {
+          "jd": 2457446.056,
+          "year": 2016.1562108145101,
+          "instrument": "APF",
+          "published_rv_m_s": 0.92,
+          "published_formal_error_m_s": 2.66,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7255941474592761
+        },
+        {
+          "jd": 2457447.032,
+          "year": 2016.158882956879,
+          "instrument": "APF",
+          "published_rv_m_s": 5.75,
+          "published_formal_error_m_s": 2.3,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7256042294424321
+        },
+        {
+          "jd": 2457450.028,
+          "year": 2016.1670855578368,
+          "instrument": "APF",
+          "published_rv_m_s": 1.5,
+          "published_formal_error_m_s": 3.42,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7256351768022307
+        },
+        {
+          "jd": 2457450.029,
+          "year": 2016.1670882956882,
+          "instrument": "APF",
+          "published_rv_m_s": 3.09,
+          "published_formal_error_m_s": 3.37,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7256351871315342
+        },
+        {
+          "jd": 2457450.03,
+          "year": 2016.167091033538,
+          "instrument": "APF",
+          "published_rv_m_s": 2.69,
+          "published_formal_error_m_s": 3.37,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7256351974608323
+        },
+        {
+          "jd": 2457465.971,
+          "year": 2016.2107351129362,
+          "instrument": "APF",
+          "published_rv_m_s": 4.73,
+          "published_formal_error_m_s": 2.91,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7257998350137875
+        },
+        {
+          "jd": 2457465.972,
+          "year": 2016.2107378507874,
+          "instrument": "APF",
+          "published_rv_m_s": 6.02,
+          "published_formal_error_m_s": 2.7,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7257998453403504
+        },
+        {
+          "jd": 2457465.974,
+          "year": 2016.2107433264885,
+          "instrument": "APF",
+          "published_rv_m_s": 1.49,
+          "published_formal_error_m_s": 2.91,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7257998659934704
+        },
+        {
+          "jd": 2457467.03,
+          "year": 2016.2136344969194,
+          "instrument": "APF",
+          "published_rv_m_s": 5.13,
+          "published_formal_error_m_s": 2.85,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.725810770745715
+        },
+        {
+          "jd": 2457467.032,
+          "year": 2016.2136399726219,
+          "instrument": "APF",
+          "published_rv_m_s": 4.51,
+          "published_formal_error_m_s": 2.66,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7258107913984766
+        },
+        {
+          "jd": 2457467.033,
+          "year": 2016.2136427104717,
+          "instrument": "APF",
+          "published_rv_m_s": 1.52,
+          "published_formal_error_m_s": 2.61,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7258108017248525
+        },
+        {
+          "jd": 2457476.984,
+          "year": 2016.2408870636555,
+          "instrument": "APF",
+          "published_rv_m_s": 0.86,
+          "published_formal_error_m_s": 2.23,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.725913551008777
+        },
+        {
+          "jd": 2457480.974,
+          "year": 2016.2518110882954,
+          "instrument": "APF",
+          "published_rv_m_s": -0.75,
+          "published_formal_error_m_s": 2.86,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7259547450671228
+        },
+        {
+          "jd": 2457480.975,
+          "year": 2016.2518138261466,
+          "instrument": "APF",
+          "published_rv_m_s": -0.34,
+          "published_formal_error_m_s": 2.74,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7259547553911074
+        },
+        {
+          "jd": 2457480.976,
+          "year": 2016.2518165639967,
+          "instrument": "APF",
+          "published_rv_m_s": -0.35,
+          "published_formal_error_m_s": 2.66,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7259547657150868
+        },
+        {
+          "jd": 2457563.999,
+          "year": 2016.4791211498969,
+          "instrument": "APF",
+          "published_rv_m_s": 0.28,
+          "published_formal_error_m_s": 2.12,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.726811301509811
+        },
+        {
+          "jd": 2457566.945,
+          "year": 2016.4871868583157,
+          "instrument": "APF",
+          "published_rv_m_s": 5.69,
+          "published_formal_error_m_s": 2.24,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.726841673195299
+        },
+        {
+          "jd": 2457567.998,
+          "year": 2016.4900698151955,
+          "instrument": "APF",
+          "published_rv_m_s": 4.05,
+          "published_formal_error_m_s": 1.95,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7268525287009284
+        },
+        {
+          "jd": 2457570.002,
+          "year": 2016.495556468172,
+          "instrument": "APF",
+          "published_rv_m_s": 7.35,
+          "published_formal_error_m_s": 2.0,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.726873187655675
+        },
+        {
+          "jd": 2457588.982,
+          "year": 2016.5475208761118,
+          "instrument": "APF",
+          "published_rv_m_s": -1.74,
+          "published_formal_error_m_s": 2.11,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7270688156151437
+        },
+        {
+          "jd": 2457594.934,
+          "year": 2016.563816563997,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 20.11,
+          "published_formal_error_m_s": 1.41,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7271301504834176
+        },
+        {
+          "jd": 2457605.898,
+          "year": 2016.5938343600276,
+          "instrument": "APF",
+          "published_rv_m_s": 2.92,
+          "published_formal_error_m_s": 2.05,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7272431176759655
+        },
+        {
+          "jd": 2457608.873,
+          "year": 2016.6019794661195,
+          "instrument": "APF",
+          "published_rv_m_s": 3.77,
+          "published_formal_error_m_s": 2.29,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.727273766925248
+        },
+        {
+          "jd": 2457616.847,
+          "year": 2016.623811088296,
+          "instrument": "APF",
+          "published_rv_m_s": 6.22,
+          "published_formal_error_m_s": 2.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7273559097214887
+        },
+        {
+          "jd": 2457617.796,
+          "year": 2016.626409308693,
+          "instrument": "APF",
+          "published_rv_m_s": 5.02,
+          "published_formal_error_m_s": 2.54,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7273656849557404
+        },
+        {
+          "jd": 2457618.846,
+          "year": 2016.6292840520189,
+          "instrument": "APF",
+          "published_rv_m_s": 5.88,
+          "published_formal_error_m_s": 1.97,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7273765003666944
+        },
+        {
+          "jd": 2457625.881,
+          "year": 2016.6485448323067,
+          "instrument": "APF",
+          "published_rv_m_s": 5.7,
+          "published_formal_error_m_s": 1.97,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7274489587383686
+        },
+        {
+          "jd": 2457628.855,
+          "year": 2016.6566872005476,
+          "instrument": "APF",
+          "published_rv_m_s": 4.32,
+          "published_formal_error_m_s": 2.03,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7274795874838859
+        },
+        {
+          "jd": 2457632.803,
+          "year": 2016.6674962354548,
+          "instrument": "APF",
+          "published_rv_m_s": 3.8,
+          "published_formal_error_m_s": 2.54,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7275202449526949
+        },
+        {
+          "jd": 2457637.852,
+          "year": 2016.6813196440792,
+          "instrument": "APF",
+          "published_rv_m_s": -0.1,
+          "published_formal_error_m_s": 2.37,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7275722368901676
+        },
+        {
+          "jd": 2457697.799,
+          "year": 2016.8454455852159,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 25.01,
+          "published_formal_error_m_s": 1.1,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7281892051490273
+        },
+        {
+          "jd": 2457697.8,
+          "year": 2016.845448323066,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 26.07,
+          "published_formal_error_m_s": 1.2,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7281892154357772
+        },
+        {
+          "jd": 2457697.801,
+          "year": 2016.8454510609172,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 25.25,
+          "published_formal_error_m_s": 1.07,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7281892257225312
+        },
+        {
+          "jd": 2457703.843,
+          "year": 2016.8619931553726,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 16.46,
+          "published_formal_error_m_s": 1.06,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7282513751503532
+        },
+        {
+          "jd": 2457703.843,
+          "year": 2016.8619931553726,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 15.84,
+          "published_formal_error_m_s": 1.16,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7282513751503532
+        },
+        {
+          "jd": 2457703.844,
+          "year": 2016.8619958932238,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 20.16,
+          "published_formal_error_m_s": 1.19,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7282513854360705
+        },
+        {
+          "jd": 2457716.719,
+          "year": 2016.8972457221082,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 24.32,
+          "published_formal_error_m_s": 1.08,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.728383799812327
+        },
+        {
+          "jd": 2457716.721,
+          "year": 2016.8972511978095,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 22.45,
+          "published_formal_error_m_s": 1.02,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.72838382037934
+        },
+        {
+          "jd": 2457716.722,
+          "year": 2016.8972539356607,
+          "instrument": "HIRES-post",
+          "published_rv_m_s": 23.19,
+          "published_formal_error_m_s": 1.06,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7283838306628491
+        },
+        {
+          "jd": 2457827.01,
+          "year": 2017.199206023271,
+          "instrument": "APF",
+          "published_rv_m_s": 1.25,
+          "published_formal_error_m_s": 2.19,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7295169353240321
+        },
+        {
+          "jd": 2457854.023,
+          "year": 2017.2731635865846,
+          "instrument": "APF",
+          "published_rv_m_s": 8.78,
+          "published_formal_error_m_s": 2.13,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7297941504561455
+        },
+        {
+          "jd": 2457893.812,
+          "year": 2017.3820999315535,
+          "instrument": "APF",
+          "published_rv_m_s": 2.72,
+          "published_formal_error_m_s": 2.05,
+          "predicted_B_orbital_rv_relative_to_barycenter_km_s": 0.7302022488919406
+        }
+      ],
+      "absolute_residual_status": "not_computed_zero_point_sign_and_systemic_reference_not_yet_validated",
+      "status": "epoch_spectroscopy_available_calibration_pending",
+      "caution": "The time-tagged B measurements and model-predicted barycentric orbital component are now aligned by epoch. The table mixes relative and absolute/heliocentric source velocities; its instrument offsets are retained but not applied until the sign convention and absolute systemic reference are verified. Do not report a residual from raw values alone."
     },
     "gaia_epoch_rv": {
       "table": "gaiadr3.vari_epoch_radial_velocity",
