@@ -313,7 +313,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
             "additional_companion_pm_systematic_floor_mas_per_year": float(companion_systematic_floor_mas),
             "companion_pm_ra_dec_correlation": float(companion["corr_pmra_pmdec"]),
             "relative_astrometry_rho_pa_correlation_override": rel_astrometry_corr_override,
-            "note": "Overrides are sensitivity experiments, not replacements for the published error model. The baseline Table 5 0.075 mas/yr uncertainties already include the paper 1.37 inflation."
+            "note": "The joint Gaia likelihood uses the retrieved formal Gaia DR3 within-source covariance at scale 1.0 by default. The published Table 5 companion-A PM inflation of 1.37 is evaluated as a separate covariance scenario by scaling both A PM standard deviations and their covariances with the other astrometric parameters; the separate 1.37 run reoptimizes the orbit."
         },
         "method": "SciPy L-BFGS-B deterministic multi-start; three-point finite differences",
         "objective": "negative two times the tested joint Gaia runtime adapter; K=0 cross-source baseline; no orbital priors; RV zero points and jitters profiled, shared parallax and barycentric proper motions marginalized jointly across Gaia, Hipparcos, HGCA, and independent relative astrometry",
