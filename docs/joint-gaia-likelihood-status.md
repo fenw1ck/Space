@@ -108,3 +108,20 @@ not establish a passing test run or validate runtime array contents from the
 installed ORVARA build. The Gaia-position/2016-relative-astrometry overlap
 remains excluded from the prospective joint position likelihood until the
 optimizer's data-ingestion path can explicitly omit that epoch.
+
+
+## Shared nuisance assembly (implementation scaffold; not yet an ORVARA adapter)
+
+The likelihood primitives now expose additive sufficient statistics for any Gaussian block sharing ORVARA's nuisance vector (parallax, barycentric_pmra, barycentric_pmdec). For a block y = X beta + noise, the stored quantities are X.T C^-1 X, X.T C^-1 y, y.T C^-1 y, and logdet(C). Independent blocks are added first and the shared three-dimensional nuisance vector is marginalized once. This avoids independently marginalizing ORVARA's non-Gaia terms and then adding a separately marginalized Gaia likelihood.
+
+The relative_astrometry_nuisance_statistics helper expands ORVARA's correlated separation/position-angle residual into the same parallax-only quadratic. It recognizes decimal-year epochs or Julian dates, requires exactly one row at J2016.0 within the configured tolerance, and excludes that row. The row is not silently retained if the duplicate cannot be identified unambiguously. The covariance normalization is retained for each surviving separation/PA pair.
+
+The remaining assembly inputs are now well-defined:
+- Hipparcos and HGCA PM blocks: two-observable Gaussian blocks with source covariance and ORVARA orbital PM coefficients.
+- Relative astrometry: the parallax-only block above, excluding J2016.0.
+- Joint Gaia A/B block: the eight-observable covariance and orbital design already defined in this module.
+- RV and relative-RV likelihoods: retain ORVARA's existing offset/jitter treatment as independent additive likelihood terms.
+
+**Important limitation:** this is not yet wired into the optimizer. ORVARA's calcL is a Cython routine that owns its nuisance normal equations internally; its Data covariance arrays and relative-astrometry arrays are private Cython fields. The current optimizer still calls native calcL unchanged. A Python integration adapter must therefore reconstruct the non-Gaia PM covariance blocks from the selected HGCA FITS record, use ORVARA's public model proper-motion and relative-astrometry accessors, and reproduce the existing RV/relative-RV terms. It must then combine all blocks with the joint Gaia term before one marginalization. No optimizer result or zero-cross-covariance equivalence has been claimed.
+
+The ORVARA relative-astrometry input is read as columns (epoch, separation, separation_error, PA_deg, PA_error, rho_PA, planet_id), with optional trailing columns. The optimizer must generate a filtered copy of this input for the new likelihood path, removing only the single J2016.0 row after validating the duplicate; it must not mutate the source file. The original native calcL baseline remains available for the required zero-cross-covariance equivalence comparison.
