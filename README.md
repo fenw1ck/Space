@@ -77,9 +77,10 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Completed in the current chunk:** investigated the public 61 Cygni orbit products, Gaia bright-source limitations, and independent epoch/acceleration evidence for Epsilon Eridani and Tau Ceti. Added the findings and explicit limitations to `data/stellar-dynamics-review.json` under `epoch_astrometry_research_review`. The ten-star sample remains fixed and propagation remains unchanged.
+**Completed in the current chunk:** transcribed the published Thompson et al. (2025) Epsilon Eridani b joint-solution metadata into `data/stellar-dynamics-review.json`. The record captures the reported orbital constraints, four astrometric sources, eight-instrument RV model, Gaia DR2/DR3 shared-measurement covariance treatment, Hipparcos IAD processing, digitized Hubble/FGS residual provenance, and the explicit limits of the current ingestion. The earlier approximate 0.78 M_Jup / 0.95 mas reflex context is marked superseded. No posterior covariance has been inferred from marginal intervals, no orbit correction has been applied, and no playback or Solar System artifact has been rebuilt.
 
-**Next chunk:** reproduce the 61 Cygni `orvara` fit from the public relative-astrometry/RV data and calibrated absolute astrometry, or obtain the authors' numeric chain/covariance; ingest and independently reproduce the 2025 Epsilon Eridani astrometric/RV solution; retrieve Tau Ceti's Hipparcos IAD and HGCA covariance/epoch records and test the proposed outer-planet hypothesis. Do not infer covariance from marginal errors, apply a generic bright-star error multiplier, or fit an orbit to RUWE/excess noise. If source-level calibration or epoch data remain unavailable, retain the limitation and keep rectilinear propagation.
+**Next chunk:** obtain the paper's complete tables and exact model specification, retrieve the epoch-resolved Hipparcos IAD and published Hubble/FGS residual series, acquire the HGCA/Gaia DR2/DR3 covariance inputs and all eight RV time series, then locate the authors' posterior samples or reproduce the joint model. Until those inputs and posterior are validated, keep the Epsilon Eridani reflex orbit as a literature-reported solution rather than a project-reproduced correction.
+
 ## Completed work
 
 1. **Project specification and scientific standards**
