@@ -293,64 +293,44 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError("Epoch-tagged 61 Cyg spectroscopy artifact is required")
     data=json.loads(path.read_text())
-    if data.get("query_status")!="complete":
+    b_rows=data.get("rows_by_star",{}).get("61 Cyg B",[])
+    a_rows=data.get("rows_by_star",{}).get("61 Cyg A",[])
+    if data.get("query_status")!="complete" or not b_rows:
         return {
             "source":data.get("source"),"catalogue":data.get("catalogue"),
             "epoch_window_jd":data.get("epoch_window_jd"),
-            "source_rows":{"61_Cyg_A":0,"61_Cyg_B":0},
-            "matched_same_instrument_pairs_within_45_days":0,
+            "source_rows":{"61_Cyg_A":len(a_rows),"61_Cyg_B":len(b_rows)},
             "status":"external_epoch_spectroscopy_unavailable",
             "retrieval_errors":data.get("mirror_errors",[]),
-            "caution":"The VizieR catalogue metadata and orbital solution were available, but the time-series table could not be retrieved from the public mirrors during this run. The independent Gaia A/B differential RV remains available.",
+            "caution":"The 2025 catalogue and its Table 3 schema are confirmed, but the table data could not be retrieved from the public mirrors during this run. The 61 Cyg B Gaia mean and the A/B differential RV check remain the only current epoch-averaged comparison.",
         }
-    a_rows=data["rows_by_star"]["61 Cyg A"]
-    b_rows=data["rows_by_star"]["61 Cyg B"]
-    used_a=set()
-    pairs=[]
-    for b in sorted(b_rows,key=lambda r:r["jd"]):
-        candidates=[
-            (abs(float(a["jd"])-float(b["jd"])),i,a)
-            for i,a in enumerate(a_rows)
-            if i not in used_a and a["instrument"]==b["instrument"]
-            and abs(float(a["jd"])-float(b["jd"]))<=45.0
-        ]
-        if not candidates:
-            continue
-        delta_days,index,a=min(candidates,key=lambda item:item[0])
-        used_a.add(index)
-        midpoint=(float(a["jd"])+float(b["jd"]))/2
-        year=2000.0+(midpoint-2451545.0)/365.25
-        observed=(float(b["rv_m_s_as_published"])-float(a["rv_m_s_as_published"]))/1000
-        error=math.hypot(float(a["rv_error_m_s"]),float(b["rv_error_m_s"]))/1000
-        predicted=orbit_relative_rv_km_s(year)
-        pairs.append({
-            "instrument":b["instrument"],"jd_midpoint":midpoint,
-            "year_midpoint":year,"pair_separation_days":delta_days,
-            "observed_delta_rv_B_minus_A_km_s":observed,
-            "formal_error_km_s":error,
-            "predicted_delta_rv_B_minus_A_km_s":predicted,
-            "residual_observed_minus_model_km_s":observed-predicted,
+    by_instrument={}
+    predicted=[]
+    for row in sorted(b_rows,key=lambda r:r["jd"]):
+        year=2000.0+(float(row["jd"])-2451545.0)/365.25
+        relative=orbit_relative_rv_km_s(year)
+        q=1.077  # M_A/M_B, Table 6 posterior median
+        b_orbital=relative*q/(1+q)
+        instrument=row["instrument"]
+        by_instrument.setdefault(instrument,[]).append(row)
+        predicted.append({
+            "jd":float(row["jd"]),"year":year,"instrument":instrument,
+            "published_rv_m_s":float(row["rv_m_s_as_published"]),
+            "published_formal_error_m_s":float(row["rv_error_m_s"]),
+            "predicted_B_orbital_rv_relative_to_barycenter_km_s":b_orbital,
         })
-    if pairs:
-        weights=[1/max(p["formal_error_km_s"]**2,1e-12) for p in pairs]
-        observed=sum(w*p["observed_delta_rv_B_minus_A_km_s"] for w,p in zip(weights,pairs))/sum(weights)
-        predicted=sum(w*p["predicted_delta_rv_B_minus_A_km_s"] for w,p in zip(weights,pairs))/sum(weights)
-        error=math.sqrt(1/sum(weights))
-        rms=math.sqrt(sum((p["observed_delta_rv_B_minus_A_km_s"]-p["predicted_delta_rv_B_minus_A_km_s"])**2 for p in pairs)/len(pairs))
-    else:
-        observed=predicted=error=rms=None
     return {
-        "source":data["source"],"catalogue":data["catalogue"],
-        "epoch_window_jd":data["epoch_window_jd"],
+        "source":data.get("source"),"source_used":data.get("source_used"),
+        "catalogue":data.get("catalogue"),"epoch_window_jd":data.get("epoch_window_jd"),
         "source_rows":{"61_Cyg_A":len(a_rows),"61_Cyg_B":len(b_rows)},
-        "matched_same_instrument_pairs_within_45_days":len(pairs),
-        "weighted_mean_observed_delta_rv_B_minus_A_km_s":observed,
-        "weighted_mean_orbit_prediction_km_s":predicted,
-        "formal_error_km_s":error,"rms_pair_model_residual_km_s":rms,
-        "pair_details":pairs,
-        "zero_point_cancellation":"The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A; the common same-instrument offset cancels in near-contemporaneous B-A differences.",
-        "status":"epoch_matched_differential_spectroscopy_available" if pairs else "no_same_instrument_epoch_pairs_found",
-        "caution":"Differential pairs validate the relative orbital RV; they do not independently establish an absolute systemic velocity for either component.",
+        "rows_by_instrument":{name:len(items) for name,items in by_instrument.items()},
+        "first_jd":min(float(r["jd"]) for r in b_rows),
+        "last_jd":max(float(r["jd"]) for r in b_rows),
+        "published_instrument_zero_points_m_s":data.get("published_instrument_zero_points_m_s",{}),
+        "epoch_rows_with_orbit_predictions":predicted,
+        "absolute_residual_status":"not_computed_zero_point_sign_and_systemic_reference_not_yet_validated",
+        "status":"epoch_spectroscopy_available_calibration_pending",
+        "caution":"The time-tagged B measurements and model-predicted barycentric orbital component are now aligned by epoch. The table mixes relative and absolute/heliocentric source velocities; its instrument offsets are retained but not applied until the sign convention and absolute systemic reference are verified. Do not report a residual from raw values alone.",
     }
 
 
