@@ -230,11 +230,11 @@ Pending work is identified and scoped but is not counted as completed. Review th
     
 ## Project entry points
 19. **61 Cygni A/B orbit-input acquisition pipeline**
-    - Added `tools/fetch-61cyg-orbit-inputs.py` to retrieve CDS J/AJ/170/52 Table 2 relative astrometry and exact HGCA EDR3 rows for HIP 104214 and HIP 104217 from VizieR mirrors.
-    - Preserves full returned VizieR columns, source row identifiers, retrieval timestamp and query URL, and checks the exact HIP-to-Gaia EDR3 source IDs (1872046609345556480 and 1872046574983497216).
+    - Added `tools/fetch-61cyg-orbit-inputs.py` to retrieve CDS J/AJ/170/52 Table 2 relative astrometry, the complete Table 3 radial-velocity table for both 61 Cyg components, and exact HGCA EDR3 rows for HIP 104214 and HIP 104217 from VizieR mirrors.
+    - Preserves full returned VizieR columns, source row identifiers/retrieval row indices, retrieval timestamp and query URL, and checks the exact HIP-to-Gaia EDR3 source IDs (1872046609345556480 and 1872046574983497216). The RV artifact retains A/B series separately, with per-instrument IDs; published zero-point offsets remain unapplied.
     - Added parser and identity-guard tests plus `.github/workflows/61-cygni-inputs.yml` to fetch, validate, and commit source-preserving input artifacts.
     - Explicitly does not infer a missing separation/PA correlation, cross-source covariance, or full joint covariance; the extracted HGCA table rows are not represented as the official FITS file required by `orvara`.
-    - Validation status at handoff: GitHub Actions acquisition and full Python test workflows were triggered; results and artifact counts were pending. No orbit fit or propagation/playback rebuild was performed.
+    - Initial acquisition succeeded for 1,358 relative-astrometry rows (1822.72–2021.775) and exactly two HGCA rows. The standard VizieR HGCA table extract exposes no covariance-named columns, so the full covariance remains outstanding. A subsequent update added complete Table 3 RV acquisition; the updated GitHub Actions acquisition and full Python test workflows were triggered, with their final results pending. No orbit fit or propagation/playback rebuild was performed.
 
 - [Live Solar System explorer](https://fenw1ck.github.io/Space/)
 - [Astronomical data model](model/README.md)
