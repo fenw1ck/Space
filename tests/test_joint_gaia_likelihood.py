@@ -109,3 +109,37 @@ def test_retrieved_61_cygni_source_covariances_preserve_full_correlations():
     assert result[1, 5] != 0
     assert result[2, 4] != 0
     assert result[3, 6] != 0
+
+
+def test_orvara_component_signs_and_mission_mean_pm_match_source_layout():
+    from tools.joint_gaia_likelihood import extract_orvara_gaia_component_observables
+
+    # Synthetic ORVARA arrays: B is the primary; A is its opposite,
+    # mass-ratio-scaled reflex orbit. RA and Dec use distinct values so
+    # index swaps and sign reversals cannot pass accidentally.
+    b_ra = np.array([-2., 1., 4., 0., 0., 0.])
+    b_dec = np.array([0., 0., 0., -6., 3., 12.])
+    mass_ratio = 0.4
+    a_ra = -mass_ratio * b_ra
+    a_dec = -mass_ratio * b_dec
+    obs = extract_orvara_gaia_component_observables(
+        b_ra, b_dec, a_ra, a_dec, mission_duration_years=6.0
+    )
+    assert obs["relative_east_a_minus_b_au"] == pytest.approx(-1.4)
+    assert obs["relative_north_a_minus_b_au"] == pytest.approx(-4.2)
+    assert obs["pm_a_east_au_per_year"] == pytest.approx(-0.4)
+    assert obs["pm_a_north_au_per_year"] == pytest.approx(-1.2)
+    assert obs["pm_b_east_au_per_year"] == pytest.approx(1.0)
+    assert obs["pm_b_north_au_per_year"] == pytest.approx(3.0)
+
+
+def test_orvara_component_extraction_rejects_wrong_sample_layout():
+    from tools.joint_gaia_likelihood import extract_orvara_gaia_component_observables
+    with pytest.raises(ValueError, match="six finite samples"):
+        extract_orvara_gaia_component_observables(
+            np.zeros(5), np.zeros(6), np.zeros(6), np.zeros(6), 5.0
+        )
+    with pytest.raises(ValueError, match="positive"):
+        extract_orvara_gaia_component_observables(
+            np.zeros(6), np.zeros(6), np.zeros(6), np.zeros(6), 0.0
+        )
