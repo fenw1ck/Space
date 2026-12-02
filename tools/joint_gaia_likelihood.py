@@ -723,6 +723,7 @@ def orvara_runtime_joint_likelihood(
         "gaia_position_row_index": coeff["gaia_position_row_index"],
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
+        "block_observation_counts": {name: int(block["n_observations"]) for name, block in astrometry["blocks"].items()},
     }
 
 
