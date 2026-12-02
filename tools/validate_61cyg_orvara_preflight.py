@@ -376,6 +376,30 @@ def run_likelihood_only(config_path: Path, output_dir: Path) -> dict:
         "primary_B_radial_velocity": float(total_rv_chi2),
         "relative_radial_velocity": float(info.chisq_relRV),
     }
+    relative_astrometry_chi2_per_coordinate = (
+        (float(info.chisq_sep) + float(info.chisq_PA)) / (2.0 * data.nAst)
+    )
+    rv_dof = sum(item["degrees_of_freedom"] for item in rv_by_instrument.values())
+    rv_reduced_chi2 = total_rv_chi2 / rv_dof if rv_dof else None
+    gate_checks = {
+        "gaia_chi_square_at_most_25": float(info.chisq_G) <= 25.0,
+        "relative_astrometry_chi_square_per_coordinate_at_most_5": (
+            relative_astrometry_chi2_per_coordinate <= 5.0
+        ),
+        "primary_B_rv_reduced_chi_square_at_most_2": (
+            rv_reduced_chi2 is not None and rv_reduced_chi2 <= 2.0
+        ),
+        "hipparcos_chi_square_at_most_25": float(info.chisq_H) <= 25.0,
+        "hipparcos_gaia_chi_square_at_most_25": float(info.chisq_HG) <= 25.0,
+        "parallax_chi_square_at_most_9": float(plx_chi2) <= 9.0,
+    }
+    likelihood_gate = {
+        "passed": all(gate_checks.values()),
+        "checks": gate_checks,
+        "relative_astrometry_chi_square_per_coordinate": relative_astrometry_chi2_per_coordinate,
+        "primary_B_rv_reduced_chi_square": rv_reduced_chi2,
+        "thresholds_are": "Engineering pre-sampling screens, not formal posterior acceptance criteria.",
+    }
     report = {
         "schema_version": "1.0.0",
         "artifact": "61-cygni-orvara-published-parameter-likelihood-validation",
@@ -387,6 +411,7 @@ def run_likelihood_only(config_path: Path, output_dir: Path) -> dict:
         "best_fit_parallax_arcsec": float(info.plx_best),
         "likelihood_chi_square_components": components,
         "sum_of_reported_chi_square_components": float(sum(components.values())),
+        "likelihood_gate": likelihood_gate,
         "interpretation_note": "The reported terms are diagnostic chi-square contributions, not a standalone chi-square-distributed statistic. Gaia includes the resolved companion PM constraint. ORVARA's RV likelihood also contains normalization terms; the table reports its profiled residual chi-square.",
         "passed_geometry_preflight": True,
     }
@@ -401,6 +426,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--require-likelihood-pass", action="store_true",
+                        help="Exit nonzero unless the published-parameter likelihood passes the pre-sampling screen.")
     parser.add_argument("--output-dir", type=Path, default=Path("build/orvara_61cyg"))
     args = parser.parse_args()
     geometry = validate_geometry(args.data_dir)
@@ -411,6 +438,10 @@ def main() -> None:
     result = {"geometry_preflight": geometry}
     if args.config:
         result["likelihood_only"] = run_likelihood_only(args.config, args.output_dir)
+        if args.require_likelihood_pass and not result["likelihood_only"]["likelihood_gate"]["passed"]:
+            raise SystemExit("Published-parameter likelihood gate failed; MCMC is blocked.")
+    elif args.require_likelihood_pass:
+        raise SystemExit("--require-likelihood-pass requires --config")
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
