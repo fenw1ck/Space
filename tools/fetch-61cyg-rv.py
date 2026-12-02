@@ -39,10 +39,12 @@ def normalize_target(value: str) -> str | None:
     name = " ".join(value.strip().split())
     aliases = {
         "61 Cyg A": "61 Cyg A",
+        "61CygA": "61 Cyg A",
         "61 Cygni A": "61 Cyg A",
         "HD201091": "61 Cyg A",
         "HD 201091": "61 Cyg A",
         "61 Cyg B": "61 Cyg B",
+        "61CygB": "61 Cyg B",
         "61 Cygni B": "61 Cyg B",
         "HD201092": "61 Cyg B",
         "HD 201092": "61 Cyg B",
