@@ -114,3 +114,28 @@ The file has `PATH_VALUES = ('./data')`, `PATH_SYMBOLS = ('KERNELS')`, and 102 o
 **Important source discrepancy:** this 2026 meta-kernel explicitly loads the nine post-mission RU spacecraft reconstructions, despite the older 2024 `spkinfo.txt` statement that RU spacecraft SPKs were excluded from archive meta-kernels. It does not list operational R-series SCPSE spacecraft files. Thus, the 2017 meta-kernel's actual order is now known, but it cannot be used as evidence that the operational R-series was selected for the terminal year. Keep RU and operational NAV products separate pending comparison of segment comments, exact ET coverage, and source provenance.
 
 The first automated segment-audit attempt failed with HTTP 404 because the script initially resolved the meta-kernel's `./data` path relative to `extras/mk/` instead of the archive root. This URL-resolution defect has been corrected in commit `1498528df2ee4efbb2fcaf6d11cd5355219c4833`; the next workflow run must confirm that all nine SPK downloads and DAF segment extraction succeed. The original meta-kernel bytes and checksum are already preserved in the failed-run artifact above; segment-level metadata and overlap results remain pending.
+
+
+## Segment-level result for the 2017 meta-kernel (2026-12-02)
+
+The successful workflow [46834030561](https://github.com/fenw1ck/Space/actions/runs/46834030561) parsed the original file and inspected all nine SCPSE SPKs actually listed in its ordered kernel array. The resulting inventory contains 279 segment descriptors across those nine files and 248 same-target overlap intersections across all represented bodies. All nine selected SPKs downloaded and yielded segment metadata; all required fields are present. The 2017 meta-kernel's spacecraft target is NAIF ID -82.
+
+The nine Cassini spacecraft segments (target -82) have identical descriptor metadata apart from coverage: center 6 (Saturn barycenter), frame 1 (J2000), SPK type 1. Exact DAF descriptor ET intervals, in seconds past J2000:
+
+| Meta-kernel order | SPK file | Segment | ET start | ET stop |
+|---:|---|---:|---:|---:|
+| 24 | `200128RU_SCPSE_16329_17026.bsp` | 1 | 533296800.000 | 538747201.000 |
+| 25 | `200128RU_SCPSE_17026_17034.bsp` | 1 | 538747200.000 | 539380801.000 |
+| 26 | `200128RU_SCPSE_17034_17098.bsp` | 1 | 539380800.000 | 544968001.000 |
+| 27 | `200128RU_SCPSE_17098_17126.bsp` | 1 | 544968000.000 | 547308001.000 |
+| 28 | `200128RU_SCPSE_17126_17158.bsp` | 1 | 547308000.000 | 550098001.000 |
+| 29 | `200128RU_SCPSE_17158_17177.bsp` | 1 | 550098000.000 | 551768401.000 |
+| 30 | `200128RU_SCPSE_17177_17208.bsp` | 1 | 551768400.000 | 554443201.000 |
+| 31 | `200128RU_SCPSE_17208_17235.bsp` | 1 | 554443200.000 | 556804801.000 |
+| 32 | `200128RU_SCPSE_17235_17258.bsp` | 1 | 556804800.000 | 558744258.991 |
+
+Each adjacent spacecraft segment overlaps its successor for exactly one ET second, inclusive. Because the successor is later in the verified `KERNELS_TO_LOAD` list, it has higher priority throughout the overlap. The audit script now asserts the nine spacecraft segments, center/frame/type values, and eight one-second overlaps before it accepts the report. The other 270 descriptors and non-spacecraft overlaps remain in the full JSON inventory.
+
+The successful artifact [15581455991](https://github.com/fenw1ck/Space/actions/runs/46834030561/artifacts/15581455991) has ZIP SHA-256 `797bcb800fdef2e5f712b87bfe6f17e57315422be7a98a5e63cfe7b227f34f8b`. The final release workflow [46834255820](https://github.com/fenw1ck/Space/actions/runs/46834255820) adds a checksummed tarball and durable release; its completion and release digest must be verified before marking archive retention complete.
+
+**Operational-R versus RU decision remains open:** the actual 2017 v05 meta-kernel contains RU files only for Cassini target -82. The NAIF SPK directory separately lists six terminal 2017 operational R-series files (`170720R` through `171214R`), absent from the 2017 v05 kernel list. They must be inspected independently and compared with the RU set; do not merge the two product families or assume the 2017 meta-kernel load order applies to files it does not list.
