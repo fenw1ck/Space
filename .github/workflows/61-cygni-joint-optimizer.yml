@@ -100,6 +100,13 @@ jobs:
             --config build/orvara_61cyg/61cyg_B.ini \
             --output-dir build/orvara_61cyg/joint-likelihood-baseline-K0 \
             --starts 12 --maxiter 2500 --seed 61061
+      - name: Test published 1.37 companion-A Gaia PM covariance inflation
+        run: |
+          python tools/optimize_61cyg_orvara_likelihood.py \
+            --config build/orvara_61cyg/61cyg_B.ini \
+            --output-dir build/orvara_61cyg/joint-likelihood-companion-pm-inflated-1p37 \
+            --starts 12 --maxiter 2500 --seed 61062 \
+            --companion-error-scale 1.37
       - name: Build provenance manifest and durable result bundle
         if: always()
         run: |
@@ -109,6 +116,7 @@ jobs:
           root = Path("build/orvara_61cyg")
           out = root / "joint-likelihood-baseline-K0"
           paths = [p for p in [out / "deterministic-likelihood-optimization.json",
+                               root / "joint-likelihood-companion-pm-inflated-1p37" / "deterministic-likelihood-optimization.json",
                                root / "manifest.json", root / "61cyg_B.ini",
                                root / "rv_primary_B.txt",
                                root / "relative_astrometry_A_relative_to_B.txt",
