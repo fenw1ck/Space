@@ -48,6 +48,21 @@ def test_normalized_gaussian_likelihood():
     assert value == pytest.approx(expected)
 
 
+
+def test_orbit_nuisance_design_encodes_shared_parallax_and_barycentric_pm():
+    from tools.joint_gaia_likelihood import build_orbit_nuisance_design
+    design = build_orbit_nuisance_design(10., -20., 0.3, -0.4, -0.1, 0.2)
+    assert design.shape == (8, 3)
+    assert design[:, 0] == pytest.approx([10., -20., 1., 1., 0.3, -0.4, -0.1, 0.2])
+    assert design[:, 1] == pytest.approx([0., 0., 0., 0., 1., 0., 1., 0.])
+    assert design[:, 2] == pytest.approx([0., 0., 0., 0., 0., 1., 0., 1.])
+
+
+def test_orbit_nuisance_design_rejects_nonfinite_coefficients():
+    from tools.joint_gaia_likelihood import build_orbit_nuisance_design
+    with pytest.raises(ValueError, match="finite"):
+        build_orbit_nuisance_design(np.nan, 0., 0., 0., 0., 0.)
+
 def test_linear_nuisance_marginalization_matches_analytic_projection():
     c = np.diag([1.0, 2.0, 3.0, 4.0])
     x = np.array([[1.,0.], [1.,1.], [1.,2.], [1.,3.]])
