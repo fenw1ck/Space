@@ -22,6 +22,7 @@ def test_fixed_width_vizier_rows_preserve_epoch_velocity_error_and_instrument():
     rows = FETCH.parse_fixed_width(line.encode("ascii"))
     assert rows == [{
         "star": "61 Cyg B",
+        "target_label_raw": "61 Cyg B",
         "jd": 2457000.123,
         "rv_m_s_as_published": 125.67,
         "rv_error_m_s": 0.45,
