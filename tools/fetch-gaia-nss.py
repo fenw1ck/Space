@@ -28,7 +28,8 @@ TABLES = (
 )
 GAIA_SOURCE_TABLE = "gaia_source"
 GAIA_SOURCE_COLUMNS = (
-    "source_id,ra,dec,ref_epoch,parallax,pmra,pmdec,radial_velocity,"
+    "source_id,ra,ra_error,dec,dec_error,ref_epoch,parallax,parallax_error,"
+    "pmra,pmra_error,pmdec,pmdec_error,radial_velocity,radial_velocity_error,"
     "ruwe,astrometric_excess_noise,astrometric_excess_noise_sig,"
     "visibility_periods_used,duplicated_source,phot_variable_flag,"
     "phot_g_mean_mag,bp_rp,phot_bp_rp_excess_factor,"
