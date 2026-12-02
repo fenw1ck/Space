@@ -51,6 +51,19 @@ def merge_intervals(intervals: list[tuple[float, float]]) -> list[tuple[float, f
     return [(float(start), float(stop)) for start, stop in merged]
 
 
+def unpack_ckgp_result(result):
+    """Normalize SpiceyPy CKGP's found and not-found return shapes."""
+    if len(result) == 3:
+        matrix, clock_out, found = result
+        return matrix, float(clock_out), bool(found)
+    if len(result) == 2:
+        matrix, clock_out = result
+        return matrix, float(clock_out), False
+    raise ValueError(
+        f"Unexpected CKGP result length {len(result)}; expected 2 or 3 values"
+    )
+
+
 def matrix_metrics(matrix: np.ndarray) -> dict:
     matrix = np.asarray(matrix, dtype=float)
     return {
@@ -277,11 +290,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     )
     # SpiceyPy's found-flag decorator returns (cmat, clkout, found) when found,
     # but only (cmat, clkout) when no pointing is available.
-    if len(ck_result) == 3:
-        cmat, clkout, found = ck_result
-    else:
-        cmat, clkout = ck_result
-        found = False
+    cmat, clkout, found = unpack_ckgp_result(ck_result)
     if not found:
         raise RuntimeError(
             f"{profile_name}: CKGP found no spacecraft attitude at sample "
