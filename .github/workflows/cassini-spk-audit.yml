@@ -25,6 +25,7 @@ jobs:
       - name: Retrieve original NAIF meta-kernel and inspect selected SPKs
         run: python tools/audit_cassini_spk_archive.py --output build/cassini-spk-audit
       - name: Upload byte-preserved source and segment inventory
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cassini-naif-2017-meta-kernel-spk-audit
