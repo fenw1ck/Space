@@ -724,4 +724,4 @@ The operational R-series files, in their verified historical load order, are:
 8. 171214R_SCPSE_17224_17258.bsp
 
 
-**Cassini dependency validation:** the full LSK/FK/PCK/SCLK/CK/IK audit is running in [GitHub Actions run 46865562947](https://github.com/fenw1ck/Space/actions/runs/46865562947). Its focused tests and Python compilation passed; the ancillary-kernel retrieval and SPICE validation step has not yet completed. No numerical states have been imported. Once it passes, the next gate is a small set of local SPICE state queries compared with the independent NAIF WebGeoCalc StateVector service.
+**Cassini dependency validation:** the full LSK/FK/PCK/SCLK/CK/IK audit is running in [GitHub Actions run 46865562947](https://github.com/fenw1ck/Space/actions/runs/46865562947). Its focused tests and Python compilation passed; the ancillary-kernel retrieval and SPICE validation step has not yet completed. No numerical states have been imported. Once it passes, the next gate is a small set of local SPICE state queries compared with the independent NAIF [WebGeoCalc StateVector service](https://webgeocalc.readthedocs.io/en/latest/calculation.html).
