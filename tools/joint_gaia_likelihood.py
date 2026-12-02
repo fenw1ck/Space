@@ -785,6 +785,51 @@ def orvara_runtime_joint_likelihood(
             + diagonal_marginalized["logdet_nuisance_information"]
             + 6.0*np.log(1000.0)
         )
+        # Source-supported alternative: apply the published 1.37 inflation
+        # to companion A's Gaia PM standard deviations, preserving all
+        # published within-source correlation coefficients.
+        source_a_137 = dict(sources["A"])
+        covariance_a_137 = _spd(source_a_137["covariance_5x5"], "companion A Gaia covariance")
+        scale_137 = np.diag([1.0, 1.0, 1.0, 1.37, 1.37])
+        source_a_137["covariance_5x5"] = scale_137 @ covariance_a_137 @ scale_137
+        _, gaia_covariance_137 = build_joint_gaia_observables_from_audit(
+            source_a_137, sources["B"], standardized_cross_source
+        )
+        gaia_stats_137 = gaussian_nuisance_sufficient_statistics(
+            gaia_observed, gaia_design, gaia_covariance_137
+        )
+        combined_137 = combine_nuisance_sufficient_statistics(
+            gaia_stats_137,
+            astrometry["blocks"]["hipparcos_pm"],
+            astrometry["blocks"]["hgca_pm"],
+            astrometry["blocks"]["relative_astrometry"],
+        )
+        marginalized_137 = marginalize_nuisance_sufficient_statistics(combined_137)
+        astrometric_minus2_137 = (
+            marginalized_137["chi_square"]
+            + marginalized_137["logdet_nuisance_information"]
+            + 6.0*np.log(1000.0)
+        )
+        published_inflation_sensitivity = {
+            "companion_A_pm_error_scale": 1.37,
+            "companion_A_pm_sigma_before_mas_per_year": np.sqrt(
+                np.diag(covariance_a_137)[3:5]
+            ).tolist(),
+            "companion_A_pm_sigma_after_mas_per_year": np.sqrt(
+                np.diag(source_a_137["covariance_5x5"])[3:5]
+            ).tolist(),
+            "orbital_coordinates_held_fixed": True,
+            "shared_nuisance_parameters_remarginalized": True,
+            "current_scale": float(companion_pm_covariance_scale),
+            "current_astrometric_minus2loglike": float(astrometric_minus2),
+            "published_1p37_astrometric_minus2loglike": float(astrometric_minus2_137),
+            "delta_1p37_minus_current_astrometric_minus2loglike": float(
+                astrometric_minus2_137 - astrometric_minus2
+            ),
+            "published_1p37_nuisance_mle": marginalized_137["nuisance_mle"].tolist(),
+            "interpretation": "A fixed-orbit covariance sensitivity screen. The separate optimizer run refits orbital parameters under this covariance scenario.",
+        }
+
         gaia_covariance_alternative = {
             "comparison": "published_full_within_source_5x5_covariance_vs_diagonal_only_approximation",
             "orbital_coordinates_held_fixed": True,
@@ -936,6 +981,7 @@ def orvara_runtime_joint_likelihood(
         **({
             "gaia_per_observable_diagnostics": gaia_diagnostics,
             "gaia_covariance_alternative_diagnostics": gaia_covariance_alternative,
+            "published_companion_pm_inflation_sensitivity": published_inflation_sensitivity,
             "unavailable_covariance_alternatives": {
                 "cross_source_A_B_covariance": "No source-matched cross-source covariance is published in the retrieved Gaia catalogue; K=0 remains an explicit assumption, not an estimate.",
                 "relative_astrometry_rho_pa_covariance": "The 2025 Table 2 input publishes marginal separation and PA errors but no per-epoch correlation; zero remains the declared working assumption. No unsupported correlation values are fitted.",
