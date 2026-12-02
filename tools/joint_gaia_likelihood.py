@@ -661,6 +661,7 @@ def symmetric_whitened_residual_contributions(residual, covariance):
 def orvara_runtime_joint_likelihood(
     data, model, params, hgca_row, gaia_audit, relative_astrometry_data,
     rv_data, relative_rv_data=None, standardized_cross_source=None,
+    include_residual_diagnostics=False,
 ):
     """Evaluate the replacement likelihood from live pinned-ORVARA objects.
 
@@ -733,169 +734,170 @@ def orvara_runtime_joint_likelihood(
     )
     beta = np.asarray(marginalized["nuisance_mle"], dtype=float)
 
-    # Coordinate-level diagnostics at the same shared nuisance MLE used by
-    # the objective. Correlated-coordinate contributions use symmetric
-    # whitening; marginal z-scores are descriptive and are not additive.
-    gaia_design = build_orbit_nuisance_design(
-        coeff["relative_east_au"], coeff["relative_north_au"],
-        *coeff["gaia_pm_a_au_per_year"], *coeff["gaia_pm_b_au_per_year"],
-    )
-    gaia_model_observed = gaia_design @ beta
-    gaia_residual = gaia_observed - gaia_model_observed
-    gaia_white = symmetric_whitened_residual_contributions(
-        gaia_residual, gaia_covariance
-    )
-    gaia_labels = [
-        "A_minus_B_east_position_mas", "A_minus_B_north_position_mas",
-        "parallax_A_mas", "parallax_B_mas",
-        "pmra_A_mas_per_year", "pmdec_A_mas_per_year",
-        "pmra_B_mas_per_year", "pmdec_B_mas_per_year",
-    ]
-    # A common diagonal-only simplification is evaluated as a diagnostic
-    # covariance alternative. It is not preferred over Gaia's published
-    # within-source correlations, and the orbital coordinates are held fixed;
-    # shared nuisance parameters are re-marginalized under the alternative.
-    gaia_diagonal_covariance = np.diag(np.diag(gaia_covariance))
-    gaia_diagonal_stats = gaussian_nuisance_sufficient_statistics(
-        gaia_observed, gaia_design, gaia_diagonal_covariance
-    )
-    diagonal_blocks = [
-        gaia_diagonal_stats,
-        astrometry["blocks"]["hipparcos_pm"],
-        astrometry["blocks"]["hgca_pm"],
-        astrometry["blocks"]["relative_astrometry"],
-    ]
-    diagonal_combined = combine_nuisance_sufficient_statistics(*diagonal_blocks)
-    diagonal_marginalized = marginalize_nuisance_sufficient_statistics(diagonal_combined)
-    diagonal_astrometric_minus2 = (
-        diagonal_marginalized["chi_square"]
-        + diagonal_marginalized["logdet_nuisance_information"]
-        + 6.0*np.log(1000.0)
-    )
-    gaia_covariance_alternative = {
-        "comparison": "published_full_within_source_5x5_covariance_vs_diagonal_only_approximation",
-        "orbital_coordinates_held_fixed": True,
-        "shared_nuisance_parameters_remarginalized": True,
-        "baseline_full_covariance_astrometric_minus2loglike": float(astrometric_minus2),
-        "diagonal_only_astrometric_minus2loglike": float(diagonal_astrometric_minus2),
-        "delta_diagonal_minus_full_astrometric_minus2loglike": float(
-            diagonal_astrometric_minus2 - astrometric_minus2
-        ),
-        "baseline_chi_square": float(marginalized["chi_square"]),
-        "diagonal_only_chi_square": float(diagonal_marginalized["chi_square"]),
-        "baseline_nuisance_mle": beta.tolist(),
-        "diagonal_only_nuisance_mle": diagonal_marginalized["nuisance_mle"].tolist(),
-        "interpretation": "Diagnostic sensitivity at the baseline orbital solution, not a separately optimized fit. The diagonal-only approximation discards published Gaia within-source correlations and is not a preferred covariance model.",
-    }
-
-    gaia_diagnostics = {
-        "coordinate_order": gaia_labels,
-        "observed": gaia_observed.tolist(),
-        "model_at_shared_nuisance_mle": gaia_model_observed.tolist(),
-        "residual_diagnostics": {
-            label: {
-                "observed": float(gaia_observed[i]),
-                "model": float(gaia_model_observed[i]),
-                "residual": float(gaia_residual[i]),
-                "marginal_standardized_residual": float(gaia_white["marginal_standardized_residual"][i]),
-                "symmetric_whitened_residual": float(gaia_white["symmetric_whitened_residual"][i]),
-                "whitened_squared_contribution": float(gaia_white["whitened_squared_contribution"][i]),
-            } for i, label in enumerate(gaia_labels)
-        },
-        "chi_square_from_whitened_contributions": gaia_white["chi_square"],
-        "covariance_diagonal_marginal_z_scores_are_not_additive": True,
-        "covariance_eigenvalues": np.linalg.eigvalsh(gaia_covariance).tolist(),
-        "covariance_condition_number": float(np.linalg.cond(gaia_covariance)),
-    }
-
-    rel_keep = np.ones(len(ast), dtype=bool)
-    rel_keep[int(astrometry["blocks"]["relative_astrometry"]["excluded_row_index"])] = False
-    rel_model_sep_arcsec = (
-        coeff["relative_astrometry_model_separation_au"][rel_keep] * beta[0] / 1000.0
-    )
-    rel_model_pa = coeff["relative_astrometry_model_position_angle_rad"][rel_keep]
-    rel_obs_sep = ast[rel_keep, 1]
-    rel_obs_pa = np.deg2rad(ast[rel_keep, 3])
-    rel_sep_err = ast[rel_keep, 2]
-    rel_pa_err = np.deg2rad(ast[rel_keep, 4])
-    rel_corr = ast[rel_keep, 5] if ast.shape[1] >= 6 else np.zeros(np.count_nonzero(rel_keep))
-    rel_dsep = rel_model_sep_arcsec - rel_obs_sep
-    rel_dpa = (rel_model_pa - rel_obs_pa + np.pi) % (2*np.pi) - np.pi
-    rel_chi2_each = (
-        rel_dsep**2 / ((1-rel_corr**2)*rel_sep_err**2)
-        + rel_dpa**2 / ((1-rel_corr**2)*rel_pa_err**2)
-        - 2*rel_corr*rel_dsep*rel_dpa /
-          ((1-rel_corr**2)*rel_sep_err*rel_pa_err)
-    )
-    rel_z_sep = rel_dsep / rel_sep_err
-    rel_z_pa = rel_dpa / rel_pa_err
-    rel_order = np.argsort(rel_chi2_each)[::-1][:20]
-    rel_epochs = ast[rel_keep, 0]
-    rel_years = np.where(rel_epochs > 3000,
-                         2000.0 + (rel_epochs - 2451544.5) / 365.25,
-                         rel_epochs)
-    relative_diagnostics = {
-        "retained_rows": int(np.count_nonzero(rel_keep)),
-        "excluded_j2016_row_index": int(np.flatnonzero(~rel_keep)[0]),
-        "correlation_assumption": "per-row rho/PA correlation as supplied; source Table 2 supplies marginal errors only, so zero is the baseline assumption",
-        "chi_square_sum": float(np.sum(rel_chi2_each)),
-        "chi_square_from_block": float(
-            astrometry["blocks"]["relative_astrometry"]["quadratic"]
-            - 2.0*beta@astrometry["blocks"]["relative_astrometry"]["rhs"]
-            + beta@astrometry["blocks"]["relative_astrometry"]["information"]@beta
-        ),
-        "chi_square_per_coordinate": float(np.sum(rel_chi2_each)/(2*np.count_nonzero(rel_keep))),
-        "separation_residual_arcsec": {
-            "median": float(np.median(rel_dsep)),
-            "rms": float(np.sqrt(np.mean(rel_dsep**2))),
-            "median_absolute": float(np.median(np.abs(rel_dsep))),
-            "p95_absolute": float(np.percentile(np.abs(rel_dsep), 95)),
-            "max_absolute": float(np.max(np.abs(rel_dsep))),
-        },
-        "position_angle_residual_mas": {
-            "median": float(np.median(rel_dpa)*3.6e6),
-            "rms": float(np.sqrt(np.mean(rel_dpa**2))*3.6e6),
-            "median_absolute": float(np.median(np.abs(rel_dpa))*3.6e6),
-            "p95_absolute": float(np.percentile(np.abs(rel_dpa), 95)*3.6e6),
-            "max_absolute": float(np.max(np.abs(rel_dpa))*3.6e6),
-        },
-        "marginal_standardized_residual_summary": {
-            "separation_rms": float(np.sqrt(np.mean(rel_z_sep**2))),
-            "separation_p95_absolute": float(np.percentile(np.abs(rel_z_sep), 95)),
-            "position_angle_rms": float(np.sqrt(np.mean(rel_z_pa**2))),
-            "position_angle_p95_absolute": float(np.percentile(np.abs(rel_z_pa), 95)),
-        },
-        "largest_epoch_contributions": [
-            {
-                "input_row_index": int(np.flatnonzero(rel_keep)[i]),
-                "epoch_decimal_year": float(rel_years[i]),
-                "separation_residual_arcsec": float(rel_dsep[i]),
-                "position_angle_residual_mas": float(rel_dpa[i]*3.6e6),
-                "separation_marginal_z": float(rel_z_sep[i]),
-                "position_angle_marginal_z": float(rel_z_pa[i]),
-                "joint_epoch_chi_square": float(rel_chi2_each[i]),
-                "rho_pa_correlation": float(rel_corr[i]),
-            } for i in rel_order
-        ],
-        "per_epoch_chi_square_is_additive": True,
-    }
-    relative_diagnostics["chi_square_absolute_difference_from_expanded_block"] = float(
-        abs(relative_diagnostics["chi_square_sum"] -
-            relative_diagnostics["chi_square_from_block"])
-    )
-    relative_diagnostics["chi_square_relative_difference_from_expanded_block"] = float(
-        relative_diagnostics["chi_square_absolute_difference_from_expanded_block"]
-        / max(1.0, abs(relative_diagnostics["chi_square_from_block"]))
-    )
-    if not np.isclose(relative_diagnostics["chi_square_sum"],
-                      relative_diagnostics["chi_square_from_block"],
-                      rtol=1e-8, atol=1e-6):
-        raise AssertionError(
-            "relative-astrometry diagnostic chi-square mismatch beyond "
-            "floating-point cancellation tolerance: "
-            f"per-row={relative_diagnostics['chi_square_sum']:.12g}, "
-            f"block={relative_diagnostics['chi_square_from_block']:.12g}"
+    if include_residual_diagnostics:
+        # Coordinate-level diagnostics at the same shared nuisance MLE used by
+        # the objective. Correlated-coordinate contributions use symmetric
+        # whitening; marginal z-scores are descriptive and are not additive.
+        gaia_design = build_orbit_nuisance_design(
+            coeff["relative_east_au"], coeff["relative_north_au"],
+            *coeff["gaia_pm_a_au_per_year"], *coeff["gaia_pm_b_au_per_year"],
         )
+        gaia_model_observed = gaia_design @ beta
+        gaia_residual = gaia_observed - gaia_model_observed
+        gaia_white = symmetric_whitened_residual_contributions(
+            gaia_residual, gaia_covariance
+        )
+        gaia_labels = [
+            "A_minus_B_east_position_mas", "A_minus_B_north_position_mas",
+            "parallax_A_mas", "parallax_B_mas",
+            "pmra_A_mas_per_year", "pmdec_A_mas_per_year",
+            "pmra_B_mas_per_year", "pmdec_B_mas_per_year",
+        ]
+        # A common diagonal-only simplification is evaluated as a diagnostic
+        # covariance alternative. It is not preferred over Gaia's published
+        # within-source correlations, and the orbital coordinates are held fixed;
+        # shared nuisance parameters are re-marginalized under the alternative.
+        gaia_diagonal_covariance = np.diag(np.diag(gaia_covariance))
+        gaia_diagonal_stats = gaussian_nuisance_sufficient_statistics(
+            gaia_observed, gaia_design, gaia_diagonal_covariance
+        )
+        diagonal_blocks = [
+            gaia_diagonal_stats,
+            astrometry["blocks"]["hipparcos_pm"],
+            astrometry["blocks"]["hgca_pm"],
+            astrometry["blocks"]["relative_astrometry"],
+        ]
+        diagonal_combined = combine_nuisance_sufficient_statistics(*diagonal_blocks)
+        diagonal_marginalized = marginalize_nuisance_sufficient_statistics(diagonal_combined)
+        diagonal_astrometric_minus2 = (
+            diagonal_marginalized["chi_square"]
+            + diagonal_marginalized["logdet_nuisance_information"]
+            + 6.0*np.log(1000.0)
+        )
+        gaia_covariance_alternative = {
+            "comparison": "published_full_within_source_5x5_covariance_vs_diagonal_only_approximation",
+            "orbital_coordinates_held_fixed": True,
+            "shared_nuisance_parameters_remarginalized": True,
+            "baseline_full_covariance_astrometric_minus2loglike": float(astrometric_minus2),
+            "diagonal_only_astrometric_minus2loglike": float(diagonal_astrometric_minus2),
+            "delta_diagonal_minus_full_astrometric_minus2loglike": float(
+                diagonal_astrometric_minus2 - astrometric_minus2
+            ),
+            "baseline_chi_square": float(marginalized["chi_square"]),
+            "diagonal_only_chi_square": float(diagonal_marginalized["chi_square"]),
+            "baseline_nuisance_mle": beta.tolist(),
+            "diagonal_only_nuisance_mle": diagonal_marginalized["nuisance_mle"].tolist(),
+            "interpretation": "Diagnostic sensitivity at the baseline orbital solution, not a separately optimized fit. The diagonal-only approximation discards published Gaia within-source correlations and is not a preferred covariance model.",
+        }
+
+        gaia_diagnostics = {
+            "coordinate_order": gaia_labels,
+            "observed": gaia_observed.tolist(),
+            "model_at_shared_nuisance_mle": gaia_model_observed.tolist(),
+            "residual_diagnostics": {
+                label: {
+                    "observed": float(gaia_observed[i]),
+                    "model": float(gaia_model_observed[i]),
+                    "residual": float(gaia_residual[i]),
+                    "marginal_standardized_residual": float(gaia_white["marginal_standardized_residual"][i]),
+                    "symmetric_whitened_residual": float(gaia_white["symmetric_whitened_residual"][i]),
+                    "whitened_squared_contribution": float(gaia_white["whitened_squared_contribution"][i]),
+                } for i, label in enumerate(gaia_labels)
+            },
+            "chi_square_from_whitened_contributions": gaia_white["chi_square"],
+            "covariance_diagonal_marginal_z_scores_are_not_additive": True,
+            "covariance_eigenvalues": np.linalg.eigvalsh(gaia_covariance).tolist(),
+            "covariance_condition_number": float(np.linalg.cond(gaia_covariance)),
+        }
+
+        rel_keep = np.ones(len(ast), dtype=bool)
+        rel_keep[int(astrometry["blocks"]["relative_astrometry"]["excluded_row_index"])] = False
+        rel_model_sep_arcsec = (
+            coeff["relative_astrometry_model_separation_au"][rel_keep] * beta[0] / 1000.0
+        )
+        rel_model_pa = coeff["relative_astrometry_model_position_angle_rad"][rel_keep]
+        rel_obs_sep = ast[rel_keep, 1]
+        rel_obs_pa = np.deg2rad(ast[rel_keep, 3])
+        rel_sep_err = ast[rel_keep, 2]
+        rel_pa_err = np.deg2rad(ast[rel_keep, 4])
+        rel_corr = ast[rel_keep, 5] if ast.shape[1] >= 6 else np.zeros(np.count_nonzero(rel_keep))
+        rel_dsep = rel_model_sep_arcsec - rel_obs_sep
+        rel_dpa = (rel_model_pa - rel_obs_pa + np.pi) % (2*np.pi) - np.pi
+        rel_chi2_each = (
+            rel_dsep**2 / ((1-rel_corr**2)*rel_sep_err**2)
+            + rel_dpa**2 / ((1-rel_corr**2)*rel_pa_err**2)
+            - 2*rel_corr*rel_dsep*rel_dpa /
+              ((1-rel_corr**2)*rel_sep_err*rel_pa_err)
+        )
+        rel_z_sep = rel_dsep / rel_sep_err
+        rel_z_pa = rel_dpa / rel_pa_err
+        rel_order = np.argsort(rel_chi2_each)[::-1][:20]
+        rel_epochs = ast[rel_keep, 0]
+        rel_years = np.where(rel_epochs > 3000,
+                             2000.0 + (rel_epochs - 2451544.5) / 365.25,
+                             rel_epochs)
+        relative_diagnostics = {
+            "retained_rows": int(np.count_nonzero(rel_keep)),
+            "excluded_j2016_row_index": int(np.flatnonzero(~rel_keep)[0]),
+            "correlation_assumption": "per-row rho/PA correlation as supplied; source Table 2 supplies marginal errors only, so zero is the baseline assumption",
+            "chi_square_sum": float(np.sum(rel_chi2_each)),
+            "chi_square_from_block": float(
+                astrometry["blocks"]["relative_astrometry"]["quadratic"]
+                - 2.0*beta@astrometry["blocks"]["relative_astrometry"]["rhs"]
+                + beta@astrometry["blocks"]["relative_astrometry"]["information"]@beta
+            ),
+            "chi_square_per_coordinate": float(np.sum(rel_chi2_each)/(2*np.count_nonzero(rel_keep))),
+            "separation_residual_arcsec": {
+                "median": float(np.median(rel_dsep)),
+                "rms": float(np.sqrt(np.mean(rel_dsep**2))),
+                "median_absolute": float(np.median(np.abs(rel_dsep))),
+                "p95_absolute": float(np.percentile(np.abs(rel_dsep), 95)),
+                "max_absolute": float(np.max(np.abs(rel_dsep))),
+            },
+            "position_angle_residual_mas": {
+                "median": float(np.median(rel_dpa)*3.6e6),
+                "rms": float(np.sqrt(np.mean(rel_dpa**2))*3.6e6),
+                "median_absolute": float(np.median(np.abs(rel_dpa))*3.6e6),
+                "p95_absolute": float(np.percentile(np.abs(rel_dpa), 95)*3.6e6),
+                "max_absolute": float(np.max(np.abs(rel_dpa))*3.6e6),
+            },
+            "marginal_standardized_residual_summary": {
+                "separation_rms": float(np.sqrt(np.mean(rel_z_sep**2))),
+                "separation_p95_absolute": float(np.percentile(np.abs(rel_z_sep), 95)),
+                "position_angle_rms": float(np.sqrt(np.mean(rel_z_pa**2))),
+                "position_angle_p95_absolute": float(np.percentile(np.abs(rel_z_pa), 95)),
+            },
+            "largest_epoch_contributions": [
+                {
+                    "input_row_index": int(np.flatnonzero(rel_keep)[i]),
+                    "epoch_decimal_year": float(rel_years[i]),
+                    "separation_residual_arcsec": float(rel_dsep[i]),
+                    "position_angle_residual_mas": float(rel_dpa[i]*3.6e6),
+                    "separation_marginal_z": float(rel_z_sep[i]),
+                    "position_angle_marginal_z": float(rel_z_pa[i]),
+                    "joint_epoch_chi_square": float(rel_chi2_each[i]),
+                    "rho_pa_correlation": float(rel_corr[i]),
+                } for i in rel_order
+            ],
+            "per_epoch_chi_square_is_additive": True,
+        }
+        relative_diagnostics["chi_square_absolute_difference_from_expanded_block"] = float(
+            abs(relative_diagnostics["chi_square_sum"] -
+                relative_diagnostics["chi_square_from_block"])
+        )
+        relative_diagnostics["chi_square_relative_difference_from_expanded_block"] = float(
+            relative_diagnostics["chi_square_absolute_difference_from_expanded_block"]
+            / max(1.0, abs(relative_diagnostics["chi_square_from_block"]))
+        )
+        if not np.isclose(relative_diagnostics["chi_square_sum"],
+                          relative_diagnostics["chi_square_from_block"],
+                          rtol=1e-8, atol=1e-6):
+            raise AssertionError(
+                "relative-astrometry diagnostic chi-square mismatch beyond "
+                "floating-point cancellation tolerance: "
+                f"per-row={relative_diagnostics['chi_square_sum']:.12g}, "
+                f"block={relative_diagnostics['chi_square_from_block']:.12g}"
+            )
 
     block_diagnostics = {}
     for name, block in astrometry["blocks"].items():
@@ -919,13 +921,15 @@ def orvara_runtime_joint_likelihood(
         "gaia_position_row_index": coeff["gaia_position_row_index"],
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
-        "gaia_per_observable_diagnostics": gaia_diagnostics,
-        "gaia_covariance_alternative_diagnostics": gaia_covariance_alternative,
-        "unavailable_covariance_alternatives": {
-            "cross_source_A_B_covariance": "No source-matched cross-source covariance is published in the retrieved Gaia catalogue; K=0 remains an explicit assumption, not an estimate.",
-            "relative_astrometry_rho_pa_covariance": "The 2025 Table 2 input publishes marginal separation and PA errors but no per-epoch correlation; zero remains the declared working assumption. No unsupported correlation values are fitted.",
-        },
-        "relative_astrometry_residual_diagnostics": relative_diagnostics,
+        **({
+            "gaia_per_observable_diagnostics": gaia_diagnostics,
+            "gaia_covariance_alternative_diagnostics": gaia_covariance_alternative,
+            "unavailable_covariance_alternatives": {
+                "cross_source_A_B_covariance": "No source-matched cross-source covariance is published in the retrieved Gaia catalogue; K=0 remains an explicit assumption, not an estimate.",
+                "relative_astrometry_rho_pa_covariance": "The 2025 Table 2 input publishes marginal separation and PA errors but no per-epoch correlation; zero remains the declared working assumption. No unsupported correlation values are fitted.",
+            },
+            "relative_astrometry_residual_diagnostics": relative_diagnostics,
+        } if include_residual_diagnostics else {}),
         "block_observation_counts": {name: int(block["n_observations"]) for name, block in astrometry["blocks"].items()},
     }
 
