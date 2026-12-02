@@ -12,6 +12,11 @@
 <body>
   <header class="site-header">
     <a class="wordmark" href="./">SPACE <span>/ SOLAR SYSTEM LAB</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#explorer">Explore</a>
+      <a href="#project-goals">Goals</a>
+      <a href="#development-roadmap">Development roadmap</a>
+    </nav>
     <a class="repo-link" href="https://github.com/fenw1ck/Space" target="_blank" rel="noreferrer">Data and model repository ↗</a>
   </header>
 
@@ -22,7 +27,7 @@
       <p class="lede">Explore the Sun, planets, and moons in different reference frames. Every path is built from JPL Horizons state vectors; the selected frame, time scale, and visual magnification are stated explicitly.</p>
     </section>
 
-    <section class="project-overview" aria-label="Project goals and development roadmap">
+    <section class="project-overview" id="project-goals" aria-label="Project goals and development roadmap">
       <div class="overview-heading">
         <p class="eyebrow">THE PROJECT</p>
         <h2>Explore the universe through evidence, not illustration alone.</h2>
@@ -39,23 +44,90 @@
             <li><strong>Represent space honestly.</strong> Preserve coordinate frames, epochs, scale, provenance, and the distinction between observation, inference, and theory.</li>
           </ul>
         </article>
-        <article class="overview-card construction-card">
+        <article class="overview-card construction-card" id="development-roadmap">
           <p class="eyebrow">UNDER CONSTRUCTION</p>
-          <h3>Current development priorities</h3>
-          <ul>
-            <li><strong>Nearby stars:</strong> validating astrometric uncertainties and motion before expanding the initial ten-star sample.</li>
-            <li><strong>Spacecraft and mission imagery:</strong> adding sourced trajectories and inspectable observations with mission and instrument metadata.</li>
-            <li><strong>Constellations:</strong> building epoch- and observer-aware sky views that distinguish cultural patterns, IAU regions, asterisms, and physical star groups.</li>
-            <li><strong>Evidence and assumptions:</strong> developing linked explanations of measurements, inference, competing interpretations, and open questions.</li>
-            <li><strong>Cosmic history and phenomena:</strong> planning learning areas on historical models, origins and evolution, black holes, stellar evolution, galaxies, and exoplanets.</li>
-            <li><strong>Interactive map:</strong> expanding beyond the current views only as validated data and appropriate scale-aware representations become available.</li>
-          </ul>
+          <h3>Explore the development roadmap</h3>
+          <p class="roadmap-intro">The tabs follow the ten priorities in the project README. They describe planned work, not features that are already available.</p>
+          <div class="roadmap-tabs" role="tablist" aria-label="Planned project areas">
+            <button class="roadmap-tab active" id="roadmap-tab-1" role="tab" aria-selected="true" aria-controls="roadmap-panel-1" tabindex="0" data-roadmap-tab="1">Stellar dynamics</button>
+            <button class="roadmap-tab" id="roadmap-tab-2" role="tab" aria-selected="false" aria-controls="roadmap-panel-2" tabindex="-1" data-roadmap-tab="2">Nearby-star map</button>
+            <button class="roadmap-tab" id="roadmap-tab-3" role="tab" aria-selected="false" aria-controls="roadmap-panel-3" tabindex="-1" data-roadmap-tab="3">Spacecraft</button>
+            <button class="roadmap-tab" id="roadmap-tab-4" role="tab" aria-selected="false" aria-controls="roadmap-panel-4" tabindex="-1" data-roadmap-tab="4">Constellations</button>
+            <button class="roadmap-tab" id="roadmap-tab-5" role="tab" aria-selected="false" aria-controls="roadmap-panel-5" tabindex="-1" data-roadmap-tab="5">Evidence</button>
+            <button class="roadmap-tab" id="roadmap-tab-6" role="tab" aria-selected="false" aria-controls="roadmap-panel-6" tabindex="-1" data-roadmap-tab="6">History</button>
+            <button class="roadmap-tab" id="roadmap-tab-7" role="tab" aria-selected="false" aria-controls="roadmap-panel-7" tabindex="-1" data-roadmap-tab="7">Origins</button>
+            <button class="roadmap-tab" id="roadmap-tab-8" role="tab" aria-selected="false" aria-controls="roadmap-panel-8" tabindex="-1" data-roadmap-tab="8">Phenomena</button>
+            <button class="roadmap-tab" id="roadmap-tab-9" role="tab" aria-selected="false" aria-controls="roadmap-panel-9" tabindex="-1" data-roadmap-tab="9">Map expansion</button>
+            <button class="roadmap-tab" id="roadmap-tab-10" role="tab" aria-selected="false" aria-controls="roadmap-panel-10" tabindex="-1" data-roadmap-tab="10">Quality & release</button>
+          </div>
+          <div class="roadmap-panels">
+            <section class="roadmap-panel" id="roadmap-panel-1" role="tabpanel" aria-labelledby="roadmap-tab-1" data-roadmap-panel="1">
+              <p class="roadmap-status">Current priority · validation in progress</p>
+              <h4>Resolve stellar-motion uncertainties before changing the model</h4>
+              <p>Complete the 61 Cygni A/B orbit reproduction and quantify the remaining bright-source astrometric uncertainty. Revisit the Epsilon Eridani and Tau Ceti residuals with appropriate source-specific evidence.</p>
+              <p><strong>Guardrail:</strong> keep the ten-star sample and rectilinear propagation unchanged until the relevant inputs and posterior are defensible. Do not apply an orbital correction based on an unresolved residual.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-2" role="tabpanel" aria-labelledby="roadmap-tab-2" data-roadmap-panel="2" hidden>
+              <p class="roadmap-status">Planned · follows stellar validation</p>
+              <h4>Expand the nearby-star spatial layer carefully</h4>
+              <p>Review all ten posterior positions and epoch paths against independent authoritative astrometry. Add a small, reviewed stellar sample before expanding beyond the initial ten stars.</p>
+              <p><strong>Goal:</strong> make the nearby-star view a trustworthy spatial layer, with identity, epoch, reference frame, uncertainty, and provenance preserved.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-3" role="tabpanel" aria-labelledby="roadmap-tab-3" data-roadmap-panel="3" hidden>
+              <p class="roadmap-status">Planned</p>
+              <h4>Add real spacecraft trajectories and mission imagery</h4>
+              <p>Select a mission with authoritative navigation or reconstructed trajectory data. Distinguish planned, reconstructed, and observed paths, then connect trajectory segments to real mission images and instrument metadata.</p>
+              <p><strong>Inspectable records:</strong> mission, instrument, wavelength or bandpass, observation date, processing context, attribution, license, and source links. Generated imagery will not be substituted for observations.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-4" role="tabpanel" aria-labelledby="roadmap-tab-4" data-roadmap-panel="4" hidden>
+              <p class="roadmap-status">Planned learning area</p>
+              <h4>Build an observer- and epoch-aware Constellations area</h4>
+              <p>Show named patterns as cultural or apparent-sky groupings, not as physical or gravitational systems. Include sourced star membership and documented line conventions.</p>
+              <p><strong>Distinctions to teach:</strong> IAU constellation regions, culturally specific patterns, asterisms, and physical star clusters. Linked sky-projection and 3D depth views will use the Pleiades as a cluster-versus-constellation example.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-5" role="tabpanel" aria-labelledby="roadmap-tab-5" data-roadmap-panel="5" hidden>
+              <p class="roadmap-status">Planned learning area</p>
+              <h4>Make evidence and assumptions traceable</h4>
+              <p>Connect each major claim to its observations, measurement methods, inference, assumptions, uncertainty, alternatives, tests, and primary or authoritative sources.</p>
+              <p><strong>Goal:</strong> distinguish direct observations from model-dependent estimates and theoretical predictions, with consistent evidence-status and confidence labels.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-6" role="tabpanel" aria-labelledby="roadmap-tab-6" data-roadmap-panel="6" hidden>
+              <p class="roadmap-status">Planned learning area</p>
+              <h4>Explain historical and superseded models in context</h4>
+              <p>Explore geocentric and heliocentric models, the observations that challenged earlier explanations, and the conceptual developments that changed scientific understanding.</p>
+              <p><strong>Scientific standard:</strong> explain unsupported modern claims accurately without presenting them as equivalent to well-supported scientific models.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-7" role="tabpanel" aria-labelledby="roadmap-tab-7" data-roadmap-panel="7" hidden>
+              <p class="roadmap-status">Planned learning area</p>
+              <h4>Explore the origins and evolution of the universe</h4>
+              <p>Cover cosmic expansion, the cosmic microwave background, primordial nucleosynthesis, structure formation, dark matter, and dark energy.</p>
+              <p><strong>Goal:</strong> explain the observations supporting each part of the standard cosmological model and identify what remains unresolved. Avoid describing the Big Bang as an explosion from a central point into pre-existing space.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-8" role="tabpanel" aria-labelledby="roadmap-tab-8" data-roadmap-panel="8" hidden>
+              <p class="roadmap-status">Planned learning area</p>
+              <h4>Build evidence-led modules on astronomical phenomena</h4>
+              <p>Develop modules covering black holes, neutron stars, pulsars, supernovae, gravitational waves, nebulae, stellar evolution, galaxies, active galactic nuclei, and exoplanets.</p>
+              <p><strong>For each topic:</strong> separate direct detections, inferences, theoretical predictions, and open questions.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-9" role="tabpanel" aria-labelledby="roadmap-tab-9" data-roadmap-panel="9" hidden>
+              <p class="roadmap-status">Planned · dependent on validated data</p>
+              <h4>Expand the interactive map in deliberate stages</h4>
+              <p>Move from the Solar System and nearby stars to additional stellar populations, clusters, the Milky Way, and larger structures as validated data and suitable representations become available.</p>
+              <p><strong>Scale integrity:</strong> use coordinate-aware views and disclose schematic layouts, projection changes, and symbolic marker sizes. Do not imply a uniform-scale map where one is not possible.</p>
+            </section>
+            <section class="roadmap-panel" id="roadmap-panel-10" role="tabpanel" aria-labelledby="roadmap-tab-10" data-roadmap-panel="10" hidden>
+              <p class="roadmap-status">Planned release and review work</p>
+              <h4>Complete cross-project quality and release review</h4>
+              <p>Review scientific claims and data with relevant specialists. Test ingestion, artifact invalidation, reproducible builds, browser behavior, accessibility, mobile interaction, and performance.</p>
+              <p><strong>Release requirement:</strong> presentation-only changes must not trigger scientific model rebuilds. Version datasets and document changes to explanations and model assumptions.</p>
+            </section>
+          </div>
         </article>
       </div>
       <p class="overview-note">These are active goals and planned areas, not claims that every module is already available. Scientific layers are built and validated as reusable data artifacts; changing playback speed, zoom, or view settings changes their presentation, not the underlying model.</p>
     </section>
 
-    <section class="workspace" aria-label="Solar System trajectory explorer">
+    <section class="workspace" id="explorer" aria-label="Solar System trajectory explorer">
       <div class="visual-column">
         <div class="mode-bar" role="group" aria-label="Reference frame">
           <button class="mode-button active" data-mode="ssb" aria-pressed="true">Barycentric</button>
