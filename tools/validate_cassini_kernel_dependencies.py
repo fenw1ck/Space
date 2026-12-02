@@ -213,6 +213,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     ck_daf_segments = []
     ck_coverage = []
     coverage_by_object: dict[int, list[tuple[float, float]]] = {}
+    coverage_by_object_sclk: dict[int, list[tuple[float, float]]] = {}
 
     for ck_item in ck_files:
         ck_path = ck_item["local_path"]
@@ -220,17 +221,24 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
         object_ids = [int(ids[index]) for index in range(spice.card(ids))]
         for object_id in object_ids:
             ck_objects.add(object_id)
-            cover = spice.ckcov(ck_path, object_id, False, "INTERVAL", 0.0, "TDB")
-            intervals = [
-                tuple(map(float, spice.wnfetd(cover, index)))
-                for index in range(spice.wncard(cover))
+            cover_et = spice.ckcov(ck_path, object_id, False, "INTERVAL", 0.0, "TDB")
+            intervals_et = [
+                tuple(map(float, spice.wnfetd(cover_et, index)))
+                for index in range(spice.wncard(cover_et))
             ]
-            coverage_by_object.setdefault(object_id, []).extend(intervals)
+            cover_sclk = spice.ckcov(ck_path, object_id, False, "INTERVAL", 0.0, "SCLK")
+            intervals_sclk = [
+                tuple(map(float, spice.wnfetd(cover_sclk, index)))
+                for index in range(spice.wncard(cover_sclk))
+            ]
+            coverage_by_object.setdefault(object_id, []).extend(intervals_et)
+            coverage_by_object_sclk.setdefault(object_id, []).extend(intervals_sclk)
             ck_coverage.append({
                 "file": ck_item["file"],
                 "object_id": object_id,
-                "interval_count": len(intervals),
-                "intervals_et": intervals,
+                "interval_count": len(intervals_et),
+                "intervals_et": intervals_et,
+                "intervals_sclk_ticks": intervals_sclk,
             })
 
         handle = spice.dafopr(ck_path)
@@ -273,18 +281,25 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
         object_id: merge_intervals(intervals)
         for object_id, intervals in coverage_by_object.items()
     }
+    merged_coverage_sclk = {
+        object_id: merge_intervals(intervals)
+        for object_id, intervals in coverage_by_object_sclk.items()
+    }
     spacecraft_intervals = merged_coverage.get(CASSINI_SPACECRAFT_CK_ID, [])
-    if not spacecraft_intervals:
+    spacecraft_sclk_intervals = merged_coverage_sclk.get(CASSINI_SPACECRAFT_CK_ID, [])
+    if not spacecraft_intervals or not spacecraft_sclk_intervals:
         raise RuntimeError(f"{profile_name}: no CK coverage for Cassini spacecraft frame -82000")
+    # CKGP takes encoded SCLK ticks, not ET seconds. Select the sample directly
+    # from CKCOV's SCLK window to avoid a TDB->SCLK round trip at a potentially
+    # discontinuous or rounded time-correlation boundary.
     sample_start, sample_stop = max(
-        spacecraft_intervals, key=lambda interval: interval[1] - interval[0]
+        spacecraft_sclk_intervals,
+        key=lambda interval: interval[1] - interval[0],
     )
-    sample_et = 0.5 * (sample_start + sample_stop)
-
-    sclk_ticks = float(spice.sce2c(CASSINI_SCLK_ID, sample_et))
+    sclk_ticks = 0.5 * (sample_start + sample_stop)
+    sample_et = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
     et_from_sclk = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
-    # INTERVAL coverage is used above so the sample ET lies in actual CK data,
-    # rather than merely between a segment's advertised start/stop bounds.
+    # The sample is selected in encoded SCLK, directly from CKCOV's SCLK window.
     ck_result = spice.ckgp(
         CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 1.0e9, "J2000"
     )
@@ -444,9 +459,13 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "merged_coverage_by_object": {
                 str(key): value for key, value in merged_coverage.items()
             },
+            "merged_coverage_by_object_sclk_ticks": {
+                str(key): value for key, value in merged_coverage_sclk.items()
+            },
             "cassini_spacecraft_ck_id": CASSINI_SPACECRAFT_CK_ID,
             "cassini_spacecraft_coverage_interval_count": len(spacecraft_intervals),
             "cassini_spacecraft_coverage_et": spacecraft_intervals,
+            "cassini_spacecraft_coverage_sclk_ticks": spacecraft_sclk_intervals,
         },
         "sclk_ck_validation": {
             "sclk_id": CASSINI_SCLK_ID,
