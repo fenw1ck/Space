@@ -8,6 +8,12 @@
     "epsilon_eridani": {
       "source_id": "5164707970261890560",
       "quality": {
+        "ra_error": "0.12144193",
+        "dec_error": "0.09303789",
+        "parallax_error": "0.13549915",
+        "pmra_error": "0.15972257",
+        "pmdec_error": "0.120366044",
+        "radial_velocity_error": null,
         "ruwe": "2.7166147",
         "astrometric_excess_noise": "1.0014182",
         "astrometric_excess_noise_sig": "1968.9072",
@@ -66,6 +72,12 @@
     "tau_ceti": {
       "source_id": "2452378776434477184",
       "quality": {
+        "ra_error": "0.11874772",
+        "dec_error": "0.08320959",
+        "parallax_error": "0.17013045",
+        "pmra_error": "0.18087587",
+        "pmdec_error": "0.08807259",
+        "radial_velocity_error": null,
         "ruwe": "2.634341",
         "astrometric_excess_noise": "1.1073081",
         "astrometric_excess_noise_sig": "2114.046",
@@ -146,32 +158,240 @@
       "ruwe_B": 0.9611461
     },
     "orbit_review": {
-      "primary_study": "Izmailov & Apetyan 2024, Astronomische Nachrichten 345, e230004",
-      "doi": "https://doi.org/10.1002/asna.20230004",
-      "method": "visual/positional astrometry including Gaia, differential radial velocities, radial accelerations",
-      "accessible_data": "Publisher exposed abstract/bibliographic metadata but not the adopted element table or covariance.",
-      "independent_context": {
-        "period": "about 7 centuries",
-        "relative_semimajor_axis": "about 24.5 arcsec or 85 au",
-        "eccentricity": "about 0.4",
-        "photometric_mass_ratio_B_over_A": {
-          "value": 0.93,
-          "uncertainty": 0.11
+      "primary_solution": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II, AJ 170, 52, Table 6",
+      "doi": "https://doi.org/10.3847/1538-3881/add922",
+      "cds_rv_data": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
+      "element_convention": "Table 6 primary=61 Cyg B, secondary=61 Cyg A; q=M_A/M_B. Mean longitude is at JD 2455197.5.",
+      "elements_with_marginal_posterior_intervals": {
+        "mass_61_cyg_B_solar": {
+          "value": 0.6289,
+          "minus": 0.0094,
+          "plus": 0.0092
         },
-        "astrometric_mass_ratio_B_over_A": {
-          "value": 0.76,
-          "uncertainty": 0.05
+        "mass_61_cyg_A_solar": {
+          "value": 0.6771,
+          "minus": 0.0052,
+          "plus": 0.0051
         },
-        "source": "https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf"
+        "mass_ratio_A_over_B": {
+          "value": 1.077,
+          "minus": 0.016,
+          "plus": 0.016
+        },
+        "semimajor_axis_au": {
+          "value": 86.76,
+          "minus": 0.16,
+          "plus": 0.15
+        },
+        "semimajor_axis_mas": {
+          "value": 24814,
+          "minus": 45,
+          "plus": 43
+        },
+        "eccentricity": {
+          "value": 0.4424,
+          "minus": 0.0056,
+          "plus": 0.0057
+        },
+        "inclination_deg": {
+          "value": 52.99,
+          "uncertainty": 0.12
+        },
+        "longitude_ascending_node_deg": {
+          "value": 355.73,
+          "uncertainty": 0.3
+        },
+        "argument_periastron_deg": {
+          "value": 150.61,
+          "minus": 0.68,
+          "plus": 0.67
+        },
+        "period_years": {
+          "value": 707.1,
+          "minus": 4.5,
+          "plus": 4.4
+        },
+        "periastron_epoch_jd": {
+          "value": 2596496,
+          "minus": 1255,
+          "plus": 1233
+        },
+        "mean_longitude_deg_at_jd_2455197_5": {
+          "value": 313.66,
+          "uncertainty": 0.33
+        },
+        "parallax_mas": {
+          "value": 286.006,
+          "uncertainty": 0.029
+        },
+        "reference_epoch_jd": 2455197.5
       },
-      "missing": [
-        "complete adopted orbital elements",
-        "full covariance/posterior",
-        "reference epoch and time scale",
-        "node convention and component orientation",
-        "component masses consistent with adopted orbit"
+      "uncertainty_limitation": "Table 6 publishes marginal posterior summaries, not the full joint covariance or posterior samples in the accessible machine-readable material. Do not treat marginal errors as independent.",
+      "gaia_dr3_j2016_validation": {
+        "frame": "ICRS",
+        "parallax_used_mas": 286.0001500787148,
+        "observed_relative_separation_arcsec": 31.593207353829353,
+        "predicted_relative_separation_arcsec": 31.593780816770792,
+        "separation_residual_mas": 0.5734629414391179,
+        "observed_position_angle_deg": 152.57594115165364,
+        "predicted_position_angle_deg": 152.56972839601247,
+        "position_angle_residual_deg": -0.006212755641172407,
+        "observed_delta_pmra_B_minus_A_mas_yr": -58.23226407517723,
+        "predicted_delta_pmra_B_minus_A_mas_yr": -56.782295749260115,
+        "delta_pmra_residual_mas_yr": 1.449968325917112,
+        "observed_delta_pmdec_B_minus_A_mas_yr": -93.67224402123247,
+        "predicted_delta_pmdec_B_minus_A_mas_yr": -93.52821267179291,
+        "delta_pmdec_residual_mas_yr": 0.1440313494395582,
+        "validation": "The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Relative proper-motion residuals are about 1.45 and 0.14 mas/yr; the pair is very bright (G~4.8/5.5), so the known bright-source astrometric systematics remain relevant."
+      },
+      "component_curvature_sensitivity": {
+        "method": "Exact nominal Kepler propagation from the 2025 posterior median orbit, subtracting each component's J2016 instantaneous tangent state. Component offsets use each published mass-ratio estimate; sensitivity only, not adopted propagation.",
+        "mass_ratio_cases": {
+          "2025_joint_dynamical": {
+            "mass_ratio_B_over_A": 0.9285051067780873,
+            "mass_ratio_uncertainty": 0.013793947733007796,
+            "component_departure_from_J2016_tangent": {
+              "2026": {
+                "A": {
+                  "departure_3d_au": 0.0797997204759144,
+                  "departure_sky_au": 0.0710948632762471,
+                  "departure_sky_mas": 20.33314156683238
+                },
+                "B": {
+                  "departure_3d_au": 0.0859442989525598,
+                  "departure_sky_au": 0.07656916774851813,
+                  "departure_sky_mas": 21.898793467478473
+                }
+              },
+              "2038": {
+                "A": {
+                  "departure_3d_au": 0.3854748125775705,
+                  "departure_sky_au": 0.3453904001606288,
+                  "departure_sky_mas": 98.78170628168719
+                },
+                "B": {
+                  "departure_3d_au": 0.4151563731460435,
+                  "departure_sky_au": 0.37198546097299723,
+                  "departure_sky_mas": 106.38789766537711
+                }
+              }
+            }
+          },
+          "photometric": {
+            "mass_ratio_B_over_A": 0.93,
+            "mass_ratio_uncertainty": 0.11,
+            "component_departure_from_J2016_tangent": {
+              "2026": {
+                "A": {
+                  "departure_3d_au": 0.07986628915465337,
+                  "departure_sky_au": 0.07115417039017186,
+                  "departure_sky_mas": 20.350103410315594
+                },
+                "B": {
+                  "departure_3d_au": 0.08587773027382083,
+                  "departure_sky_au": 0.07650986063459339,
+                  "departure_sky_mas": 21.881831623995264
+                }
+              },
+              "2038": {
+                "A": {
+                  "departure_3d_au": 0.3857963744678554,
+                  "departure_sky_au": 0.34567852375869024,
+                  "departure_sky_mas": 98.86410967397399
+                },
+                "B": {
+                  "departure_3d_au": 0.41483481125575844,
+                  "departure_sky_au": 0.3716973373749357,
+                  "departure_sky_mas": 106.3054942730903
+                }
+              }
+            }
+          },
+          "older_astrometric": {
+            "mass_ratio_B_over_A": 0.758,
+            "mass_ratio_uncertainty": 0.049,
+            "component_departure_from_J2016_tangent": {
+              "2026": {
+                "A": {
+                  "departure_3d_au": 0.07146414489578126,
+                  "departure_sky_au": 0.06366856400271448,
+                  "departure_sky_mas": 18.2092188600726
+                },
+                "B": {
+                  "departure_3d_au": 0.09427987453269294,
+                  "departure_sky_au": 0.08399546702205075,
+                  "departure_sky_mas": 24.022716174238255
+                }
+              },
+              "2038": {
+                "A": {
+                  "departure_3d_au": 0.3452095783722977,
+                  "departure_sky_au": 0.30931223136478303,
+                  "departure_sky_mas": 88.4633445915101
+                },
+                "B": {
+                  "departure_3d_au": 0.4554216073513162,
+                  "departure_sky_au": 0.408063629768843,
+                  "departure_sky_mas": 116.7062593555542
+                }
+              }
+            }
+          }
+        },
+        "interpretation": "With the 2025 joint dynamical mass ratio, component departures from rectilinear propagation reach about 0.10-0.11 arcsec by 2038. This is material for component-level astrometry."
+      },
+      "mass_ratio_crosscheck": {
+        "2025_joint_dynamical_M_B_over_M_A": {
+          "value": 0.9285051067780873,
+          "uncertainty": 0.013793947733007796
+        },
+        "2022_photometric_M_B_over_M_A": {
+          "value": 0.93,
+          "uncertainty": 0.11,
+          "source": "https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf"
+        },
+        "2021_astrometric_M_B_over_M_A": {
+          "value": 0.758,
+          "uncertainty": 0.049,
+          "source": "https://doi.org/10.1051/0004-6361/202141344"
+        }
+      },
+      "2021_historical_visual_orbit": {
+        "semimajor_axis_au": {
+          "value": 85.9,
+          "uncertainty": 1.0
+        },
+        "period_years": {
+          "value": 704.858,
+          "uncertainty": 40.221
+        },
+        "eccentricity": {
+          "value": 0.435,
+          "uncertainty": 0.044
+        },
+        "source": "https://arar.sci.am/Content/374176/2021.2.pdf"
+      },
+      "2025_study_caveat": "The authors report that the Hipparcos acceleration solution for 61 Cyg A is corrupted; the joint analysis is centered on 61 Cyg B's observed acceleration, with 61 Cyg A RVs and relative astrometry used to constrain the system.",
+      "status": "2025_relative_orbit_validated_against_Gaia_DR3;_epoch_RV_crosscheck_pending"
+    },
+    "epoch_matched_spectroscopy": {
+      "source": "https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
+      "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
+      "epoch_window_jd": [
+        2456860.0,
+        2457900.0
       ],
-      "status": "not_validated_for_propagation"
+      "source_rows": {
+        "61_Cyg_A": 0,
+        "61_Cyg_B": 0
+      },
+      "matched_same_instrument_pairs_within_45_days": 0,
+      "status": "external_epoch_spectroscopy_unavailable",
+      "retrieval_errors": [
+        "https://vizier.idia.ac.za/viz-bin/asu-tsv: response did not contain the requested table",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv: response did not contain the requested table"
+      ],
+      "caution": "The VizieR catalogue metadata and orbital solution were available, but the time-series table could not be retrieved from the public mirrors during this run. The independent Gaia A/B differential RV remains available."
     },
     "gaia_epoch_rv": {
       "table": "gaiadr3.vari_epoch_radial_velocity",
@@ -183,7 +403,19 @@
       "accepted_rv_median_km_s": null,
       "first_rv_obs_time_days": null,
       "last_rv_obs_time_days": null,
-      "source": "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/"
+      "source": "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/",
+      "note": "No per-transit Gaia epoch-RV rows are published for 61 Cyg B."
+    },
+    "gaia_mean_relative_rv_check": {
+      "A_mean_rv_km_s": -65.97495,
+      "A_mean_rv_error_km_s": 0.11701901,
+      "B_mean_rv_km_s": -64.593544,
+      "B_mean_rv_error_km_s": 0.118319444,
+      "observed_delta_rv_B_minus_A_km_s": 1.3814060000000126,
+      "combined_formal_error_km_s": 0.16641195729228486,
+      "orbit_prediction_at_J2016_km_s": 1.3981748420705504,
+      "observed_minus_orbit_km_s": -0.01676884207053786,
+      "interpretation": "The Gaia pair differential is an independent sign and amplitude check on the visual-orbit node. Gaia's mean RVs span the DR3 RVS observing interval, so J2016 is the reference-epoch approximation."
     },
     "independent_rv_reference": {
       "value_km_s": -64.248,
@@ -192,16 +424,18 @@
       "uri": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/A%2BA/616/A7?format=html&tex=true",
       "epoch_status": "No observation epoch is given in the extracted reference; not epoch-matched.",
       "gaia_mean_rv_km_s": -64.593544,
-      "gaia_mean_rv_error_km_s": 0.118319,
+      "gaia_mean_rv_error_km_s": 0.118319444,
       "residual_gaia_minus_reference_km_s": -0.34554399999998964
     },
-    "rv_conclusion": "The standard-star mean is not epoch-tagged. The residual cannot be interpreted as a contemporaneous orbital RV residual without epoch-matched external spectra."
+    "rv_conclusion": "The individual B-minus-Soubiran residual is not an epoch-matched comparison. The independent Gaia A/B differential RV is consistent with the 2025 orbit. The external 2014-2017 spectroscopic series is used if the VizieR table can be retrieved; otherwise its unavailability is explicitly recorded."
   },
   "proxima_wide_orbit": {
     "orbit": {
       "a_kau": 8.2,
       "e": 0.497,
-      "period_kyr": 511,
+      "period_kyr": 511.0,
+      "periastron_epoch_kyr_from_2016": 278.0,
+      "separation_at_2016_au": 12205.739761486397,
       "a_uncertainty_kau": [
         -0.3,
         0.4
@@ -228,15 +462,15 @@
       "Proxima_distance_pc": 1.3020833333333333,
       "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris"
     },
-    "near_apastron_estimate": {
-      "separation_au": 12275.4,
-      "acceleration_au_yr2": 5.23984483868879e-07,
-      "velocity_change_since_J2016_m_s": 0.054646525320479686,
-      "departure_from_J2016_linear_state_at_2026_au": 2.6199224193443952e-05,
-      "departure_from_J2016_linear_state_at_2038_au": 0.00012680424509626872,
-      "curvature_accumulated_during_2026_2038_au": 0.00010060502090282478,
-      "angular_departure_at_2038_mas": 0.09738566023393438,
-      "angular_curvature_during_2026_2038_mas": 0.07726465605336942
+    "current_orbit_phase_estimate": {
+      "separation_au": 12205.739761486397,
+      "acceleration_au_yr2": 5.299824886149255e-07,
+      "velocity_change_since_J2016_m_s": 0.05527205933592815,
+      "departure_from_J2016_linear_state_at_2026_au": 2.6499124430746273e-05,
+      "departure_from_J2016_linear_state_at_2038_au": 0.00012825576224481197,
+      "curvature_accumulated_during_2026_2038_au": 0.0001017566378140657,
+      "angular_departure_at_2038_mas": 0.0985004254040156,
+      "angular_curvature_during_2026_2038_mas": 0.07814909784120247
     },
     "worst_case_periastron_bound": {
       "separation_au": 4124.6,
@@ -249,13 +483,13 @@
       "angular_curvature_during_2026_2038_mas": 0.6843661276772972
     },
     "decision": "negligible_for_parsec_scale_playback",
-    "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.5 mas. The corresponding 3D displacement is below 0.0002 AU (about 1e-9 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling."
+    "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.9 mas. The corresponding 3D displacement is below 0.002 AU (about 1e-8 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling."
   },
   "global_decision": {
     "ten_star_sample_unchanged": true,
     "rectilinear_propagation_unchanged": true,
     "orbital_or_acceleration_corrections_applied": false,
-    "reason": "Proxima curvature is negligible over the 12-year playback. The complete 61 Cyg orbit/covariance and epoch-matched external RVs remain unresolved; Epsilon/Tau residual causes remain unclassified."
+    "reason": "Proxima curvature is negligible at parsec scale. The 2025 61 Cyg relative orbit and component masses are validated against Gaia; differential epoch spectroscopy is assessed separately. Full joint posterior covariance remains unavailable. Epsilon/Tau residual causes remain unclassified."
   },
   "sources": [
     "https://doi.org/10.1002/asna.20230004",

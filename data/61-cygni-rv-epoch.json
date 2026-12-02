@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
+  "cds_catalogue": "J/AJ/170/52/table3",
+  "source": "https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
+  "readme": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
+  "epoch_window_jd": [
+    2456860.0,
+    2457900.0
+  ],
+  "epoch_window_utc_approx": [
+    "2014-07-25",
+    "2017-05-28"
+  ],
+  "query_status": "unavailable",
+  "mirror_used": null,
+  "mirror_errors": [
+    "https://vizier.idia.ac.za/viz-bin/asu-tsv: response did not contain the requested table",
+    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv: response did not contain the requested table"
+  ],
+  "rows_by_star": {
+    "61 Cyg A": [],
+    "61 Cyg B": []
+  },
+  "instrument_zero_point_handling": {
+    "rule": "The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A as well. For near-contemporaneous same-instrument B-A differences, the common offset cancels.",
+    "source": "https://doi.org/10.3847/1538-3881/add922",
+    "raw_values_preserved": true
+  },
+  "notes": [
+    "Table 3 velocities are quoted as published; some source datasets are absolute/heliocentric and some are relative.",
+    "Do not compare individual raw velocities with Gaia's absolute RV without systemic and instrument zero-points.",
+    "Only near-contemporaneous same-instrument B-A pairs are used for the differential check."
+  ]
+}
