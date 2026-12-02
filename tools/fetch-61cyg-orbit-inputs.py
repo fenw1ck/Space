@@ -17,8 +17,10 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 RELATIVE_OUTPUT = ROOT / "data" / "61-cygni-relative-astrometry.json"
 HGCA_OUTPUT = ROOT / "data" / "61-cygni-hgca.json"
+RV_OUTPUT = ROOT / "data" / "61-cygni-rv-full.json"
 
 RELATIVE_CATALOGUE = "J/AJ/170/52/table2"
+RV_CATALOGUE = "J/AJ/170/52/table3"
 HGCA_CATALOGUE = "J/ApJS/254/42/catalog"
 HGCA_IDENTITIES = {
     "104214": "1872046609345556480",
@@ -32,6 +34,7 @@ HEADERS = {"User-Agent": "fenw1ck-Space-orbit-inputs/1.0"}
 
 RELATIVE_REQUIRED = {"Star", "Year", "rho", "e_rho", "theta", "e_theta"}
 HGCA_REQUIRED = {"HIP", "Gaia"}
+RV_REQUIRED = {"Star", "JD", "RVel", "e_RVel", "Inst"}
 
 
 def _header_and_rows(payload: str, required: set[str]) -> list[dict[str, str]]:
@@ -161,6 +164,78 @@ def acquire_relative_astrometry() -> dict:
     }
 
 
+
+def _component_name(value: str) -> str | None:
+    compact = re.sub(r"[^a-z0-9]", "", value.lower())
+    return {"61cyga": "61 Cyg A", "61cygb": "61 Cyg B"}.get(compact)
+
+
+def acquire_rv() -> dict:
+    rows, source_url, mirror_errors = _query(RV_CATALOGUE, RV_REQUIRED)
+    selected = {"61 Cyg A": [], "61 Cyg B": []}
+    for row_index, row in enumerate(rows, start=1):
+        component = _component_name(row.get("Star", ""))
+        if component is None:
+            continue
+        jd = _number(row, "JD")
+        rv = _number(row, "RVel")
+        error = _number(row, "e_RVel")
+        instrument = row.get("Inst", "").strip()
+        if error <= 0 or not instrument:
+            raise ValueError(f"Invalid 61 Cyg RV record: {row}")
+        selected[component].append({
+            "source_row_index": row_index,
+            "target_label": row.get("Star", ""),
+            "component": component,
+            "jd": jd,
+            "rv_m_s_as_published": rv,
+            "rv_error_m_s": error,
+            "instrument": instrument,
+            "raw_columns": row,
+        })
+    if not selected["61 Cyg A"] or not selected["61 Cyg B"]:
+        raise RuntimeError(
+            "The full CDS Table 3 query must contain both 61 Cyg components; "
+            f"found A={len(selected['61 Cyg A'])}, B={len(selected['61 Cyg B'])}"
+        )
+    instruments = sorted({
+        row["instrument"] for component_rows in selected.values()
+        for row in component_rows
+    })
+    instrument_ids = {name: index for index, name in enumerate(instruments)}
+    for component_rows in selected.values():
+        for row in component_rows:
+            row["instrument_id"] = instrument_ids[row["instrument"]]
+        component_rows.sort(key=lambda row: (row["jd"], row["instrument_id"]))
+    return {
+        "schema_version": "1.0.0",
+        "artifact": "61-cygni-rv-full-table3",
+        "catalogue": RV_CATALOGUE,
+        "publication": "Giovinazzi et al. 2025, AJ 170, 52",
+        "source_catalogue_url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
+        "source_readme_url": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
+        "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+        "source_query_url": source_url,
+        "mirror_errors": mirror_errors,
+        "rows_returned_in_full_table": len(rows),
+        "rows_selected_for_61_cygni": sum(map(len, selected.values())),
+        "rows_by_component": selected,
+        "instrument_id_map": instrument_ids,
+        "units": {"epoch": "JD", "radial_velocity": "m/s", "radial_velocity_error": "m/s"},
+        "zero_point_policy": {
+            "raw_rv_preserved": True,
+            "published_instrument_zero_points_applied": False,
+            "note": "Published Table 6 zero points are retained separately in the existing review artifact. Raw RV values are not shifted during ingestion; instrument labels and stable IDs are preserved for later likelihood review.",
+        },
+        "orvara_ready": False,
+        "notices": [
+            "Both component series are preserved separately; they are not concatenated into a single-primary RV likelihood.",
+            "The source table's RVel convention and the applicability/sign of published Table 6 zero points must be validated before fitting.",
+            "This artifact is source-preserving ingestion, not an independent RV reduction or orbit fit.",
+        ],
+    }
+
+
 def acquire_hgca() -> dict:
     rows, source_url, mirror_errors = _query(
         HGCA_CATALOGUE,
@@ -220,16 +295,20 @@ def acquire_hgca() -> dict:
 
 def main() -> None:
     relative = acquire_relative_astrometry()
+    rv = acquire_rv()
     hgca = acquire_hgca()
     RELATIVE_OUTPUT.write_text(json.dumps(relative, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    RV_OUTPUT.write_text(json.dumps(rv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     HGCA_OUTPUT.write_text(json.dumps(hgca, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         "61 Cyg inputs acquired: "
         f"{relative['rows_selected_for_61_cygni']} relative-astrometry rows; "
+        f"{rv['rows_selected_for_61_cygni']} RV rows "
+        f"(A={len(rv['rows_by_component']['61 Cyg A'])}, "
+        f"B={len(rv['rows_by_component']['61 Cyg B'])}); "
         f"{len(hgca['rows'])} exact HGCA rows."
     )
     print("These artifacts are source-preserving inputs, not an orbit fit.")
-
 
 if __name__ == "__main__":
     main()
