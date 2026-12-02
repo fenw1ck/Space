@@ -166,5 +166,9 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
     assert rel_diag["excluded_j2016_row_index"] == 1
     assert rel_diag["chi_square_sum"] == pytest.approx(rel_diag["chi_square_from_block"])
     assert len(rel_diag["largest_epoch_contributions"]) == 2
+    worst = rel_diag["largest_epoch_contributions"][0]
+    assert worst["position_angle_residual_mas"] == pytest.approx(
+        np.rad2deg(worst["position_angle_residual_rad"]) * 3.6e6
+    )
     params.free()
     model.free()
