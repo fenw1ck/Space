@@ -47,32 +47,16 @@
         <article class="overview-card construction-card" id="development-roadmap">
           <p class="eyebrow">UNDER CONSTRUCTION</p>
           <h3>Explore the development roadmap</h3>
-          <p class="roadmap-intro">The tabs follow the ten priorities in the project README. They describe planned work, not features that are already available.</p>
+          <p class="roadmap-intro">These six tabs are the planned learning areas described in README work items 3–8. They describe future website sections, not features that are already available. The other README items cover prerequisite research and cross-project development work, rather than additional learning-area tabs.</p>
           <div class="roadmap-tabs" role="tablist" aria-label="Planned project areas">
-            <button class="roadmap-tab active" id="roadmap-tab-1" role="tab" aria-selected="true" aria-controls="roadmap-panel-1" tabindex="0" data-roadmap-tab="1">Stellar dynamics</button>
-            <button class="roadmap-tab" id="roadmap-tab-2" role="tab" aria-selected="false" aria-controls="roadmap-panel-2" tabindex="-1" data-roadmap-tab="2">Nearby-star map</button>
             <button class="roadmap-tab" id="roadmap-tab-3" role="tab" aria-selected="false" aria-controls="roadmap-panel-3" tabindex="-1" data-roadmap-tab="3">Spacecraft</button>
             <button class="roadmap-tab" id="roadmap-tab-4" role="tab" aria-selected="false" aria-controls="roadmap-panel-4" tabindex="-1" data-roadmap-tab="4">Constellations</button>
             <button class="roadmap-tab" id="roadmap-tab-5" role="tab" aria-selected="false" aria-controls="roadmap-panel-5" tabindex="-1" data-roadmap-tab="5">Evidence</button>
             <button class="roadmap-tab" id="roadmap-tab-6" role="tab" aria-selected="false" aria-controls="roadmap-panel-6" tabindex="-1" data-roadmap-tab="6">History</button>
             <button class="roadmap-tab" id="roadmap-tab-7" role="tab" aria-selected="false" aria-controls="roadmap-panel-7" tabindex="-1" data-roadmap-tab="7">Origins</button>
             <button class="roadmap-tab" id="roadmap-tab-8" role="tab" aria-selected="false" aria-controls="roadmap-panel-8" tabindex="-1" data-roadmap-tab="8">Phenomena</button>
-            <button class="roadmap-tab" id="roadmap-tab-9" role="tab" aria-selected="false" aria-controls="roadmap-panel-9" tabindex="-1" data-roadmap-tab="9">Map expansion</button>
-            <button class="roadmap-tab" id="roadmap-tab-10" role="tab" aria-selected="false" aria-controls="roadmap-panel-10" tabindex="-1" data-roadmap-tab="10">Quality & release</button>
           </div>
           <div class="roadmap-panels">
-            <section class="roadmap-panel" id="roadmap-panel-1" role="tabpanel" aria-labelledby="roadmap-tab-1" data-roadmap-panel="1">
-              <p class="roadmap-status">Current priority · validation in progress</p>
-              <h4>Resolve stellar-motion uncertainties before changing the model</h4>
-              <p>Complete the 61 Cygni A/B orbit reproduction and quantify the remaining bright-source astrometric uncertainty. Revisit the Epsilon Eridani and Tau Ceti residuals with appropriate source-specific evidence.</p>
-              <p><strong>Guardrail:</strong> keep the ten-star sample and rectilinear propagation unchanged until the relevant inputs and posterior are defensible. Do not apply an orbital correction based on an unresolved residual.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-2" role="tabpanel" aria-labelledby="roadmap-tab-2" data-roadmap-panel="2" hidden>
-              <p class="roadmap-status">Planned · follows stellar validation</p>
-              <h4>Expand the nearby-star spatial layer carefully</h4>
-              <p>Review all ten posterior positions and epoch paths against independent authoritative astrometry. Add a small, reviewed stellar sample before expanding beyond the initial ten stars.</p>
-              <p><strong>Goal:</strong> make the nearby-star view a trustworthy spatial layer, with identity, epoch, reference frame, uncertainty, and provenance preserved.</p>
-            </section>
             <section class="roadmap-panel" id="roadmap-panel-3" role="tabpanel" aria-labelledby="roadmap-tab-3" data-roadmap-panel="3" hidden>
               <p class="roadmap-status">Planned</p>
               <h4>Add real spacecraft trajectories and mission imagery</h4>
@@ -108,18 +92,6 @@
               <h4>Build evidence-led modules on astronomical phenomena</h4>
               <p>Develop modules covering black holes, neutron stars, pulsars, supernovae, gravitational waves, nebulae, stellar evolution, galaxies, active galactic nuclei, and exoplanets.</p>
               <p><strong>For each topic:</strong> separate direct detections, inferences, theoretical predictions, and open questions.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-9" role="tabpanel" aria-labelledby="roadmap-tab-9" data-roadmap-panel="9" hidden>
-              <p class="roadmap-status">Planned · dependent on validated data</p>
-              <h4>Expand the interactive map in deliberate stages</h4>
-              <p>Move from the Solar System and nearby stars to additional stellar populations, clusters, the Milky Way, and larger structures as validated data and suitable representations become available.</p>
-              <p><strong>Scale integrity:</strong> use coordinate-aware views and disclose schematic layouts, projection changes, and symbolic marker sizes. Do not imply a uniform-scale map where one is not possible.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-10" role="tabpanel" aria-labelledby="roadmap-tab-10" data-roadmap-panel="10" hidden>
-              <p class="roadmap-status">Planned release and review work</p>
-              <h4>Complete cross-project quality and release review</h4>
-              <p>Review scientific claims and data with relevant specialists. Test ingestion, artifact invalidation, reproducible builds, browser behavior, accessibility, mobile interaction, and performance.</p>
-              <p><strong>Release requirement:</strong> presentation-only changes must not trigger scientific model rebuilds. Version datasets and document changes to explanations and model assumptions.</p>
             </section>
           </div>
         </article>
