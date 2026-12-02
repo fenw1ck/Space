@@ -64,7 +64,7 @@ def kepler_eccentric_anomaly(mean_anomaly, eccentricity):
 
 
 def relative_position(params, jd, parallax_mas):
-    """Return companion A relative to primary B separation (arcsec) and PA (deg)."""
+    """Return companion A relative to primary B separation (arcsec) and PA east of north (deg)."""
     mpri, msec, a, esino, ecoso, inc, asc, lam = params
     ecc = esino*esino + ecoso*ecoso
     omega = np.arctan2(esino, ecoso) % (2.0*np.pi)
@@ -85,9 +85,7 @@ def relative_position(params, jd, parallax_mas):
     north = a*(A*X + F*Y)
     sep = np.hypot(east, north) * np.asarray(parallax_mas)/1000.0
     pa_A_from_B = np.degrees(np.arctan2(east, north)) % 360.0
-    # CDS Table 2 reports B relative to A; invert the model vector.
-    pa_B_from_A = (pa_A_from_B + 180.0) % 360.0
-    return sep, pa_B_from_A
+    return sep, pa_A_from_B
 
 
 def split_rhat(chain):
@@ -242,17 +240,14 @@ def main(chain_path: Path | None = None):
     pos_summary = {
         "separation_arcsec": quantile_summary(pred_sep),
         "position_angle_A_relative_to_B_deg": {
-            "q16": circular_summary_deg(pred_pa, 152.5697)[0],
-            "median": circular_summary_deg(pred_pa, 152.5697)[1],
-            "q84": circular_summary_deg(pred_pa, 152.5697)[2],
+            "q16": circular_summary_deg(pred_pa, float(pub_pa_2016))[0],
+            "median": circular_summary_deg(pred_pa, float(pub_pa_2016))[1],
+            "q84": circular_summary_deg(pred_pa, float(pub_pa_2016))[2],
         },
         "published_2025_model_recomputed_from_table6": {
             "separation_arcsec": float(pub_sep_2016),
-            "position_angle_deg": float(pub_pa_2016),
-            "reference_values_from_existing_review": {
-                "separation_arcsec": 31.59378,
-                "position_angle_deg": 152.5697,
-            },
+            "position_angle_A_relative_to_B_deg": float(pub_pa_2016),
+            "direction": "companion A relative to primary B; same convention as ORVARA AstrometryFile",
         },
     }
 
