@@ -80,7 +80,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Completed in the current chunk:** updated the GitHub Pages landing page with a public-facing **Goals** summary and an **Under construction** roadmap. The goals describe the evidence-led interactive model, multi-scale exploration, inspectable scientific evidence, and honest treatment of frames, epochs, uncertainty, and provenance. The roadmap identifies the nearby-star validation work, spacecraft and mission imagery, constellations, evidence and assumptions, cosmic history and phenomena, and scale-aware map expansion. The text distinguishes current development priorities from features already available. Added responsive styling; no scientific data, model code, or playback artifact was changed.
+**Completed in the current chunk:** expanded the GitHub Pages landing page into a navigable project overview. Added header navigation to the live explorers, Goals, and Development roadmap. Replaced the static Under construction list with ten accessible roadmap tabs corresponding to README Remaining work items 1–10: stellar dynamics, nearby-star spatial expansion, spacecraft and mission imagery, constellations, evidence and assumptions, historical models, origins and evolution, astronomical phenomena, interactive map expansion, and quality/release review. Each tab describes its intended work and preserves the distinction between current priorities, planned work, and available functionality. Added keyboard navigation and responsive styling. No scientific data, model code, or playback artifact was changed.
 
 **Next chunk:** ingest the complete 61 Cyg A/B subsets from the CDS relative-astrometry and RV tables plus exact HGCA records/covariances, then run and validate a first-pass `orvara` fit. Retrieve and validate the Hipparcos Java Tool IAD through HTOF as a separate epoch-level diagnostic when archive access permits. Quantify bright-source and cross-source covariance sensitivity without inventing an error inflation. Keep the ten-star propagation unchanged until the posterior is defensible. The Epsilon Eridani author request remains in **Pending** and must be reviewed before Remaining work item 10 begins.
 
@@ -223,10 +223,11 @@ Pending work is identified and scoped but is not counted as completed. Review th
     - Validation: repository JSON syntax and README handoff are verified after commit; no Python tests were run because no code or executable model was changed.
 
 18. **Website project goals and development roadmap**
-    - Updated the landing page with a concise Goals section describing the evidence-led interactive learning model, exploration across astronomical scales, inspectable evidence and assumptions, and scientific standards for coordinate frames, epochs, uncertainty, and provenance.
-    - Added an Under construction section summarizing nearby-star validation, spacecraft trajectories and mission imagery, constellations, evidence and assumptions, historical/cosmological/astrophysical learning areas, and the staged expansion of the interactive map.
-    - Clearly distinguishes planned development areas from features already available. Added responsive styling for desktop and mobile layouts.
-    - No scientific data, model code, Solar System trajectory, or stellar playback artifact was changed. Validation was limited to repository content re-fetch and structural checks; no browser automation or full deployment test was run.
+    - Added a public-facing Goals section describing the evidence-led interactive learning model, exploration across astronomical scales, inspectable evidence and assumptions, and scientific standards for coordinate frames, epochs, uncertainty, and provenance.
+    - Added header navigation for the live explorers, Goals, and Development roadmap.
+    - Implemented ten accessible roadmap tabs aligned one-to-one with Remaining work items 1–10. Each tab describes the planned scope and explicitly distinguishes current priorities and planned development from available functionality.
+    - Added keyboard tab navigation and responsive styling. No scientific data, model code, Solar System trajectory, or stellar playback artifact was changed.
+    - Validation: source content was re-fetched and checked for matching tab/panel IDs and README coverage. Browser automation, runtime interaction tests, and a full deployment test have not yet been run.
     
 ## Project entry points
 
