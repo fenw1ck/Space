@@ -116,7 +116,7 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
     )
     native_astrometry = (
         native["marginalized"]["chi_square"]
-        + native["marginalized"]["logdet_nuisance_information"]
+        + native["logdet_nuisance_information_orvara_arcsec_units"]
     )
     native_minus2 = -2.0 * float(orbit.calcL(data, params, model))
     assert native_minus2 == pytest.approx(native_astrometry + native_rv, rel=2e-8, abs=2e-8)
