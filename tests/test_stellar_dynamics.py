@@ -46,7 +46,7 @@ def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
         "pmdec": "3155.9416398273515",
     }
     review = DYNAMICS.orbit_61_cyg_review(a, b)
-    gaia = review["Gaia_DR3_J2016_validation"]
+    gaia = review["gaia_dr3_j2016_validation"]
     assert abs(gaia["separation_residual_mas"]) < 1
     assert abs(gaia["position_angle_residual_deg"]) < 0.01
     assert abs(gaia["delta_pmra_residual_mas_yr"]) < 2.0
