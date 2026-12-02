@@ -227,7 +227,7 @@ def main(chain_path: Path | None = None):
 
     # Posterior-median orbit against the complete published relative-astrometry table.
     rel = json.loads((ROOT/"data/61-cygni-relative-astrometry.json").read_text())["rows"]
-    epochs = np.array([2451545.0+(r["epoch_decimal_year"]-2000.0)*365.25 for r in rel])
+    epochs = np.array([2451544.5+(r["epoch_decimal_year"]-2000.0)*365.25 for r in rel])
     obs_sep = np.array([r["separation_arcsec"] for r in rel])
     obs_pa = np.array([r["position_angle_deg_east_of_north"] for r in rel])
     sig_sep = np.array([r["separation_error_arcsec"] for r in rel])
