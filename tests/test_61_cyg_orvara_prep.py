@@ -73,7 +73,7 @@ def test_published_orbit_matches_2016_table2_astrometry_and_gaia_relative_pm():
     validator_spec.loader.exec_module(validator)
 
     report = validator.validate_geometry(root / "data")
-    assert report["relative_astrometry"]["position_angle_residual_deg"] < 0.01
-    assert report["relative_astrometry"]["separation_residual_arcsec"] < 0.005
-    assert report["relative_proper_motion"]["east_residual_mas_per_year"] < 3.0
-    assert report["relative_proper_motion"]["north_residual_mas_per_year"] < 3.0
+    assert abs(report["relative_astrometry"]["position_angle_residual_deg"]) < 0.01
+    assert abs(report["relative_astrometry"]["separation_residual_arcsec"]) < 0.005
+    assert abs(report["relative_proper_motion"]["east_residual_mas_per_year"]) < 3.0
+    assert abs(report["relative_proper_motion"]["north_residual_mas_per_year"]) < 3.0
