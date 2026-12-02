@@ -49,7 +49,7 @@ def prepare_inputs(
     if not b_rows or not a_rows or not relative_rows:
         raise ValueError("Required 61 Cyg A/B RV and relative-astrometry inputs must be nonempty")
     if any(row["target_label"] != "61CygniB" for row in relative_rows):
-        raise ValueError("Expected Table 2 relative positions to be B relative to A")
+        raise ValueError("Expected Table 2 rows to belong to the 61 Cygni B target; Star is a target label, not the relative-vector origin")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     instruments = sorted({row["instrument"] for row in b_rows})
