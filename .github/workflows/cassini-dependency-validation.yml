@@ -1,4 +1,5 @@
 name: Cassini LSK FK PCK SCLK CK IK dependency validation
+# Re-run dependency validation after the SPICE ISO UTC parser correction.
 
 on:
   push:
