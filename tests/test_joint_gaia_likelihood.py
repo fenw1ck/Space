@@ -248,3 +248,66 @@ def test_joint_gaia_audit_builder_preserves_zero_cross_source_covariance():
     assert observed[2:4] == pytest.approx([100.1, 99.9])
     assert covariance.shape == (8, 8)
     assert np.linalg.eigvalsh(covariance).min() > 0
+
+
+def test_hgca_covariance_and_rv_adapter_match_pinned_orvara_formula():
+    from tools.joint_gaia_likelihood import covariance_from_hgca_row, orvara_rv_minus2loglike
+    row = {
+        "pmra_hip_error": 2.0, "pmdec_hip_error": 3.0,
+        "pmra_pmdec_hip": -0.25,
+    }
+    assert covariance_from_hgca_row(row, "hip") == pytest.approx(
+        [[4.0, -1.5], [-1.5, 9.0]]
+    )
+    observed = np.array([10.0, 12.0, 9.0, 14.0])
+    error = np.array([1.0, 2.0, 1.5, 1.0])
+    model = np.array([9.0, 11.0, 10.0, 13.0])
+    inst = np.array([0, 0, 1, 1])
+    jitter_var = np.array([0.25, 1.0])
+    got = orvara_rv_minus2loglike(observed, error, model, inst, jitter_var)
+    expected = np.sum(np.log(error**2 + jitter_var[inst]))
+    for k in range(2):
+        mask = inst == k
+        ivar = 1 / (error[mask]**2 + jitter_var[k])
+        residual = observed[mask] - model[mask]
+        a = np.sum(ivar)
+        b = np.sum(-2 * residual * ivar)
+        c = np.sum(residual**2 * ivar)
+        expected += c - b*b/(4*a) + np.log(a)
+    assert got == pytest.approx(expected)
+
+
+def test_joint_astrometric_adapter_combines_gaia_hip_hg_and_excludes_j2016():
+    from tools.joint_gaia_likelihood import assemble_orvara_joint_astrometric_statistics
+    coeff = {
+        "relative_east_au": 8.0,
+        "relative_north_au": -3.0,
+        "gaia_pm_a_au_per_year": np.array([0.2, -0.1]),
+        "gaia_pm_b_au_per_year": np.array([-0.05, 0.03]),
+        "hip_pm_au_per_year": np.array([0.01, -0.02]),
+        "hg_pm_au_per_year": np.array([-0.03, 0.04]),
+    }
+    rel = {
+        "epochs": np.array([2010.0, 2016.0, 2020.0]),
+        "model_separation_au": np.array([8.0, 9.0, 10.0]),
+        "model_position_angle_rad": np.array([0.1, 0.2, 0.3]),
+        "observed_separation_arcsec": np.array([1.0, 1.1, 1.2]),
+        "separation_error_arcsec": np.array([0.01, 0.01, 0.02]),
+        "observed_position_angle_rad": np.array([0.11, 0.21, 0.31]),
+        "position_angle_error_rad": np.array([0.001, 0.001, 0.002]),
+        "separation_pa_correlation": np.array([0.1, 0.2, -0.1]),
+    }
+    result = assemble_orvara_joint_astrometric_statistics(
+        gaia_observed=np.array([2., -1., 285., 286., 4., 3., 4.1, 3.1]),
+        gaia_covariance=np.eye(8),
+        model_coefficients=coeff,
+        hip_observed_mas_per_year=np.array([4.0, 3.0]),
+        hip_covariance_mas2_per_year2=np.eye(2)*2,
+        hg_observed_mas_per_year=np.array([4.1, 3.1]),
+        hg_covariance_mas2_per_year2=np.eye(2)*3,
+        relative_astrometry=rel,
+    )
+    assert result["blocks"]["relative_astrometry"]["excluded_row_index"] == 1
+    assert result["blocks"]["relative_astrometry"]["n_observations"] == 4
+    assert result["combined"]["n_observations"] == 16
+    assert np.isfinite(result["marginalized"]["log_likelihood"])
