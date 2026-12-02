@@ -661,7 +661,7 @@ def symmetric_whitened_residual_contributions(residual, covariance):
 def orvara_runtime_joint_likelihood(
     data, model, params, hgca_row, gaia_audit, relative_astrometry_data,
     rv_data, relative_rv_data=None, standardized_cross_source=None,
-    include_residual_diagnostics=False,
+    include_residual_diagnostics=False, companion_pm_covariance_scale=1.0,
 ):
     """Evaluate the replacement likelihood from live pinned-ORVARA objects.
 
@@ -684,8 +684,19 @@ def orvara_runtime_joint_likelihood(
         raise ValueError("runtime model counts do not match the supplied observation arrays")
     coeff = extract_orvara_joint_model_coefficients(model, ast[:, 0])
     sources = gaia_audit["sources"]
+    if (not np.isfinite(companion_pm_covariance_scale)
+            or companion_pm_covariance_scale <= 0):
+        raise ValueError("companion_pm_covariance_scale must be finite and positive")
+    source_a = dict(sources["A"])
+    source_a_covariance = _spd(source_a["covariance_5x5"], "companion A Gaia covariance")
+    # The published Table 5 companion-A PM uncertainty is inflated by 1.37.
+    # Scale both PM standard deviations and their covariances with the other
+    # astrometric parameters, preserving the published correlation coefficients.
+    scale = np.diag([1.0, 1.0, 1.0,
+                     companion_pm_covariance_scale, companion_pm_covariance_scale])
+    source_a["covariance_5x5"] = scale @ source_a_covariance @ scale
     gaia_observed, gaia_covariance = build_joint_gaia_observables_from_audit(
-        sources["A"], sources["B"], standardized_cross_source
+        source_a, sources["B"], standardized_cross_source
     )
     rel = {
         "epochs": ast[:, 0],
@@ -921,6 +932,7 @@ def orvara_runtime_joint_likelihood(
         "gaia_position_row_index": coeff["gaia_position_row_index"],
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
+        "companion_pm_covariance_scale": float(companion_pm_covariance_scale),
         **({
             "gaia_per_observable_diagnostics": gaia_diagnostics,
             "gaia_covariance_alternative_diagnostics": gaia_covariance_alternative,
