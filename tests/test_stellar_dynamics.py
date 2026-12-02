@@ -88,3 +88,20 @@ def test_61_cyg_epoch_matched_b_radial_velocities_reproduce_orbit():
     assert residual["plus_sign"]["rms_about_zero"] < 10.0
     gaia = report["gaia_mean_absolute_rv_crosscheck"]
     assert abs(gaia["B_mean_minus_orbit_prediction_m_s"]) < 50.0
+
+
+def test_epsilon_and_tau_planet_scenarios_have_mas_scale_reflex_motion():
+    epsilon = DYNAMICS.reflex_window_scale(
+        0.78, 3.48, 0.847, 1000.0 / 310.5
+    )
+    tau_low = DYNAMICS.reflex_window_scale(
+        1.0, 5.0, 0.900, 1000.0 / 273.81
+    )
+    tau_high = DYNAMICS.reflex_window_scale(
+        2.0, 5.0, 0.900, 1000.0 / 273.81
+    )
+    assert 0.8 < epsilon["reflex_semimajor_axis_mas"] < 1.1
+    assert 0.5 < epsilon["max_departure_from_midpoint_tangent_at_window_edge_mas"] < 0.8
+    assert 1.3 < tau_low["reflex_semimajor_axis_mas"] < 1.7
+    assert 2.6 < tau_high["reflex_semimajor_axis_mas"] < 3.2
+    assert tau_high["max_departure_from_midpoint_tangent_at_window_edge_mas"] > tau_low["max_departure_from_midpoint_tangent_at_window_edge_mas"]
