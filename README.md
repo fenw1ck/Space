@@ -694,3 +694,17 @@ The selected operational R load order is a project-defined chronological composi
 
 
 **Pulkovo metadata clarification:** the paper defines its epoch field as \(T=2000+\) decimal year, so the raw value 14.542 means 2014.542. The paper describes Table 2's N as observation nights, while the online ReadMe labels it CCD frames. The annual means are weighted using errors from nightly CCD processing, but the exact formula must be reconstructed and checked against the six published means. The source also warns that O−C residuals can exceed its formal observational errors, indicating additional systematics.
+
+
+### Cassini archive-wide meta-kernel and DAF audit — passed
+
+The archive-wide retrieval and DAF inspection completed successfully in [GitHub Actions run 46863681494](https://github.com/fenw1ck/Space/actions/runs/46863681494). The durable [release archive](https://github.com/fenw1ck/Space/releases/tag/cassini-mission-kernel-audit-46863681494) and [workflow artifact](https://github.com/fenw1ck/Space/actions/runs/46863681494/artifacts/15593734155) preserve the 1.63 GB retrieval, original meta-kernels, ordered kernel lists, checksums, and segment inventory.
+
+- Retrieved all **21** latest annual meta-kernels (1997–2017), preserving **2,299** ordered kernel entries.
+- Retrieved and inspected **160** unique spacecraft/cruise SPKs, including the three merged cruise files: co_1997288_97318_launch_v1.bsp, co_1997319_99311_i_cru_v1.bsp, and co_1999312_01066_o_cru_v1.bsp.
+- Inspected **4,998** annual-family DAF segments, including **174** segments targeting Cassini (-82), and recorded **4,937** target-overlap pairs with load-priority metadata.
+- Retrieved all **eight** operational R-series SPKs in their historical order; inspected **299** segments, including **75** Cassini-target segments and **270** overlap pairs.
+- Recorded **475** RU-versus-operational-R cross-family overlaps. These families remain separate; no cross-family priority is assigned.
+- All retrieval, DAF metadata, target-presence, and overlap-priority validations passed.
+
+**Not yet done:** LSK time conversion; FK/PCK frame transformation checks; SCLK/CK/IK dependency and coverage validation; numerical state import; comparison with independent SPICE queries. No state vectors have been imported by this audit.
