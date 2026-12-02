@@ -73,7 +73,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - **Provenance is required:** retain source identifiers, version, units, uncertainty, method, epoch, and license/attribution where applicable.
 - **Build once, reuse artifacts:** build and validate scientific models outside the browser. Rebuild only when relevant source data, construction methods, model definitions, or supported coverage change. Playback, zoom, pan, camera movement, and layer toggles must not rebuild the scientific model.
 - **No unsupported extrapolation:** runtime interpolation may operate only within validated artifact coverage and must not be presented as a new observation.
-- **Every work chunk ends with a documented handoff:** the final work step of each chunk is to propose the next chunk and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. No chunk is complete until this handoff is committed. This is a project rule, not an optional reporting preference.
+- **Every work chunk ends with a documented handoff:** the final work step of each chunk is to propose the next chunk and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. No chunk is complete until this handoff is committed. If no prioritized tasks remain, state "End of Planned Work.". This is a project rule, not an optional reporting preference.
 
 ## Current handoff
 
