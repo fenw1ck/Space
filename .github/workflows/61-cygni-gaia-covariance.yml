@@ -1,0 +1,31 @@
+name: 61 Cygni Gaia DR3 covariance audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/fetch_61cyg_gaia_covariance.py"
+      - ".github/workflows/61-cygni-gaia-covariance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  covariance-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Retrieve exact Gaia DR3 source covariance matrices
+        run: python tools/fetch_61cyg_gaia_covariance.py
+      - name: Upload Gaia covariance audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: 61-cygni-gaia-dr3-covariance-audit
+          path: build/gaia_covariance/61-cygni-gaia-dr3-astrometric-covariance.json
+          if-no-files-found: error
+          retention-days: 90
