@@ -133,6 +133,19 @@ This is a sensitivity benchmark only, not a measured 61 Cygni covariance:
 
 Use the zero-covariance baseline and scaled versions of this benchmark as sensitivity cases, with positive-semidefinite checks on the complete joint matrix. Do not insert the full benchmark as the measured covariance or change the optimizer baseline until the source/magnitude applicability has been assessed.
 
+### Gaia EDR3 parallax cross-source sensitivity
+
+The Gaia DR3 documentation explicitly distinguishes within-source covariance from between-source and general correlations, and states that the latter are not supplied in the catalogue. Empirical spatial-covariance studies therefore provide sensitivity models, not a source-pair covariance measurement.
+
+At the 31.593207 arcsec A/B separation, two published small-separation parallax covariance amplitudes give a useful scale check:
+
+- Vasiliev & Baumgardt (2021) report \(V_\varpi(0)\simeq 50\ \mu\mathrm{as}^2\) for their bright 5-parameter cluster sample (\(13<G<18\)); the covariance amplitude rises for fainter samples.
+- Maíz Apellániz et al. (2021) derive \(V_\varpi(0)\simeq 106\ \mu\mathrm{as}^2\) from LMC and quasar information.
+
+Using these zero-separation amplitudes as illustrative cross-source covariances, the current Gaia parallax errors (A: 0.05990 mas; B: 0.02894 mas) imply correlations of approximately **0.029** and **0.061**, respectively. The relative-parallax uncertainty changes from 0.06652 mas under zero cross-source covariance to approximately 0.06577 mas and 0.06491 mas. Thus the parallax term is less sensitive than the proper-motion term under these benchmarks.
+
+These amplitudes are not calibrated for the exceptionally bright G < 6 61 Cygni pair, and the Vasiliev cluster estimate uses 5-parameter sources rather than this mixed 6p/5p pair. The values are sensitivity bounds only. They do not resolve cross-source position covariance or cross-parameter blocks between the two stars.
+
 ### Epoch precision boundary
 
 For the Pulkovo 2014–2019 observations, the published decimal-year epoch is recorded to 0.001 year. This implies a numerical rounding half-width of 0.0005 year (0.1826 day); if rounding error is modelled as uniform, its standard uncertainty is 0.000289 year (0.1054 day). This is a quantization-only bound, not a reported physical observation-time uncertainty. The Gaia J2016.0 catalogue reference epoch is a defined reference epoch and should not receive an additional independent timing error. For all other historical observing programs, the original date precision and time convention must be recovered before assigning epoch uncertainty.
@@ -142,7 +155,7 @@ Additional sources:
 - Gaia DR3 documentation, correlations in the Gaia data: https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html
 
 
-The potential dependence is not a negligible bookkeeping detail. Using the program-average marginal uncertainties in Giovinazzi et al. (2025), the six annual means have about 15.8 times the weight of one nightly observation in rho and 9.3 times the weight in PA. Taken together, the six means therefore carry approximately the weight of 95 nightly rho observations and 56 nightly PA observations under an independent-error likelihood. Since they are derived from the nightly series, treating both sets as independent could nearly double the effective weight of this Pulkovo material. These are scale estimates from program-average errors, not a replacement for the row-level covariance calculation.
+The direct source audit estimates that the six annual means represent approximately 94.3 nightly-observation equivalents in rho and 54.4 in PA. Their positions are reproduced by inverse-variance aggregation of the 131 nightly source rows. They must not be treated as independent of the nightly series.
 
 
 ### Pulkovo source metadata clarification
