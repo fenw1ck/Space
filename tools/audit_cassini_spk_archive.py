@@ -13,6 +13,18 @@ from urllib.parse import urljoin, urlparse
 
 BASE = "https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/"
 MK_REL = "extras/mk/cas_2017_v05.tm"
+# Operational R-series files spanning the same terminal-year event range as the RU set.
+# These are confirmed in the NAIF archive SPK directory, but are not loaded by cas_2017_v05.tm.
+OPERATIONAL_R_SPKS = [
+    "170323R_SCPSE_16329_16363.bsp",
+    "170509R_SCPSE_16363_17061.bsp",
+    "170720R_SCPSE_17061_17104.bsp",
+    "170811R_SCPSE_17104_17117.bsp",
+    "171017R_SCPSE_17117_17146.bsp",
+    "171024R_SCPSE_17146_17177.bsp",
+    "171031R_SCPSE_17177_17224.bsp",
+    "171214R_SCPSE_17224_17258.bsp",
+]
 
 def fetch(url: str, dest: Path) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "fenw1ck-Space-Cassini-SPICE-audit/1.0"})
@@ -109,6 +121,71 @@ def main() -> None:
             "bytes": len(blob), "sha256": digest,
         })
 
+    # Separately inspect operational R-series files confirmed in the NAIF SPK directory.
+    # They are not in cas_2017_v05.tm, so their chronological filename order is not treated
+    # as a verified SPICE load order and no cross-family priority winner is asserted.
+    operational_r_downloads = []
+    operational_r_segments = []
+    for directory_order, name in enumerate(OPERATIONAL_R_SPKS):
+        url = urljoin(BASE, "data/spk/" + name)
+        local = out / "spk_operational_R" / name
+        print(f"Downloading operational R-series SPK {name}: {url}", flush=True)
+        blob = fetch(url, local)
+        digest = hashlib.sha256(blob).hexdigest()
+        handle = spice.dafopr(str(local))
+        try:
+            spice.dafbfs(handle)
+            seg_index = 0
+            while spice.daffna():
+                seg_index += 1
+                summary = spice.dafgs()
+                dc, ic = spice.dafus(summary, 2, 6)
+                operational_r_segments.append({
+                    "file": name,
+                    "directory_sequence_order": directory_order,
+                    "segment_order_in_file": seg_index,
+                    "segment_name": spice.dafgn().strip(),
+                    "target": int(ic[0]),
+                    "center": int(ic[1]),
+                    "frame": int(ic[2]),
+                    "spk_type": int(ic[3]),
+                    "start_et_seconds_past_j2000": float(dc[0]),
+                    "stop_et_seconds_past_j2000": float(dc[1]),
+                    "file_sha256": digest,
+                    "spice_load_order": None,
+                })
+        finally:
+            spice.dafcls(handle)
+        operational_r_downloads.append({
+            "file": name, "url": url, "directory_sequence_order": directory_order,
+            "bytes": len(blob), "sha256": digest,
+        })
+
+    operational_r_spacecraft = [x for x in operational_r_segments if x["target"] == -82]
+    ru_spacecraft = [x for x in segments if x["target"] == -82]
+    operational_r_internal_overlaps = []
+    for i, left in enumerate(operational_r_spacecraft):
+        for right in operational_r_spacecraft[i + 1:]:
+            start = max(left["start_et_seconds_past_j2000"], right["start_et_seconds_past_j2000"])
+            stop = min(left["stop_et_seconds_past_j2000"], right["stop_et_seconds_past_j2000"])
+            if start <= stop:
+                operational_r_internal_overlaps.append({
+                    "left": left["file"], "right": right["file"],
+                    "start_et": start, "stop_et": stop,
+                    "priority": "unresolved_no_verified_meta_kernel_load_order",
+                })
+    ru_r_cross_family_overlaps = []
+    for ru in ru_spacecraft:
+        for rseg in operational_r_spacecraft:
+            start = max(ru["start_et_seconds_past_j2000"], rseg["start_et_seconds_past_j2000"])
+            stop = min(ru["stop_et_seconds_past_j2000"], rseg["stop_et_seconds_past_j2000"])
+            if start <= stop:
+                ru_r_cross_family_overlaps.append({
+                    "ru_file": ru["file"], "operational_r_file": rseg["file"],
+                    "start_et": start, "stop_et": stop,
+                    "priority": "not_comparable_as_one_load_set_without_explicit_selection",
+                })
+
     # Later-loaded files and later segments within a file have higher priority.
     for segment in segments:
         segment["priority"] = [segment["file_load_order"], segment["segment_order_in_file"]]
@@ -154,6 +231,16 @@ def main() -> None:
         "cassini_spacecraft_segments": spacecraft_segments,
         "cassini_spacecraft_overlaps": spacecraft_overlaps,
         "same_target_segment_overlaps": overlaps,
+        "operational_r_series": {
+            "source_directory": urljoin(BASE, "data/spk/"),
+            "files": operational_r_downloads,
+            "segment_count": len(operational_r_segments),
+            "segments": operational_r_segments,
+            "cassini_spacecraft_segments": operational_r_spacecraft,
+            "cassini_internal_overlaps": operational_r_internal_overlaps,
+            "ru_r_cross_family_overlaps": ru_r_cross_family_overlaps,
+            "priority_note": "These operational R-series files are not listed in cas_2017_v05.tm. Directory/filename chronology is recorded but is not asserted as SPICE load order; overlap priority remains unresolved until an authoritative load list is identified.",
+        },
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
             "ordered_kernel_list_has_102_entries": len(ordered) == 102,
@@ -163,6 +250,12 @@ def main() -> None:
             "all_selected_spks_have_segments": all(any(s["file"] == d["file"] for s in segments) for d in downloaded),
             "metadata_fields_present": all(all(k in s for k in ("target","center","frame","spk_type","start_et_seconds_past_j2000","stop_et_seconds_past_j2000")) for s in segments),
             "cassini_spacecraft_segment_frame_center_type_and_overlap_valid": spacecraft_metadata_valid,
+            "all_eight_operational_r_spks_downloaded": len(operational_r_downloads) == len(OPERATIONAL_R_SPKS),
+            "all_eight_operational_r_spks_have_cassini_segments": len(operational_r_spacecraft) == len(OPERATIONAL_R_SPKS),
+            "operational_r_spacecraft_descriptors_valid": all(
+                x["center"] == 6 and x["frame"] == 1 and x["spk_type"] == 1
+                for x in operational_r_spacecraft
+            ),
         },
     }
     if not all(report["validation"].values()):
@@ -170,7 +263,10 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     inventory_path = out / "cassini-spk-segment-inventory.json"
     inventory_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    checksum_paths = [mk_path, *sorted((out / "spk").glob("*.bsp")), inventory_path]
+    checksum_paths = [
+        mk_path, *sorted((out / "spk").glob("*.bsp")),
+        *sorted((out / "spk_operational_R").glob("*.bsp")), inventory_path
+    ]
     (out / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(out)}\n"
         for path in checksum_paths
@@ -187,6 +283,9 @@ def main() -> None:
         "segment_count": len(segments),
         "cassini_spacecraft_segments": len(spacecraft_segments),
         "cassini_spacecraft_overlaps": len(spacecraft_overlaps),
+        "operational_r_spk_count": len(operational_r_downloads),
+        "operational_r_spacecraft_segments": len(operational_r_spacecraft),
+        "ru_r_cross_family_overlaps": len(ru_r_cross_family_overlaps),
         "archive": str(archive_path),
         "validation": report["validation"],
     }, indent=2))
