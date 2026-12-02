@@ -44,7 +44,8 @@ jobs:
         run: |
           python tools/validate_61cyg_orvara_preflight.py \
             --config build/orvara_61cyg/61cyg_B.ini \
-            --output-dir build/orvara_61cyg
+            --output-dir build/orvara_61cyg \
+            --require-likelihood-pass
 
       - name: Run first-pass parallel-tempering MCMC
         run: |
