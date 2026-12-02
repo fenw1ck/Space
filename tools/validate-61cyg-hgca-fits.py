@@ -104,6 +104,8 @@ def main() -> None:
             "schema_version": "1.0.0",
             "artifact": "61-cygni-official-hgca-edr3-fits-validation",
             "source_url": "https://cdsarc.cds.unistra.fr/ftp/J/ApJS/254/42/HGCA_vEDR3.fits",
+            "retrieved_from": "https://github.com/t-brandt/orvara/blob/764dae85c90c030431ebf5c722ce32e3729b28ba/HGCA_vEDR3.fits",
+            "retrieval_note": "CDS hostname resolution failed in the GitHub runner; retrieved the HGCA_vEDR3.fits distribution copy from the pinned orvara repository commit. The SHA-256 below identifies the exact bytes inspected.",
             "retrieved_utc": datetime.now(timezone.utc).isoformat(),
             "file": FITS_PATH.name,
             "file_size_bytes": FITS_PATH.stat().st_size,
