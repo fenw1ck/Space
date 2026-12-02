@@ -61,3 +61,26 @@ The completed optimizer comparisons show that the companion-A proper-motion infl
 - Gaia DR3 documentation, “Correlations in the Gaia data”: https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html
 - USNO Washington Double Star Catalog, data and references: https://crf.usno.navy.mil/wds/
 - USNO WDS FAQ, question 14 on requesting all data, notes, and references: https://crf.usno.navy.mil/wdscfaq
+
+
+### Pulkovo 2014–2019 source overlap: a high-priority covariance issue
+
+A primary source-data cross-check has identified a likely dependency between two separately listed programs in the 2025 relative-astrometry table:
+
+- Program 39 contains 130 observations over 2014.542–2019.725 and is attributed to Izmailov et al. (2021), whose 61 Cygni orbit analysis uses the Pulkovo 26-inch refractor series through 2019.
+- Program 40 contains six observations over 2014.687–2019.648 and is attributed to Izmailov et al. (2020).
+- The Pulkovo 2014–2019 machine-readable source has a nightly-position table (\`table1.dat\`) and a six-row annual-average table (\`table2.dat\`). Its ReadMe explicitly describes Table 1 as single-night positions and Table 2 as average annual positions; the annual table's N column is the number of observation nights. For WDS 21069+3845 AB / ADS 14636, Table 1 spans 2014.542–2019.725 and Table 2 has six annual positions spanning 2014.687–2019.648. The counts, epoch ranges, and average uncertainties match the two programs in Giovinazzi et al. (2025).
+
+This is strong evidence that the six annual-average points are derived from the same Pulkovo nightly observations represented by the 130-point series. They must not be treated as six independent measurements in addition to the nightly data unless their joint covariance is explicitly modeled. The exact row correspondence, the one-night difference between the 131 source nightly records and the 130 retained program-39 records, and the averaging weights must be reconciled before another optimizer run. A safe provisional comparison is to retain the nightly series and omit the six derived annual means, while preserving the original published data and reporting the alternative as a diagnostic rather than changing the published 2025 orbit.
+
+The Pulkovo paper also reports a simultaneous 2019.782 comparison between its PUL26 refractor and the independent MTM-500 telescope. Their position angles differ by 0.153 degrees at a separation of about 31.835 arcsec, corresponding to roughly 0.084 arcsec in the tangential direction; the authors attribute the difference to a telescope-related systematic. This is evidence for an instrument-level systematic term, not a direct estimate of rho/PA random-error correlation.
+
+The Pulkovo source schema provides paired nightly \`theta\` and \`rho\`, separate \`sigma_theta\` and \`sigma_rho\`, and separate single-frame tangential/radial scatter fields. It does not provide a rho/theta covariance term. Its position angles are referred to the equinox of the observation epoch, not J2000; Giovinazzi et al. (2025) describe undoing the Pulkovo precession correction to maintain continuity across programs. Reproduce that transformation explicitly when matching rows.
+
+Sources:
+- Pulkovo 2014–2019 ReadMe: https://izmccd.puldb.ru/vds4/ReadMe
+- Pulkovo nightly positions: https://izmccd.puldb.ru/vds4/table1.dat
+- Pulkovo annual-average positions: https://izmccd.puldb.ru/vds4/table2.dat
+- Izmailov et al. (2020), *Astronomische Nachrichten*, 341, 762: https://doi.org/10.1002/asna.202013815
+- Izmailov et al. (2021), *Astrophysics*, 64, 160: https://doi.org/10.1007/s10511-021-09677-0
+- Giovinazzi et al. (2025), Table 2 and Section 2.2.2: https://doi.org/10.3847/1538-3881/add922
