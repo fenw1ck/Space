@@ -50,5 +50,6 @@ def test_orbital_velocity_uses_au_per_year_to_m_s_conversion():
     # each component has a 0.5 AU barycentric semimajor axis.
     params = (1.0, 1.0, 1.0, 0.0, 0.0, 1.5707963267948966, 0.0, 0.0)
     velocity = analysis_module.predict_radial_velocity_component(params, 2455197.5, "B")
-    expected = 2.0 * 3.141592653589793 * 0.5 * analysis_module.AU_PER_YEAR_TO_M_S
+    period_years = (1.0 / 2.0) ** 0.5
+    expected = 2.0 * 3.141592653589793 * 0.5 / period_years * analysis_module.AU_PER_YEAR_TO_M_S
     assert abs(float(velocity) - expected) < 1e-8
