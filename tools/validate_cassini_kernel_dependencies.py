@@ -101,6 +101,7 @@ def collect_profile(profile_name: str, meta_kernel_paths: list[str], source_dir:
         meta_reports.append({
             "file": filename,
             "url": url,
+            "local_path": str(local),
             "bytes": byte_count,
             "sha256": digest,
             "path_symbols": symbols,
@@ -133,6 +134,7 @@ def retrieve_ancillary(selected: dict[str, dict], output: Path) -> list[dict]:
 
 def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[dict]) -> dict:
     spice.kclear()
+    downloaded_by_url = {item["url"]: item for item in downloads}
     ordered_urls = sorted(
         selected,
         key=lambda url: max(x["global_load_order"] for x in selected[url]["occurrences"]),
@@ -140,12 +142,13 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     loaded = []
     for order, url in enumerate(ordered_urls):
         item = selected[url]
-        spice.furnsh(item["local_path"])
+        downloaded = downloaded_by_url[url]
+        spice.furnsh(downloaded["local_path"])
         loaded.append({
             "load_order": order,
             "file": item["file"],
             "family": item["family"],
-            "sha256": item["sha256"],
+            "sha256": downloaded["sha256"],
             "url": url,
         })
 
