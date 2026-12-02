@@ -7,6 +7,8 @@ by ORVARA, while configured RV jitters are optimized as nuisance parameters.
 from __future__ import annotations
 import argparse, json, math
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from scipy.optimize import minimize
 from tools.validate_61cyg_orvara_preflight import PUBLISHED
