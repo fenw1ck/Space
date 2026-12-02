@@ -207,7 +207,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
         object_ids = [int(ids[index]) for index in range(spice.card(ids))]
         for object_id in object_ids:
             ck_objects.add(object_id)
-            cover = spice.ckcov(ck_path, object_id, False, "SEGMENT", 0.0, "TDB")
+            cover = spice.ckcov(ck_path, object_id, False, "INTERVAL", 0.0, "TDB")
             intervals = [
                 tuple(map(float, spice.wnfetd(cover, index)))
                 for index in range(spice.wncard(cover))
@@ -270,11 +270,25 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
 
     sclk_ticks = float(spice.sce2c(CASSINI_SCLK_ID, sample_et))
     et_from_sclk = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
-    cmat, clkout, found = spice.ckgp(
+    # INTERVAL coverage is used above so the sample ET lies in actual CK data,
+    # rather than merely between a segment's advertised start/stop bounds.
+    ck_result = spice.ckgp(
         CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 1.0e9, "J2000"
     )
+    # SpiceyPy's found-flag decorator returns (cmat, clkout, found) when found,
+    # but only (cmat, clkout) when no pointing is available.
+    if len(ck_result) == 3:
+        cmat, clkout, found = ck_result
+    else:
+        cmat, clkout = ck_result
+        found = False
     if not found:
-        raise RuntimeError(f"{profile_name}: CKGP did not find spacecraft attitude at sample ET")
+        raise RuntimeError(
+            f"{profile_name}: CKGP found no spacecraft attitude at sample "
+            f"ET={sample_et:.6f}, SCLK={sclk_ticks:.6f}; "
+            f"spacecraft coverage intervals={len(spacecraft_intervals)}, "
+            f"CK files={len(ck_files)}"
+        )
     ck_rotation_metrics = matrix_metrics(cmat)
     spacecraft_frame_name = spice.frmnam(CASSINI_SPACECRAFT_CK_ID).strip()
     if not spacecraft_frame_name:
