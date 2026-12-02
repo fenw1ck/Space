@@ -297,7 +297,7 @@ def relative_astrometry_nuisance_statistics(
         # in parallax, preserving ORVARA's sign convention.
         info[0, 0] += m*m / (denom*se*se)
         rhs[0] += m*y / (denom*se*se) + rho*m*dpa/(denom*se*pe)
-        quadratic += y*y/(denom*se*se) + dpa*dpa/(denom*pe*pe) - 2*rho*y*dpa/(denom*se*pe)
+        quadratic += y*y/(denom*se*se) + dpa*dpa/(denom*pe*pe) + 2*rho*y*dpa/(denom*se*pe)
         logdet_covariance += np.log(denom*se*se*pe*pe)
     return {
         "information": info, "rhs": rhs, "quadratic": float(quadratic),
