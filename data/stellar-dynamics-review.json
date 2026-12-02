@@ -67,7 +67,42 @@
         "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
         "source": "https://doi.org/10.1051/0004-6361/202039587"
       },
-      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+      "external_companion_context": {
+        "status": "known_substellar_companion",
+        "object": "epsilon Eridani b",
+        "mass_mjup": {
+          "median": 0.78,
+          "lower_error": 0.12,
+          "upper_error": 0.38
+        },
+        "semi_major_axis_au": {
+          "value": 3.48,
+          "error": 0.02
+        },
+        "eccentricity": {
+          "value": 0.07,
+          "lower_error": 0.05,
+          "upper_error": 0.06
+        },
+        "reflex_scale": {
+          "reflex_semimajor_axis_mas": 0.9503178347791558,
+          "kepler_period_years": 7.053865277157487,
+          "gaia_dr3_baseline_years": 2.84,
+          "max_departure_from_midpoint_tangent_at_window_edge_mas": 0.6640915467581501
+        },
+        "hipparcos_tangential_velocity_anomaly_m_s": {
+          "value": 7.6,
+          "error": 4.4
+        },
+        "gaia_dr2_tangential_velocity_anomaly_m_s": {
+          "value": 5.7,
+          "error": 13.1,
+          "interpretation": "consistent with zero"
+        },
+        "source": "https://doi.org/10.1051/0004-6361/201834371",
+        "interpretation": "The known planet's estimated ~0.95 mas stellar reflex semimajor axis is comparable to the ~1.00 mas Gaia DR3 excess-noise scale. It could contribute to the single-star astrometric residuals, but the orbit phase/orientation and Gaia epoch astrometry have not been jointly fitted here."
+      },
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise is not a binary classification. A known or tentative substellar reflex signal is of a similar angular scale, while no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
       "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
       "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922"
     },
@@ -133,7 +168,40 @@
         "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
         "source": "https://doi.org/10.1051/0004-6361/202039587"
       },
-      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+      "external_companion_context": {
+        "status": "tentative_substellar_companion_interpretation",
+        "candidate": "possible 1-2 M_Jup companion at approximately 5 AU; no adopted orbital solution",
+        "candidate_mass_range_mjup": [
+          1.0,
+          2.0
+        ],
+        "candidate_semi_major_axis_au": 5.0,
+        "reflex_scale_range": {
+          "reflex_semimajor_axis_mas": [
+            1.4523963183403186,
+            2.904792636680637
+          ],
+          "kepler_period_years": 11.785113019775793,
+          "max_midpoint_tangent_departure_mas": [
+            0.3967172277204547,
+            0.7934344554409094
+          ],
+          "gaia_dr3_baseline_years": 2.84
+        },
+        "hipparcos_tangential_velocity_anomaly_m_s": {
+          "value": 11.3,
+          "error": 4.0
+        },
+        "gaia_dr2_tangential_velocity_anomaly_m_s": {
+          "value": 131.9,
+          "error": 28.2,
+          "interpretation": "the 2019 study considered this PM vector less accurate because G~3.2 saturation degrades Gaia DR2 astrometry"
+        },
+        "wide_visual_companion_note": "The WDS companion entry is classified as optical at approximately 137 arcsec; it is not a close physical blend and cannot explain the Gaia source-level residuals.",
+        "source": "https://doi.org/10.1051/0004-6361/201834371",
+        "interpretation": "The Hipparcos anomaly is consistent with a low-mass Jupiter-analog scenario; the Gaia DR2 anomaly is likely affected by saturation. A 1-2 M_Jup scenario gives sub-mas curvature over the Gaia baseline, comparable in scale to the ~1.11 mas Gaia DR3 excess noise, but is not a confirmed orbit."
+      },
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise is not a binary classification. A known or tentative substellar reflex signal is of a similar angular scale, while no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
       "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
       "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922"
     }
