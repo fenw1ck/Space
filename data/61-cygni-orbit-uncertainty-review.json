@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "61-cygni-orbit-uncertainty-review",
+  "review_date": "2026-12-01",
+  "status": "methodology_review_complete_data_acquisition_and_independent_refit_outstanding",
+  "target": {
+    "system": "61 Cygni AB",
+    "component_A": {
+      "hip_id": 104214,
+      "gaia_dr3_source_id": "1872046609345556480",
+      "gaia_g_mag": 4.7667
+    },
+    "component_B": {
+      "hip_id": 104217,
+      "gaia_dr3_source_id": "1872046574983497216",
+      "gaia_g_mag": 5.4506
+    },
+    "reference_epoch": "J2016.0",
+    "coordinate_frame": "ICRS"
+  },
+  "unresolved_binary_orbit_question": {
+    "adopted_literature_solution": "Giovinazzi et al. 2025, AJ 170, 52, Table 6",
+    "doi": "https://doi.org/10.3847/1538-3881/add922",
+    "published_joint_covariance_or_chain_available_in_reviewed_release": false,
+    "published_table_values_are_marginal_intervals": true,
+    "nominal_relative_pm_residual_mas_yr": {
+      "ra": 1.45,
+      "dec": 0.14
+    },
+    "nominal_ra_residual_formal_gaia_sigma": 23.8,
+    "interpretation": "Do not use the nominal Gaia-only significance to reject the orbit. The uncertainty budget is incomplete and includes orbit-parameter covariance, bright-source Gaia calibration, cross-source covariance, and effective-epoch effects.",
+    "propagation_decision": "Keep the ten-star sample fixed and rectilinear propagation unchanged. Apply no binary-orbit correction."
+  },
+  "preferred_independent_reproduction": {
+    "software": "orvara",
+    "repository": "https://github.com/t-brandt/orvara",
+    "paper": "Brandt et al. 2021, AJ 162, 230",
+    "doi": "https://doi.org/10.3847/1538-3881/ac042e",
+    "first_pass": {
+      "use_epoch_astrometry": false,
+      "rationale": "The documented orvara workflow uses cross-calibrated HGCA absolute astrometry together with radial velocities and relative astrometry. This is the preferred first reproduction path and does not require substituting an alternate Hipparcos reduction for the published HGCA measurements."
+    },
+    "inputs_required": [
+      "Exact HIP 104214 HGCA record and covariance",
+      "Exact HIP 104217 Gaia DR3 five-parameter astrometry and within-source covariance",
+      "Cross-source Gaia proper-motion covariance or an explicitly documented sensitivity treatment if unavailable",
+      "All 61 Cyg A/B radial-velocity epochs, uncertainties, and instrument identifiers/zero points used by the published solution",
+      "All 61 Cyg A/B relative-astrometry epochs, separation/position-angle uncertainties, and covariance assumptions",
+      "Published stellar-mass and parallax priors, with conventions and units checked against Table 6"
+    ],
+    "expected_output": "A reproducible MCMC FITS chain with diagnostics, parameter covariance/correlations, likelihood contributions, and posterior-predictive residual checks.",
+    "secondary_gaia_pm_caveat": "The orvara formalism for a resolved Gaia secondary adds a secondary proper-motion likelihood, but the published method notes that this assumes both components share a well-calibrated reference frame and errors, and neglects covariance between the secondary proper motion and projected separation. Those assumptions must be exposed and tested for this bright pair."
+  },
+  "hipparcos_epoch_astrometry": {
+    "role": "Independent epoch-level diagnostic after the HGCA-based first-pass reproduction; not a substitute for the calibrated HGCA absolute-astrometry likelihood.",
+    "preferred_product": "Hipparcos 2007 re-reduction Java Tool Intermediate Astrometric Data (Hip21)",
+    "hip_ids": [
+      104214,
+      104217
+    ],
+    "per_source_files_expected": [
+      "H104214.d",
+      "H104217.d"
+    ],
+    "acquisition_route": {
+      "software": "HTOF",
+      "repository": "https://github.com/gmbrandt/HTOF",
+      "documentation": "https://github.com/gmbrandt/HTOF",
+      "documented_mode": "Hip21",
+      "documented_capability": "HTOF can automatically download missing Hipparcos Java Tool IAD per HIP identifier; the full approximately 350 MB archive is not required for a two-source retrieval.",
+      "note": "The exact per-source files have not yet been downloaded, hashed, or parsed in this project."
+    },
+    "archive_access": {
+      "official_bulk_archive_url": "https://www.cosmos.esa.int/documents/532822/6478227/ResRec_JavaTool_2014.zip/a58ad12e-cffb-f959-0ed5-2ae26899f61a?t=1631109433177&download=true",
+      "access_result_in_this_environment": "HTTP 451 / unavailable through the current retrieval environment",
+      "alternative_product_warning": "Do not substitute the van Leeuwen 2007 re-reduction or DVD IAD as though it were the Java Tool IAD."
+    },
+    "validation_requirements": [
+      "Record the exact downloaded file bytes and SHA-256",
+      "Confirm each file header HIP identifier matches 104214 or 104217",
+      "Record observation count, accepted/rejected scan counts, epoch range, and scan-angle coverage",
+      "Refit the published five-parameter astrometric solution and compare recovered parameters, uncertainties, and chi-square with the corresponding catalogue solution",
+      "Inspect residuals and error behavior before using the IAD in an orbital likelihood",
+      "Keep Hipparcos/Gaia frame calibration explicit; do not combine uncalibrated IAD residuals with HGCA data as if they shared a frame"
+    ]
+  },
+  "gaia_bright_source_uncertainty": {
+    "source_magnitudes": {
+      "A": 4.7667,
+      "B": 5.4506
+    },
+    "regime": "Both components are in the very-bright G<6 regime.",
+    "literature_caveat": "Brandt 2021 HGCA EDR3 validation reports that Gaia EDR3 proper-motion uncertainties for very bright stars (G approximately 6 or brighter) may remain underestimated even after the general EDR3 error inflation.",
+    "doi": "https://doi.org/10.3847/1538-4365/abf93c",
+    "policy": "Do not apply an invented source-specific inflation factor. Reproduce with published covariance first, then report explicit sensitivity runs for plausible bright-source calibration and cross-source covariance assumptions. A sensitivity scenario must not be represented as a measured calibration."
+  },
+  "separate_third_companion_context": {
+    "source": "Sanghi et al. 2026, Worlds Next Door V, arXiv:2609.32893",
+    "url": "https://arxiv.org/abs/2609.32893",
+    "status": "unconfirmed_candidate",
+    "finding": "The preprint finds the Hipparcos-Gaia orbital-velocity anomaly is compatible with an approximately 8 M_Jup companion at approximately 8 AU around either component, after filtering simulated orbits with Gaia DR3 RUWE, RV completeness, direct-imaging limits, and binary dynamical stability.",
+    "values": {
+      "around_A": {
+        "mass_mjup_median": 8.5,
+        "mass_mjup_sigma": 3,
+        "semi_major_axis_au_median": 8.2,
+        "semi_major_axis_au_sigma": 3
+      },
+      "around_B": {
+        "mass_mjup_median": 8.2,
+        "mass_mjup_sigma": 3,
+        "semi_major_axis_au_median": 8.5,
+        "semi_major_axis_au_sigma": 2.7
+      }
+    },
+    "distinction": "This is a separate proposed S-type companion, not a new solution for the A/B binary orbit. The preprint adopts the Giovinazzi et al. 2025 A/B orbital parameters as priors and therefore does not independently supply the missing joint covariance for that binary orbit.",
+    "data_release": "https://doi.org/10.5281/zenodo.22909717",
+    "implication": "Retain as an unconfirmed companion hypothesis in the scientific review; do not apply a third-body correction or alter propagation."
+  },
+  "hipparcos_iad_method_caveat": {
+    "source": "Dravins et al. 2023, Statistical properties of Hipparcos 2, caveats on its use, and a recalibration of the intermediate astrometric data",
+    "url": "https://academic.oup.com/rasti/article/2/1/218/7153350",
+    "finding": "The study reports average overfitting of individual Hipparcos 2007 IAD residuals of about 22%, more severe for brighter sources, and recommends HGCA proper-motion anomalies as the preferred orbit-fitting input; direct IAD residual fitting requires source-specific diagnostics.",
+    "project_decision": "Use HGCA-based orvara reproduction first. Use Java Tool IAD as a separate epoch-level diagnostic with source-specific residual checks, not as an unqualified replacement for HGCA."
+  },
+  "acquisition_and_validation_status": {
+    "full_2025_joint_posterior_received": false,
+    "full_2025_joint_covariance_received": false,
+    "original_java_tool_iad_downloaded": false,
+    "full_relative_astrometry_table_ingested_for_this_refit": false,
+    "full_rv_table_ingested_for_this_refit": false,
+    "independent_orvara_fit_run": false,
+    "mcmc_convergence_checked": false,
+    "python_tests_run_for_this_review": false,
+    "playback_artifacts_rebuilt": false,
+    "solar_system_trajectory_artifact_rebuilt": false
+  },
+  "next_actions": [
+    "Ingest the full 61 Cyg A/B subsets from the public CDS relative-astrometry and radial-velocity tables, preserving all epochs, uncertainties, instrument IDs, and source row identifiers.",
+    "Acquire the exact HIP 104214 and HIP 104217 HGCA records and their full covariance information.",
+    "Run an orvara first-pass fit with use_epoch_astrometry=False and publish configuration, input hashes, sampler settings, convergence diagnostics, and posterior predictive checks.",
+    "Retrieve Hip21 IAD for HIP 104214 and HIP 104217 through HTOF when archive access permits; validate each five-parameter refit before any epoch-level orbital use.",
+    "Quantify bright-source and cross-source Gaia covariance sensitivity without inventing a single corrected uncertainty.",
+    "Keep the binary orbit provisional and leave all ten-star propagation unchanged until the posterior is independently defensible."
+  ],
+  "sources": [
+    "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
+    "https://doi.org/10.3847/1538-3881/add922",
+    "https://doi.org/10.3847/1538-3881/ac042e",
+    "https://github.com/t-brandt/orvara",
+    "https://github.com/gmbrandt/HTOF",
+    "https://doi.org/10.3847/1538-4365/abf93c",
+    "https://academic.oup.com/rasti/article/2/1/218/7153350",
+    "https://arxiv.org/abs/2609.32893",
+    "https://doi.org/10.5281/zenodo.22909717"
+  ],
+  "scientific_decision": "The nominal Gaia residual does not reject the published A/B orbit. The best independent path is a documented HGCA-based orvara refit using the complete published RV and relative-astrometry inputs, followed by bright-source/cross-source covariance sensitivity and a separate Hipparcos Java Tool IAD epoch diagnostic. No correction is applied to the ten-star model."
+}
