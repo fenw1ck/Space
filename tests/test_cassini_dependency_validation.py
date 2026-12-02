@@ -1,6 +1,7 @@
 import unittest
 
 from tools.validate_cassini_kernel_dependencies import (
+    ckgp_query_candidates,
     matrix_metrics,
     merge_intervals,
     unpack_ckgp_result,
@@ -12,6 +13,33 @@ class CassiniDependencyValidationTests(unittest.TestCase):
         self.assertEqual(
             merge_intervals([(1.0, 2.0), (1.5, 3.0), (4.0, 5.0)]),
             [(1.0, 3.0), (4.0, 5.0)],
+        )
+
+    def test_ckgp_candidates_use_zero_tolerance_for_intervals(self):
+        records = [{
+            "object_id": -82000,
+            "intervals_sclk_ticks": [(100.0, 200.0)],
+        }]
+        self.assertEqual(ckgp_query_candidates(records), [(150.0, 0.0)])
+
+    def test_ckgp_candidates_use_one_tick_for_discrete_epochs(self):
+        records = [{
+            "object_id": -82000,
+            "intervals_sclk_ticks": [(100.0, 100.0), (200.0, 200.0)],
+        }]
+        self.assertEqual(
+            ckgp_query_candidates(records),
+            [(100.0, 1.0), (200.0, 1.0)],
+        )
+
+    def test_ckgp_candidates_ignore_other_objects_and_limit_attempts(self):
+        records = [
+            {"object_id": -82001, "intervals_sclk_ticks": [(1.0, 9.0)]},
+            {"object_id": -82000, "intervals_sclk_ticks": [(10.0, 10.0), (20.0, 20.0)]},
+        ]
+        self.assertEqual(
+            ckgp_query_candidates(records, max_candidates=1),
+            [(10.0, 1.0)],
         )
 
     def test_rotation_metrics(self):
