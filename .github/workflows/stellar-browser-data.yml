@@ -15,6 +15,8 @@ on:
       - "tools/fetch-gaia-nss.py"
       - "tools/review-stellar-nss.py"
       - "tools/review-stellar-dynamics.py"
+      - "tools/fetch-61cyg-rv.py"
+      - "data/61-cygni-rv-epoch.json"
       - "data/stellar-nss-crossmatch.json"
       - "data/stellar-nss-review.json"
       - "data/stellar-dynamics-review.json"
@@ -39,6 +41,8 @@ jobs:
         run: python tools/fetch-gaia-nss.py
       - name: Build conservative NSS scientific review
         run: python tools/review-stellar-nss.py
+      - name: Fetch epoch-tagged 61 Cygni spectroscopy
+        run: python tools/fetch-61cyg-rv.py
       - name: Build non-NSS stellar dynamics review
         run: python tools/review-stellar-dynamics.py
       - name: Validate non-NSS dynamics review invariants
@@ -118,7 +122,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git add data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json data/stellar-dynamics-review.json
+          git add data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json data/stellar-dynamics-review.json data/61-cygni-rv-epoch.json
           if git diff --cached --quiet; then
             echo "Stellar browser artifact is already current."
             exit 0
