@@ -53,3 +53,11 @@ def test_orbital_velocity_uses_au_per_year_to_m_s_conversion():
     period_years = (1.0 / 2.0) ** 0.5
     expected = 2.0 * 3.141592653589793 * 0.5 / period_years * analysis_module.AU_PER_YEAR_TO_M_S
     assert abs(float(velocity) - expected) < 1e-8
+
+
+def test_julian_epoch_converts_to_julian_date_at_j2016():
+    analysis_path = Path(__file__).resolve().parents[1] / "tools" / "analyze_61cyg_orvara_chain.py"
+    analysis_spec = importlib.util.spec_from_file_location("analyze_61cyg_orvara_chain_epoch", analysis_path)
+    analysis_module = importlib.util.module_from_spec(analysis_spec)
+    analysis_spec.loader.exec_module(analysis_module)
+    assert float(analysis_module.decimal_jyear_to_jd(2016.0)) == 2457389.0

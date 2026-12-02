@@ -33,6 +33,11 @@ PUBLISHED = {
 }
 
 
+def decimal_jyear_to_jd(epoch):
+    """Convert a Julian epoch (e.g. J2016.0) to JD."""
+    return 2451545.0 + (np.asarray(epoch, dtype=float) - 2000.0) * 365.25
+
+
 def wrap180(angle):
     return (np.asarray(angle) + 180.0) % 360.0 - 180.0
 
@@ -252,7 +257,7 @@ def main(chain_path: Path | None = None):
 
     # Posterior-median orbit against the complete published relative-astrometry table.
     rel = json.loads((ROOT/"data/61-cygni-relative-astrometry.json").read_text())["rows"]
-    epochs = np.array([2451544.5+(r["epoch_decimal_year"]-2000.0)*365.25 for r in rel])
+    epochs = decimal_jyear_to_jd([r["epoch_decimal_year"] for r in rel])
     obs_sep = np.array([r["separation_arcsec"] for r in rel])
     obs_pa = np.array([r["position_angle_deg_east_of_north"] for r in rel])
     sig_sep = np.array([r["separation_error_arcsec"] for r in rel])
