@@ -140,6 +140,15 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
         replacement["astrometric_block_diagnostics_at_shared_mle"]["gaia_joint"]["chi_square_at_shared_nuisance_mle"],
         rel=1e-9, abs=1e-8,
     )
+    inflated = orvara_runtime_joint_likelihood(
+        data, model, params, hgca, audit, ast, rv,
+        standardized_cross_source=np.zeros((5, 5)),
+        companion_pm_covariance_scale=1.37,
+    )
+    assert inflated["companion_pm_covariance_scale"] == pytest.approx(1.37)
+    assert inflated["minus_2_log_likelihood_up_to_constants"] != pytest.approx(
+        replacement["minus_2_log_likelihood_up_to_constants"]
+    )
     covariance_alt = replacement["gaia_covariance_alternative_diagnostics"]
     assert covariance_alt["orbital_coordinates_held_fixed"] is True
     assert covariance_alt["shared_nuisance_parameters_remarginalized"] is True
