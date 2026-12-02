@@ -169,7 +169,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                 jitters.append(10.0**float(result.x))
         return jitters
 
-    def evaluate_joint_likelihood(x, jitters):
+    def evaluate_joint_likelihood(x, jitters, include_residual_diagnostics=False):
         theta = to_theta(x, jitters)
         model = orbit.Model(data)
         params = orbit.Params(theta, 0, 1, data.nInst, njitters)
@@ -186,6 +186,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                 relative_astrometry_data=relative_astrometry_data,
                 rv_data=rv, relative_rv_data=relative_rv_data,
                 standardized_cross_source=np.zeros((5, 5)),
+                include_residual_diagnostics=include_residual_diagnostics,
             )
         finally:
             params.free()
@@ -245,7 +246,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                   for i in range(len(bounds))
                   if min(abs(x[i]-bounds[i][0]), abs(x[i]-bounds[i][1])) < 1e-4*max(1, abs(bounds[i][0]), abs(bounds[i][1]))]
 
-    best_joint = evaluate_joint_likelihood(x, jitters)
+    best_joint = evaluate_joint_likelihood(x, jitters, include_residual_diagnostics=True)
     # The adapter's RV objective is the authoritative normalized contribution.
     # Per-instrument residual chi-square is independently reconstructed using
     # the same profiled jitters and zero-point convention for interpretability.
