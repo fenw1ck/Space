@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlparse
 BASE = "https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/"
 MK_REL = "extras/mk/cas_2017_v05.tm"
 HISTORICAL_2017_MK_RELS = [f"extras/mk/cas_2017_v0{version}.tm" for version in range(1, 5)]
+HISTORICAL_2016_MK_REL = "extras/mk/cas_2016_v08.tm"
 # Operational R-series files spanning the same terminal-year event range as the RU set.
 # These are confirmed in the NAIF archive SPK directory, but are not loaded by cas_2017_v05.tm.
 OPERATIONAL_R_SPKS = [
@@ -93,6 +94,28 @@ def main() -> None:
             "ordered_kernel_count": len(historical_entries),
             "scpse_files_in_load_order": historical_scpse,
         })
+    historical_2016_url = urljoin(BASE, HISTORICAL_2016_MK_REL)
+    historical_2016_path = out / "source" / "versions" / Path(HISTORICAL_2016_MK_REL).name
+    historical_2016_raw = fetch(historical_2016_url, historical_2016_path)
+    historical_2016_entries, historical_2016_symbols = parse_kernel_list(historical_2016_raw)
+    historical_2016_scpse = []
+    for historical_index, historical_entry in enumerate(historical_2016_entries):
+        historical_expanded = expand_path(historical_entry, historical_2016_symbols)
+        historical_name = Path(historical_expanded).name
+        if "SCPSE" in historical_name and historical_name.lower().endswith(".bsp"):
+            historical_2016_scpse.append({
+                "load_order": historical_index,
+                "file": historical_name,
+                "family": "RU" if "RU_SCPSE" in historical_name else ("R" if "R_SCPSE" in historical_name else "other"),
+            })
+    historical_2016_meta_kernel = {
+        "file": Path(HISTORICAL_2016_MK_REL).name,
+        "url": historical_2016_url,
+        "bytes": len(historical_2016_raw),
+        "sha256": hashlib.sha256(historical_2016_raw).hexdigest(),
+        "ordered_kernel_count": len(historical_2016_entries),
+        "scpse_files_in_load_order": historical_2016_scpse,
+    }
     ordered = []
     selected = []
     for index, entry in enumerate(entries):
@@ -188,6 +211,18 @@ def main() -> None:
 
     operational_r_spacecraft = [x for x in operational_r_segments if x["target"] == -82]
     ru_spacecraft = [x for x in segments if x["target"] == -82]
+    # Construct an explicit chronological R-series load order from the annual
+    # 2016 v08 and 2017 v03 KERNELS_TO_LOAD arrays, preserving each source list's order.
+    # This is a project-defined concatenation of verified annual lists, not a single NAIF MK.
+    verified_r_load_order = []
+    for source_list in (
+        historical_2016_meta_kernel["scpse_files_in_load_order"],
+        next(x for x in historical_meta_kernels if x["file"] == "cas_2017_v03.tm")["scpse_files_in_load_order"],
+    ):
+        for item in source_list:
+            if item["family"] == "R" and item["file"] in OPERATIONAL_R_SPKS and item["file"] not in verified_r_load_order:
+                verified_r_load_order.append(item["file"])
+    verified_r_priority = {name: order for order, name in enumerate(verified_r_load_order)}
     operational_r_internal_overlaps = []
     operational_r_cross_file_overlaps = []
     for i, left in enumerate(operational_r_spacecraft):
@@ -205,13 +240,29 @@ def main() -> None:
                     "priority": "resolved_later_segment_in_same_spk_file",
                 })
             elif start <= stop:
+                left_order = verified_r_priority.get(left["file"])
+                right_order = verified_r_priority.get(right["file"])
+                if left_order is not None and right_order is not None:
+                    winner = max(
+                        (left, right),
+                        key=lambda x: (verified_r_priority[x["file"]], x["segment_order_in_file"])
+                    )
+                    priority = "resolved_project_sequence_from_2016_v08_then_2017_v03"
+                    winner_file = winner["file"]
+                    winner_segment = winner["segment_order_in_file"]
+                else:
+                    priority = "unresolved_no_verified_annual_meta_kernel_order"
+                    winner_file = None
+                    winner_segment = None
                 operational_r_cross_file_overlaps.append({
                     "left_file": left["file"],
                     "left_segment_order": left["segment_order_in_file"],
                     "right_file": right["file"],
                     "right_segment_order": right["segment_order_in_file"],
                     "start_et": start, "stop_et": stop,
-                    "priority": "unresolved_no_verified_meta_kernel_load_order",
+                    "higher_priority_file": winner_file,
+                    "higher_priority_segment_order": winner_segment,
+                    "priority": priority,
                 })
     ru_r_cross_family_overlaps = []
     for ru in ru_spacecraft:
@@ -263,6 +314,7 @@ def main() -> None:
         "path_symbols": symbols,
         "ordered_kernel_list": ordered,
         "historical_2017_meta_kernels": historical_meta_kernels,
+        "historical_2016_meta_kernel": historical_2016_meta_kernel,
         "selected_spk_count": len(selected),
         "downloaded_spks": downloaded,
         "segment_count": len(segments),
@@ -274,18 +326,24 @@ def main() -> None:
         "operational_r_series": {
             "source_directory": urljoin(BASE, "data/spk/"),
             "files": operational_r_downloads,
+            "verified_load_order_source": [
+                "cas_2016_v08.tm", "cas_2017_v03.tm"
+            ],
+            "verified_load_order": verified_r_load_order,
             "segment_count": len(operational_r_segments),
             "segments": operational_r_segments,
             "cassini_spacecraft_segments": operational_r_spacecraft,
             "cassini_internal_overlaps": operational_r_internal_overlaps,
             "cassini_cross_file_overlaps": operational_r_cross_file_overlaps,
             "ru_r_cross_family_overlaps": ru_r_cross_family_overlaps,
-            "priority_note": "Within-file overlaps are resolved by later DAF segment order. Cross-file R-series and RU/R cross-family overlaps remain unresolved because cas_2017_v05.tm does not list the operational R files and no authoritative R-series load order has been established.",
+            "priority_note": "Within-file overlaps are resolved by later DAF segment order. Cross-file R-series priority is resolved under the explicit project load sequence formed by concatenating the verified 2016 v08 and 2017 v03 annual meta-kernel R-series entries. This is not a single published all-mission meta-kernel. RU/R cross-family overlaps remain unresolved because RU and operational R products are separate reconstruction families and are not loaded together in this baseline.",
         },
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
             "ordered_kernel_list_has_102_entries": len(ordered) == 102,
             "all_four_prior_2017_meta_kernels_retrieved": len(historical_meta_kernels) == 4,
+            "historical_2016_meta_kernel_retrieved": len(historical_2016_scpse) > 0,
+            "operational_r_load_order_covers_all_eight_files": set(verified_r_load_order) == set(OPERATIONAL_R_SPKS),
             "all_path_symbols_resolved": all("$" not in item["expanded"] for item in ordered),
             "selected_nine_terminal_year_scpse_files": len(selected) == 9,
             "all_selected_spks_downloaded": len(downloaded) == len(selected),
@@ -323,7 +381,7 @@ def main() -> None:
     inventory_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     checksum_paths = [
         mk_path, *sorted((out / "source" / "versions").glob("*.tm")),
-        *sorted((out / "spk").glob("*.bsp")),
+        historical_2016_path, *sorted((out / "spk").glob("*.bsp")),
         *sorted((out / "spk_operational_R").glob("*.bsp")), inventory_path
     ]
     (out / "SHA256SUMS").write_text("".join(
@@ -339,6 +397,8 @@ def main() -> None:
         "meta_kernel_sha256": report["meta_kernel_sha256"],
         "ordered_kernel_entries": len(ordered),
         "historical_2017_meta_kernel_versions": len(historical_meta_kernels),
+        "historical_2016_scpse_count": len(historical_2016_scpse),
+        "verified_operational_r_load_order": verified_r_load_order,
         "historical_2017_scpse_counts": {
             item["file"]: len(item["scpse_files_in_load_order"])
             for item in historical_meta_kernels
