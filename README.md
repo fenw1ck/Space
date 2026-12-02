@@ -78,6 +78,41 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - **No unsupported extrapolation:** runtime interpolation may operate only within validated artifact coverage and must not be presented as a new observation.
 - **Every work chunk ends with a documented handoff:** the final work step of each chunk is to propose the next chunk and update this README. Record what was completed, what validation passed or failed, known limitations, and the next prioritized task. The final response for the chunk must state that next task. No chunk is complete until this handoff is committed. If no prioritized tasks remain, state "End of Planned Work.". This is a project rule, not an optional reporting preference.
 
+## Reproducibility and completed-work retention
+
+A computational task is not **Completed** merely because a GitHub Actions job exits successfully. The exact inputs, configuration, environment, complete outputs, diagnostics, and validation evidence must be recoverable and tied to the source commit that produced them. A successful sampler process is not evidence of posterior convergence or scientific validity.
+
+### Required record for a completed computational run
+
+Retain and identify all of the following:
+
+- Source commit SHA and workflow run URL/ID.
+- Input files, source URLs/identifiers, retrieval metadata, and checksums.
+- Exact configuration, priors, likelihood definition, sampler settings, dependency versions, and relevant upstream code revision.
+- Complete unmodified sampler output (including all temperatures/chains where produced), sampler logs, and run metadata.
+- Analysis code revision, posterior summaries, trace/stationarity diagnostics, autocorrelation time and effective sample size, predictive checks, and documented limitations.
+- SHA-256 checksums and a manifest mapping each output to its source and configuration.
+- A durable archive location and a human-readable report stating what was tested and what passed or failed.
+
+### Retention policy
+
+GitHub Actions artifacts are temporary workflow-transfer objects, not permanent archives. The 90-day Actions artifact is retained for immediate downstream analysis, but every accepted fit must also be archived as a run-specific GitHub Release asset (or an explicitly documented equivalent durable archive). The release tag identifies the workflow run; its asset contains the complete reproducibility bundle and checksum manifest. Do not mark a run Completed if archive upload or verification fails. Do not rely on an Actions artifact URL as the sole long-term record because artifacts expire under repository retention settings and may require repository access.
+
+### Finding and recovering the 61 Cygni chain
+
+1. Open the repository **Actions** tab: https://github.com/fenw1ck/Space/actions.
+2. Select **Reproduce 61 Cygni B orbit with orvara** (workflow file `.github/workflows/61-cygni-orvara-fit.yml`). Open the run matching the fit's commit and timestamp. A green run means the job finished; it does not establish convergence.
+3. On the run summary page, scroll to **Artifacts** and download `61-cygni-orvara-first-pass`. It is a ZIP archive. Extract it and open `build/orvara_61cyg/output/`.
+4. The essential file is the `*_chain*.fits` file: the full posterior chain. Preserve `fit-run-report.json`, `build/orvara_61cyg/manifest.json`, `build/orvara_61cyg/61cyg_B.ini`, prepared inputs, and `HGCA_vEDR3.fits` as well. The downstream analysis expects the complete bundle, not only the chain FITS.
+5. For long-term recovery, open **Releases**: https://github.com/fenw1ck/Space/releases. Find `orvara-61cygni-fit-<run-id>` and download `61-cygni-orvara-fit-bundle.tar.gz`. This is the durable archive; the Actions artifact is the temporary workflow handoff.
+6. The **Analyze completed 61 Cygni orbit chain** workflow downloads the exact Actions artifact from the fit run. Its `61-cygni-orvara-posterior-analysis` artifact contains `posterior-comparison.json`; the analysis release retains that report separately. If the Actions artifact expires, recover the fit bundle from Releases and rerun analysis against the matching source revision and inputs.
+
+If the relevant fit run has neither the `61-cygni-orvara-first-pass` artifact nor a matching fit prerelease, the chain is not currently recoverable from published workflow outputs. Provide the downloaded ZIP or release asset to the analysis environment; do not substitute workflow YAML, run logs, or a posterior summary for the actual chain.
+
+### Scientific completion gate
+
+A run remains **Pending** until the chain is present, provenance and checksums validate, and analysis is complete. Do not rely on a single split-Rhat calculated by treating coupled ensemble walkers as independent chains. Inspect parameter traces and stationarity, autocorrelation/ESS, temperature behavior where available, posterior boundaries and multimodality, likelihood components, and independent-run consistency. Investigate likelihood or sampler pathologies before increasing the production run. A non-converged pilot is diagnostic evidence, not a production posterior. The published 2025 orbit remains provisional until the independent fit and predictive comparisons are defensible.
+
 ## Current handoff
 
 **Completed in the current chunk:** added and ran a source-preserving 61 Cygni A/B input acquisition pipeline for CDS J/AJ/170/52 Table 2 relative astrometry, Table 3 component radial velocities, and the exact HIP 104214 / HIP 104217 HGCA EDR3 catalogue rows. The retrieved data contain 1,358 relative-astrometry records for the 61 Cygni B relative orbit (1822.72–2021.775), 1,534 RV records (933 for A, 601 for B) across eight instrument labels, and exactly two HGCA rows with the expected Gaia EDR3 source IDs. Full VizieR columns, source URLs, retrieval times, and RV instrument identifiers are retained. The VizieR HGCA table extract has no covariance-named columns and is not the official FITS file required by `orvara`; no missing relative-astrometry correlation or cross-source covariance is invented. The acquisition workflow passed after parser/identity and artifact checks. The full Python suite, including the VizieR footer-parser regression test, passed: 72 tests. No orbit fit, orbital correction, ten-star propagation change, stellar playback rebuild, or Solar System trajectory rebuild has been performed.
