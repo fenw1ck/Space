@@ -87,6 +87,7 @@ jobs:
               --relative-astrometry-correlation "$corr"
           done
       - name: Upload deterministic preflight and optimization reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: 61-cygni-published-orbit-preflight
@@ -97,8 +98,9 @@ jobs:
             build/orvara_61cyg/optimizer-companion-systematic-0p1/deterministic-likelihood-optimization.json
             build/orvara_61cyg/optimizer-companion-corr-*/deterministic-likelihood-optimization.json
             build/orvara_61cyg/optimizer-relative-corr-*/deterministic-likelihood-optimization.json
+            build/orvara_61cyg/optimizer-relative-corr-*/relative_astrometry_covariance_override.txt
             build/orvara_61cyg/manifest.json
             build/orvara_61cyg/61cyg_B.ini
             build/orvara_61cyg/relative_astrometry_A_relative_to_B.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
