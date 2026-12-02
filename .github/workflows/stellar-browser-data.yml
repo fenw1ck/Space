@@ -58,7 +58,12 @@ jobs:
           assert report["high_ruwe_targets"]["tau_ceti"]["corrected_flux_excess"]["sigma_gate_applicable"] is False
           assert report["proxima_wide_orbit"]["decision"] == "negligible_for_parsec_scale_playback"
           assert report["sixty_one_cygni"]["orbit_review"]["status"].startswith("2025_relative_position_and_RV_validated")
-          print("Validated C* applicability, Proxima curvature bound, 61 Cyg position/RV match, and proper-motion uncertainty accounting.")
+          epoch_rv = report["sixty_one_cygni"]["epoch_matched_spectroscopy"]
+          assert epoch_rv["status"] in ("external_epoch_spectroscopy_unavailable", "epoch_spectroscopy_available_calibration_pending")
+          if epoch_rv["status"] == "epoch_spectroscopy_available_calibration_pending":
+              assert epoch_rv["absolute_residual_status"].startswith("not_computed")
+          assert report["proxima_wide_orbit"]["assumptions"]["Alpha_Cen_AB_mass_solar"] == 1.988
+          print("Validated C* applicability, Proxima curvature bound, 61 Cyg position/RV match, and fail-closed epoch-RV handling.")
           PY
       - name: Validate complete NSS table coverage
         run: |
