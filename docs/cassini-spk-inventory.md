@@ -99,3 +99,18 @@ Sources: NAIF [meta-kernel directory index](https://naif.jpl.nasa.gov/pub/naif/p
 Added `tools/audit_cassini_spk_archive.py` and workflow [cassini-spk-audit.yml](../.github/workflows/cassini-spk-audit.yml). The workflow runs in a network-enabled GitHub Actions runner and retrieves the original `cas_2017_v05.tm` from the NAIF archive, preserving its bytes under `build/cassini-spk-audit/source/` and recording SHA-256. It parses the meta-kernel's path symbols and literal ordered kernel list, selects the operational SCPSE and merged cruise SPKs, downloads those source files, and uses SPICE DAF summary APIs to record segment target, center, frame, type, exact ET start/stop, segment order, and source checksum. It also identifies same-target overlaps and computes precedence from meta-kernel load order and within-file segment order.
 
 The first workflow run is [46833564073](https://github.com/fenw1ck/Space/actions/runs/46833564073). At the time of this handoff it had started but had not yet reached the retrieval/inspection step. Therefore the exact meta-kernel SHA-256, ordered list, and segment metadata are still **pending**. Do not treat the script's existence or workflow start as validation; inspect the completed artifact and verify its manifest and all source checksums before using any segment in a numerical trajectory.
+
+
+## Direct retrieval of the 2017 terminal-year meta-kernel (2026-12-02)
+
+The original NAIF file was successfully retrieved by the network-enabled GitHub Actions runner and preserved byte-for-byte in artifact [15579734790](https://github.com/fenw1ck/Space/actions/runs/46833670966/artifacts/15579734790). The source file is 8,041 bytes and its SHA-256 is `ea94dae3d2ae46fb5bb251ed0541d18f83f0c4408d31403e000ade7f1be86cba`. The file identifies itself as created 2026-06-10 by Alyssa Bailey (NAIF/JPL), with original name `cas_2017_v05.tm`.
+
+The file has `PATH_VALUES = ('./data')`, `PATH_SYMBOLS = ('KERNELS')`, and 102 ordered `KERNELS_TO_LOAD` entries. The selected SPK portion appears in this exact order at zero-based list positions 21–32:
+- `180927AP_RE_90165_18018.bsp`
+- `140809BP_IRRE_00256_25017.bsp`
+- `sat427.bsp`
+- Nine `200128RU_SCPSE` files, covering filename event intervals 16329–17026 through 17235–17258.
+
+**Important source discrepancy:** this 2026 meta-kernel explicitly loads the nine post-mission RU spacecraft reconstructions, despite the older 2024 `spkinfo.txt` statement that RU spacecraft SPKs were excluded from archive meta-kernels. It does not list operational R-series SCPSE spacecraft files. Thus, the 2017 meta-kernel's actual order is now known, but it cannot be used as evidence that the operational R-series was selected for the terminal year. Keep RU and operational NAV products separate pending comparison of segment comments, exact ET coverage, and source provenance.
+
+The first automated segment-audit attempt failed with HTTP 404 because the script initially resolved the meta-kernel's `./data` path relative to `extras/mk/` instead of the archive root. This URL-resolution defect has been corrected in commit `1498528df2ee4efbb2fcaf6d11cd5355219c4833`; the next workflow run must confirm that all nine SPK downloads and DAF segment extraction succeed. The original meta-kernel bytes and checksum are already preserved in the failed-run artifact above; segment-level metadata and overlap results remain pending.
