@@ -391,19 +391,30 @@ def build_joint_gaia_observables_from_audit(source_a, source_b, standardized_cro
     return observed, transform_joint_covariance(source_cov)
 
 
-def extract_orvara_joint_model_coefficients(model):
-    """Read the required orbital coefficients through ORVARA's public API.
+def extract_orvara_joint_model_coefficients(model, relative_astrometry_epochs,
+                                            duplicate_epoch_year=2016.0,
+                                            epoch_tolerance_years=1e-5):
+    """Read orbital coefficients through ORVARA's public model API.
 
-    The pinned ORVARA model exposes relative separation/PA accessors and
-    public mission-averaged PM attributes. ORVARA defines PA from north
-    through east, so east=sep*sin(PA), north=sep*cos(PA).
+    The Gaia relative position is taken from the unique J2016.0 row in the
+    relative-astrometry model arrays. That row is used for the Gaia position
+    prediction but is separately excluded from the relative-astrometry
+    likelihood. ORVARA defines PA from north through east.
     """
     sep = np.asarray(model.return_relsep(), dtype=float)
     pa = np.asarray(model.return_PAs(), dtype=float)
-    if sep.ndim != 1 or pa.shape != sep.shape or not np.all(np.isfinite(sep)) or not np.all(np.isfinite(pa)):
-        raise ValueError("ORVARA relative separation and PA arrays are invalid")
+    epochs = np.asarray(relative_astrometry_epochs, dtype=float)
+    if (sep.ndim != 1 or pa.shape != sep.shape or epochs.shape != sep.shape or
+            not np.all(np.isfinite(sep)) or not np.all(np.isfinite(pa)) or
+            not np.all(np.isfinite(epochs))):
+        raise ValueError("ORVARA relative astrometry arrays and epochs are invalid")
     if np.any(sep <= 0):
         raise ValueError("ORVARA relative separations must be positive")
+    epoch_years = np.where(epochs > 3000, 2000.0 + (epochs - 2451544.5) / 365.25, epochs)
+    duplicate = np.abs(epoch_years - duplicate_epoch_year) <= epoch_tolerance_years
+    if np.count_nonzero(duplicate) != 1:
+        raise ValueError("exactly one J2016.0 row is required for the Gaia position prediction")
+    i = int(np.flatnonzero(duplicate)[0])
     values = np.asarray([
         float(model.pmra_G_B), float(model.pmdec_G_B),
         float(model.pmra_G), float(model.pmdec_G),
@@ -413,14 +424,16 @@ def extract_orvara_joint_model_coefficients(model):
     if not np.all(np.isfinite(values)):
         raise ValueError("ORVARA public proper-motion predictions are nonfinite")
     return {
-        "relative_east_au": sep * np.sin(pa),
-        "relative_north_au": sep * np.cos(pa),
+        "relative_east_au": float(sep[i] * np.sin(pa[i])),
+        "relative_north_au": float(sep[i] * np.cos(pa[i])),
+        "gaia_position_row_index": i,
         "gaia_pm_a_au_per_year": values[:2],
         "gaia_pm_b_au_per_year": values[2:4],
         "hip_pm_au_per_year": values[4:6],
         "hg_pm_au_per_year": values[6:8],
+        "relative_astrometry_model_separation_au": sep,
+        "relative_astrometry_model_position_angle_rad": pa,
     }
-
 
 def proper_motion_nuisance_statistics(observed_mas_per_year, orbital_au_per_year,
                                       covariance_mas2_per_year2):
