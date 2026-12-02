@@ -20,9 +20,9 @@ from tools.validate_61cyg_orvara_preflight import PUBLISHED
 def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: int = 2500, seed: int = 61061, companion_error_scale: float = 1.0, companion_systematic_floor_mas: float = 0.0, companion_corr_override: float | None = None, rel_astrometry_corr_override: float | None = None) -> dict:
     from orvara import orbit
     from orvara.config import load_config
-    from orvara.main import (
-        get_gaia_catalog_companion, get_priors, initialize_data, lnprob,
-    )
+    from orvara.main import get_gaia_catalog_companion, initialize_data
+    from tools.joint_gaia_likelihood import orvara_runtime_joint_likelihood
+    from astropy.io import fits
 
     config = load_config(str(config_path), require_fit=True, strict=True)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -50,12 +50,52 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
     if config.getboolean("mcmc_settings", "use_epoch_astrometry", fallback=False):
         raise NotImplementedError("Optimizer currently supports no-epoch-astrometry mode.")
 
+    # Resolve and validate every scientific input before the first objective call.
+    root = Path(__file__).resolve().parents[1]
+    gaia_audit_path = root / "data" / "61-cygni-gaia-dr3-astrometric-covariance.json"
+    if not gaia_audit_path.is_file():
+        raise FileNotFoundError(f"Required Gaia covariance audit is missing: {gaia_audit_path}")
+    gaia_audit = json.loads(gaia_audit_path.read_text(encoding="utf-8"))
+    expected_ids = {"A": 1872046609345556480, "B": 1872046574983497216}
+    for component, expected_id in expected_ids.items():
+        actual_id = int(gaia_audit["sources"][component]["source_id"])
+        if actual_id != expected_id:
+            raise ValueError(f"Gaia source identity mismatch for component {component}: {actual_id}")
+    hgca_path = Path(config.get("data_paths", "HGCAFile"))
+    rv_path = Path(config.get("data_paths", "RVFile"))
+    astrometry_path = Path(config.get("data_paths", "AstrometryFile"))
+    for required_path in (hgca_path, rv_path, astrometry_path):
+        if not required_path.is_file():
+            raise FileNotFoundError(f"Required ORVARA input is missing: {required_path}")
+    with fits.open(hgca_path, memmap=False) as hdus:
+        if len(hdus) < 2 or hdus[1].data is None or "hip_id" not in hdus[1].data.names:
+            raise ValueError("HGCA FITS does not contain the expected binary table and hip_id column")
+        selected = hdus[1].data[hdus[1].data["hip_id"] == 104217]
+        if len(selected) != 1:
+            raise ValueError(f"Expected exactly one HIP 104217 HGCA row, found {len(selected)}")
+        hgca_row = selected[0].copy()
+    relative_astrometry_data = np.loadtxt(astrometry_path, comments="#", ndmin=2)
+    if relative_astrometry_data.shape[1] < 6:
+        raise ValueError("Relative-astrometry input must include rho/PA correlation")
+    epoch_years = np.where(
+        relative_astrometry_data[:, 0] > 3000,
+        2000.0 + (relative_astrometry_data[:, 0] - 2451544.5) / 365.25,
+        relative_astrometry_data[:, 0],
+    )
+    if int(np.count_nonzero(np.abs(epoch_years - 2016.0) <= 1e-5)) != 1:
+        raise ValueError("Relative-astrometry input must contain exactly one J2016.0 Gaia duplicate")
+    relative_rv_data = None
+    relrv_setting = config.get("data_paths", "relRVFile", fallback="None")
+    if relrv_setting and relrv_setting.lower() != "none":
+        relative_rv_path = Path(relrv_setting)
+        if not relative_rv_path.is_file():
+            raise FileNotFoundError(f"Configured relative-RV input is missing: {relative_rv_path}")
+        relative_rv_data = np.loadtxt(relative_rv_path, comments="#", ndmin=2)
     jit_per_inst = config.getboolean("mcmc_settings", "jit_per_inst", fallback=False)
     njitters = data.nInst if jit_per_inst else 1
     minjit = max(config.getfloat("priors_settings", "minjitter", fallback=1e-5), 1e-10)
     maxjit = config.getfloat("priors_settings", "maxjitter", fallback=50.0)
     logjit_bounds = (math.log10(minjit), math.log10(maxjit))
-    rv_path = Path(config.get("data_paths", "RVFile"))
     rv = np.loadtxt(rv_path, comments="#", ndmin=2)
     observed, sigma, instrument = rv[:, 1], rv[:, 2], rv[:, 3].astype(int)
     masks = [instrument == i for i in range(data.nInst)]
@@ -129,6 +169,28 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                 jitters.append(10.0**float(result.x))
         return jitters
 
+    def evaluate_joint_likelihood(x, jitters):
+        theta = to_theta(x, jitters)
+        model = orbit.Model(data)
+        params = orbit.Params(theta, 0, 1, data.nInst, njitters)
+        try:
+            orbit.calc_EA_RPP(data, params, model)
+            orbit.calc_RV(data, params, model)
+            if data.n_rel_RV:
+                orbit.calc_relRV(data, params, model, 0)
+            orbit.calc_offsets(data, params, model, 0)
+            orbit.calc_PMs_no_epoch_astrometry(data, model)
+            return orvara_runtime_joint_likelihood(
+                data=data, model=model, params=params, hgca_row=hgca_row,
+                gaia_audit=gaia_audit,
+                relative_astrometry_data=relative_astrometry_data,
+                rv_data=rv, relative_rv_data=relative_rv_data,
+                standardized_cross_source=np.zeros((5, 5)),
+            )
+        finally:
+            params.free()
+            model.free()
+
     evaluations = 0
     def objective(x):
         nonlocal evaluations
@@ -136,17 +198,8 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         if not np.all(np.isfinite(x)) or not (0 <= x[3] < 1):
             return 1e100
         jitters = profile_rv_jitters(x)
-        theta = to_theta(x, jitters)
-        model = orbit.Model(data)
-        params = orbit.Params(theta, 0, 1, data.nInst, njitters)
-        orbit.calc_EA_RPP(data, params, model)
-        orbit.calc_RV(data, params, model)
-        if data.n_rel_RV:
-            orbit.calc_relRV(data, params, model, 0)
-        orbit.calc_offsets(data, params, model, 0)
-        orbit.calc_PMs_no_epoch_astrometry(data, model)
-        # calcL returns ln(L)/2; no orbital priors are applied here.
-        return -2.0 * float(orbit.calcL(data, params, model))
+        result = evaluate_joint_likelihood(x, jitters)
+        return float(result["minus_2_log_likelihood_up_to_constants"])
 
     starts = [base.copy()]
     branch = base.copy()
@@ -192,70 +245,52 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                   for i in range(len(bounds))
                   if min(abs(x[i]-bounds[i][0]), abs(x[i]-bounds[i][1])) < 1e-4*max(1, abs(bounds[i][0]), abs(bounds[i][1]))]
 
-    priors = get_priors(config)
-    info, _ = lnprob(
-        theta_best, returninfo=True, RVoffsets=True, use_epoch_astrometry=False,
-        data=data, nplanets=1, H1f=h1f, H2f=h2f, Gf=gf,
-        priors=priors, njitters=njitters,
-    )
-    gaia_model = orbit.Model(data)
-    gaia_params = orbit.Params(theta_best, 0, 1, data.nInst, njitters)
-    orbit.calc_EA_RPP(data, gaia_params, gaia_model)
-    orbit.calc_RV(data, gaia_params, gaia_model)
-    orbit.calc_offsets(data, gaia_params, gaia_model, 0)
-    orbit.calc_PMs_no_epoch_astrometry(data, gaia_model)
-
-    def pm_chi2(resid_arcsec_yr, era_mas_yr, edec_mas_yr, corr):
-        era, edec = float(era_mas_yr)*1e-3, float(edec_mas_yr)*1e-3
-        cov = np.array([[era*era, corr*era*edec], [corr*era*edec, edec*edec]])
-        resid = np.asarray(resid_arcsec_yr, dtype=float)
-        return float(resid @ np.linalg.inv(cov) @ resid)
-
-    primary_resid = np.array([
-        float(info.plx_best)*float(gaia_model.pmra_G)-float(data.pmra_G)+float(info.pmra_best),
-        float(info.plx_best)*float(gaia_model.pmdec_G)-float(data.pmdec_G)+float(info.pmdec_best),
-    ])
-    companion_resid = np.array([
-        float(info.plx_best)*float(gaia_model.pmra_G_B)-float(data.pmra_G_B)+float(info.pmra_best),
-        float(info.plx_best)*float(gaia_model.pmdec_G_B)-float(data.pmdec_G_B)+float(info.pmdec_best),
-    ])
-    companion_chi2 = pm_chi2(
-        companion_resid, companion["e_pmra"], companion["e_pmdec"],
-        companion["corr_pmra_pmdec"])
-    from astropy.io import fits
-    with fits.open(config.get("data_paths", "HGCAFile"), memmap=False) as hdus:
-        bfit = hdus[1].data[hdus[1].data["hip_id"] == 104217][0]
-        primary_chi2 = pm_chi2(
-            primary_resid, float(bfit["pmra_gaia_error"]),
-            float(bfit["pmdec_gaia_error"]), float(bfit["pmra_pmdec_gaia"]))
-    gaia_comparison = {
-        "primary_B": {
-            "residual_east_mas_per_year": float(primary_resid[0]*1000),
-            "residual_north_mas_per_year": float(primary_resid[1]*1000),
-            "chi_square": primary_chi2,
-        },
-        "resolved_companion_A": {
-            "residual_east_mas_per_year": float(companion_resid[0]*1000),
-            "residual_north_mas_per_year": float(companion_resid[1]*1000),
-            "chi_square": companion_chi2,
-        },
-        "sum_component_chi_square": primary_chi2 + companion_chi2,
-        "orvara_total_gaia_chi_square": float(info.chisq_G),
-        "cross_source_A_B_covariance_available": False,
-    }
-    gaia_model.free()
-    gaia_params.free()
+    best_joint = evaluate_joint_likelihood(x, jitters)
+    residual = observed - np.asarray(best_joint.get("model_rv", []), dtype=float)
+    # The adapter's RV objective is the authoritative normalized contribution.
+    # Per-instrument residual chi-square is independently reconstructed using
+    # the same profiled jitters and zero-point convention for interpretability.
+    model = orbit.Model(data)
+    params = orbit.Params(theta_best, 0, 1, data.nInst, njitters)
+    try:
+        orbit.calc_EA_RPP(data, params, model)
+        orbit.calc_RV(data, params, model)
+        model_rv = np.asarray(model.return_RVs(), dtype=float)
+    finally:
+        params.free()
+        model.free()
+    residual = observed - model_rv
+    rv_instruments = {}
+    for i, mask in enumerate(masks):
+        if not np.any(mask):
+            continue
+        jitter = float(jitters[0] if njitters == 1 else jitters[i])
+        variance = sigma[mask]**2 + jitter**2
+        weights = 1.0 / variance
+        offset = float(np.sum(weights * residual[mask]) / np.sum(weights))
+        chi2 = float(np.sum(weights * (residual[mask] - offset)**2))
+        rv_instruments[str(i)] = {
+            "n": int(mask.sum()),
+            "profiled_zero_point_m_s": offset,
+            "profiled_jitter_m_s": jitter,
+            "chi_square_after_zero_point_marginalization": chi2,
+            "degrees_of_freedom": max(int(mask.sum()) - 1, 0),
+        }
+    astrometric_blocks = best_joint["astrometric_block_chi_square_at_shared_mle"]
     likelihood_components = {
-        "relative_astrometry_separation": float(info.chisq_sep),
-        "relative_astrometry_position_angle": float(info.chisq_PA),
-        "hipparcos": float(info.chisq_H),
-        "hipparcos_gaia": float(info.chisq_HG),
-        "gaia_including_companion": float(info.chisq_G),
-        "parallax": float(((float(data.plx)-float(info.plx_best))/float(data.plx_err))**2),
-        "relative_radial_velocity": float(info.chisq_relRV),
+        "joint_astrometric_minus2_log_likelihood_up_to_constants": float(
+            best_joint["astrometric_minus_2_log_likelihood_up_to_constants"]),
+        "rv_minus2_log_likelihood_up_to_constants": float(
+            best_joint["rv_minus_2_log_likelihood_up_to_constants"]),
+        "astrometric_block_chi_square_at_shared_nuisance_mle": {
+            key: float(value) for key, value in astrometric_blocks.items()
+        },
+        "rv_instrument_chi_square_after_profiled_zero_points": {
+            key: float(value["chi_square_after_zero_point_marginalization"])
+            for key, value in rv_instruments.items()
+        },
     }
-
-    report = {
+        report = {
         "schema_version": "1.0.0",
         "artifact": "61-cygni-deterministic-orvara-likelihood-optimization",
         "sampler_invoked": False,
@@ -267,7 +302,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
             "note": "Overrides are sensitivity experiments, not replacements for the published error model. The baseline Table 5 0.075 mas/yr uncertainties already include the paper 1.37 inflation."
         },
         "method": "SciPy L-BFGS-B deterministic multi-start; three-point finite differences",
-        "objective": "negative two times pinned ORVARA calcL; no orbital priors; RV zero points and jitters profiled, parallax and barycentric proper motions marginalized by ORVARA",
+        "objective": "negative two times the tested joint Gaia runtime adapter; K=0 cross-source baseline; no orbital priors; RV zero points and jitters profiled, shared parallax and barycentric proper motions marginalized jointly across Gaia, Hipparcos, HGCA, and independent relative astrometry",
         "parameterization": "M_B, M_A, a, e, omega, inclination, ascending node, mean longitude at JD 2455197.5",
         "bounds": {str(i): list(v) for i, v in enumerate(bounds)},
         "best_parameters": dict(zip(labels, map(float, vals))),
@@ -275,12 +310,25 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         "best_orvara_theta": theta_best.tolist(),
         "best_minus_2_log_likelihood_up_to_constants": winner["minus_2_log_likelihood_up_to_constants"],
         "best_fit_likelihood_components": likelihood_components,
-        "best_fit_gaia_component_comparison": gaia_comparison,
+        "best_fit_astrometric_block_observation_counts": best_joint["block_observation_counts"],
+        "best_fit_joint_nuisance_mle": np.asarray(best_joint["nuisance_mle"], dtype=float).tolist(),
+        "best_fit_gaia_position_row_index": int(best_joint["gaia_position_row_index"]),
+        "excluded_relative_astrometry_row_index": int(best_joint["excluded_relative_astrometry_row_index"]),
+        "rv_instruments": rv_instruments,
+        "gaia_cross_source_covariance": "K=0; independent source blocks assumed, not measured",
+        "fit_inputs": {
+            "config": str(config_path),
+            "hgca_fits": str(hgca_path),
+            "relative_astrometry": str(astrometry_path),
+            "rv": str(rv_path),
+            "gaia_covariance_audit": str(gaia_audit_path),
+            "relative_rv": str(relrv_setting),
+        },
         "bound_hits": bound_hits,
         "boundary_solution_warning": bool(bound_hits),
         "function_evaluations_total": evaluations,
         "starts": results,
-        "interpretation": "Bounded likelihood optimum, not posterior median or published joint solution. Local-optimum agreement, boundary hits, explicit bounds, and covariance limitations must be considered before interpreting it scientifically.",
+        "interpretation": "Bounded joint-likelihood optimum, not posterior median or published joint solution. Local-optimum agreement, boundary hits, explicit bounds, the K=0 cross-source covariance assumption, and known input limitations must be considered before interpreting it scientifically.",
     }
     (output_dir / "deterministic-likelihood-optimization.json").write_text(
         json.dumps(report, indent=2, sort_keys=True)+"\n", encoding="utf-8")
