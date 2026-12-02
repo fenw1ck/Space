@@ -149,6 +149,12 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
     assert inflated["minus_2_log_likelihood_up_to_constants"] != pytest.approx(
         replacement["minus_2_log_likelihood_up_to_constants"]
     )
+    published_inflation = replacement["published_companion_pm_inflation_sensitivity"]
+    assert published_inflation["companion_A_pm_error_scale"] == pytest.approx(1.37)
+    assert published_inflation["companion_A_pm_sigma_after_mas_per_year"] == pytest.approx(
+        np.array(published_inflation["companion_A_pm_sigma_before_mas_per_year"]) * 1.37
+    )
+    assert np.isfinite(published_inflation["delta_1p37_minus_current_astrometric_minus2loglike"])
     covariance_alt = replacement["gaia_covariance_alternative_diagnostics"]
     assert covariance_alt["orbital_coordinates_held_fixed"] is True
     assert covariance_alt["shared_nuisance_parameters_remarginalized"] is True
