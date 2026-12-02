@@ -751,6 +751,43 @@ def orvara_runtime_joint_likelihood(
         "pmra_A_mas_per_year", "pmdec_A_mas_per_year",
         "pmra_B_mas_per_year", "pmdec_B_mas_per_year",
     ]
+    # A common diagonal-only simplification is evaluated as a diagnostic
+    # covariance alternative. It is not preferred over Gaia's published
+    # within-source correlations, and the orbital coordinates are held fixed;
+    # shared nuisance parameters are re-marginalized under the alternative.
+    gaia_diagonal_covariance = np.diag(np.diag(gaia_covariance))
+    gaia_diagonal_stats = gaussian_nuisance_sufficient_statistics(
+        gaia_observed, gaia_design, gaia_diagonal_covariance
+    )
+    diagonal_blocks = [
+        gaia_diagonal_stats,
+        astrometry["blocks"]["hipparcos_pm"],
+        astrometry["blocks"]["hgca_pm"],
+        astrometry["blocks"]["relative_astrometry"],
+    ]
+    diagonal_combined = combine_nuisance_sufficient_statistics(*diagonal_blocks)
+    diagonal_marginalized = marginalize_nuisance_sufficient_statistics(diagonal_combined)
+    diagonal_astrometric_minus2 = (
+        diagonal_marginalized["chi_square"]
+        + diagonal_marginalized["logdet_nuisance_information"]
+        + 6.0*np.log(1000.0)
+    )
+    gaia_covariance_alternative = {
+        "comparison": "published_full_within_source_5x5_covariance_vs_diagonal_only_approximation",
+        "orbital_coordinates_held_fixed": True,
+        "shared_nuisance_parameters_remarginalized": True,
+        "baseline_full_covariance_astrometric_minus2loglike": float(astrometric_minus2),
+        "diagonal_only_astrometric_minus2loglike": float(diagonal_astrometric_minus2),
+        "delta_diagonal_minus_full_astrometric_minus2loglike": float(
+            diagonal_astrometric_minus2 - astrometric_minus2
+        ),
+        "baseline_chi_square": float(marginalized["chi_square"]),
+        "diagonal_only_chi_square": float(diagonal_marginalized["chi_square"]),
+        "baseline_nuisance_mle": beta.tolist(),
+        "diagonal_only_nuisance_mle": diagonal_marginalized["nuisance_mle"].tolist(),
+        "interpretation": "Diagnostic sensitivity at the baseline orbital solution, not a separately optimized fit. The diagonal-only approximation discards published Gaia within-source correlations and is not a preferred covariance model.",
+    }
+
     gaia_diagnostics = {
         "coordinate_order": gaia_labels,
         "observed": gaia_observed.tolist(),
@@ -870,6 +907,11 @@ def orvara_runtime_joint_likelihood(
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
         "gaia_per_observable_diagnostics": gaia_diagnostics,
+        "gaia_covariance_alternative_diagnostics": gaia_covariance_alternative,
+        "unavailable_covariance_alternatives": {
+            "cross_source_A_B_covariance": "No source-matched cross-source covariance is published in the retrieved Gaia catalogue; K=0 remains an explicit assumption, not an estimate.",
+            "relative_astrometry_rho_pa_covariance": "The 2025 Table 2 input publishes marginal separation and PA errors but no per-epoch correlation; zero remains the declared working assumption. No unsupported correlation values are fitted.",
+        },
         "relative_astrometry_residual_diagnostics": relative_diagnostics,
         "block_observation_counts": {name: int(block["n_observations"]) for name, block in astrometry["blocks"].items()},
     }
