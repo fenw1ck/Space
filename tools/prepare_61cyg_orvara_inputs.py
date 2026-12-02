@@ -215,7 +215,7 @@ check_convergence = True
                 "source": "Giovinazzi et al. 2025 Table 5",
                 "note": "A fit-specific HGCA copy inflates only HIP 104217's parallax error; the downloaded official FITS remains unchanged."
             },
-            "companion_a_pm": "Gaussian prior from Table 5: pmRA=4164.209 +/- 0.075 and pmDec=3249.614 +/- 0.075 mas/yr; PM correlation retained from HGCA Gaia row",
+            "companion_a_pm": "Gaussian prior from Table 5: pmRA=4164.209 +/- 0.075 and pmDec=3249.614 +/- 0.075 mas/yr; Table 5 states these uncertainties already include the 1.37 resolved-companion inflation, so no second inflation is applied; PM correlation retained from HGCA Gaia row",
             "jitter": "log-flat per instrument, 1e-5 to 50 m/s",
             "other_orbital_parameters": "orvara defaults: uniform",
         },
