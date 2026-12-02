@@ -1,0 +1,259 @@
+{
+  "adql_query": "SELECT source_id,ref_epoch,ra,dec,ra_error,dec_error,parallax,parallax_error,pmra,pmra_error,pmdec,pmdec_error,ra_dec_corr,ra_parallax_corr,ra_pmra_corr,ra_pmdec_corr,dec_parallax_corr,dec_pmra_corr,dec_pmdec_corr,parallax_pmra_corr,parallax_pmdec_corr,pmra_pmdec_corr,astrometric_params_solved,ruwe,astrometric_n_good_obs_al,astrometric_excess_noise FROM gaiadr3.gaia_source WHERE source_id IN (1872046609345556480,1872046574983497216)",
+  "artifact": "61-cygni-gaia-dr3-astrometric-covariance-audit",
+  "joint_covariance": {
+    "cross_source_covariance_assumed_zero": true,
+    "matrix": [
+      [
+        0.0018623430498808844,
+        -0.000238578702683984,
+        0.0002721128595670834,
+        -0.0001683111778449904,
+        -3.761003524535352e-06,
+        -3.309721692809727e-05
+      ],
+      [
+        -0.000238578702683984,
+        0.0028885071619515245,
+        -0.0005056528711783077,
+        -0.0009050278132979757,
+        -1.0334510458184161e-05,
+        0.00015570540014238628
+      ],
+      [
+        0.0002721128595670834,
+        -0.0005056528711783077,
+        0.003056977796943249,
+        9.274387492618753e-06,
+        0.0,
+        0.0
+      ],
+      [
+        -0.0001683111778449904,
+        -0.0009050278132979757,
+        9.274387492618753e-06,
+        0.003027530088816016,
+        0.0,
+        0.0
+      ],
+      [
+        -3.761003524535352e-06,
+        -1.0334510458184161e-05,
+        0.0,
+        0.0,
+        0.0006660388761374411,
+        -0.00011292912068387503
+      ],
+      [
+        -3.309721692809727e-05,
+        0.00015570540014238628,
+        0.0,
+        0.0,
+        -0.00011292912068387503,
+        0.0007180913212950761
+      ]
+    ],
+    "note": "This is a diagnostic covariance assembled from the two published within-source Gaia 5x5 covariance matrices. Gaia does not provide cross-source A/B covariance in the retrieved source catalogue.",
+    "parameter_order": [
+      "relative_position_east_mas",
+      "relative_position_north_mas",
+      "A_pmra_mas_per_year",
+      "A_pmdec_mas_per_year",
+      "B_pmra_mas_per_year",
+      "B_pmdec_mas_per_year"
+    ],
+    "units": [
+      "mas",
+      "mas",
+      "mas/yr",
+      "mas/yr",
+      "mas/yr",
+      "mas/yr"
+    ]
+  },
+  "limitations": [
+    "Within-source Gaia position/proper-motion covariance is now exposed, but the cross-source A/B covariance remains unavailable.",
+    "The assembled joint covariance assumes zero cross-source covariance; it is not a complete joint Gaia solution.",
+    "The covariance audit does not modify ORVARA or any sampler configuration.",
+    "A custom joint likelihood is not implemented by this retrieval step."
+  ],
+  "relative_position_check": {
+    "direction": "A relative to B",
+    "gaia_catalogue_position_angle_deg": 332.57466283715496,
+    "gaia_catalogue_separation_arcsec": 31.593207368954488,
+    "gaia_dr3_epoch": 2016.0,
+    "position_angle_difference_deg": 0.00036283715496665536,
+    "position_angle_method": "local tangent plane at B: east = delta_RA*cos(dec_B), north = delta_Dec",
+    "separation_difference_mas": -0.002631045511236607,
+    "separation_method": "spherical great-circle distance",
+    "table2_2016_position_angle_deg": 332.5743,
+    "table2_2016_separation_arcsec": 31.59321
+  },
+  "retrieved_utc": "2026-12-02T04:55:43.732455+00:00",
+  "schema_version": "1.0.0",
+  "source_endpoint": "https://gaia.aip.de/tap/sync",
+  "source_ids": {
+    "A": 1872046609345556480,
+    "B": 1872046574983497216
+  },
+  "sources": {
+    "A": {
+      "astrometric_excess_noise": 0.5273935,
+      "astrometric_n_good_obs_al": 359,
+      "astrometric_params_solved": 95,
+      "covariance_5x5": [
+        [
+          0.0015023693833681002,
+          -0.00014683268574644466,
+          -0.0003616657526295286,
+          0.0002721128595670834,
+          -0.0001683111778449904
+        ],
+        [
+          -0.00014683268574644466,
+          0.0023518761768533156,
+          0.0006268387939503249,
+          -0.0005056528711783077,
+          -0.0009050278132979757
+        ],
+        [
+          -0.0003616657526295286,
+          0.0006268387939503249,
+          0.0035876841513983997,
+          -0.0011708823535462713,
+          0.0001376988196006466
+        ],
+        [
+          0.0002721128595670834,
+          -0.0005056528711783077,
+          -0.0011708823535462713,
+          0.003056977796943249,
+          9.274387492618753e-06
+        ],
+        [
+          -0.0001683111778449904,
+          -0.0009050278132979757,
+          0.0001376988196006466,
+          9.274387492618753e-06,
+          0.003027530088816016
+        ]
+      ],
+      "covariance_parameter_order": [
+        "ra",
+        "dec",
+        "parallax",
+        "pmra",
+        "pmdec"
+      ],
+      "covariance_units": [
+        "mas",
+        "mas",
+        "mas",
+        "mas/yr",
+        "mas/yr"
+      ],
+      "dec": 38.76386244649797,
+      "dec_error": 0.048496146,
+      "dec_parallax_corr": 0.21579508,
+      "dec_pmdec_corr": -0.33916456,
+      "dec_pmra_corr": -0.18858151,
+      "parallax": 285.99494829578117,
+      "parallax_error": 0.05989728,
+      "parallax_pmdec_corr": 0.041781005,
+      "parallax_pmra_corr": -0.35355747,
+      "pmdec": 3249.613883848584,
+      "pmdec_error": 0.055022996,
+      "pmra": 4164.2086922846665,
+      "pmra_error": 0.055289943,
+      "pmra_pmdec_corr": 0.0030485608,
+      "ra": 316.7484792940004,
+      "ra_dec_corr": -0.07811369,
+      "ra_error": 0.03876041,
+      "ra_parallax_corr": -0.15578008,
+      "ra_pmdec_corr": -0.07891878,
+      "ra_pmra_corr": 0.12697393,
+      "ref_epoch": 2016.0,
+      "ruwe": 1.2043179,
+      "source_id": 1872046609345556480
+    },
+    "B": {
+      "astrometric_excess_noise": 0.2566724,
+      "astrometric_n_good_obs_al": 384,
+      "astrometric_params_solved": 31,
+      "covariance_5x5": [
+        [
+          0.00035997366651278407,
+          -9.174601693753936e-05,
+          -4.034989961581976e-05,
+          3.761003524535352e-06,
+          3.309721692809727e-05
+        ],
+        [
+          -9.174601693753936e-05,
+          0.000536630985098209,
+          0.0001365822577561713,
+          1.0334510458184161e-05,
+          -0.00015570540014238628
+        ],
+        [
+          -4.034989961581976e-05,
+          0.0001365822577561713,
+          0.000837537838540516,
+          -0.00014131589005404637,
+          -3.7543733356972665e-05
+        ],
+        [
+          3.761003524535352e-06,
+          1.0334510458184161e-05,
+          -0.00014131589005404637,
+          0.0006660388761374411,
+          -0.00011292912068387503
+        ],
+        [
+          3.309721692809727e-05,
+          -0.00015570540014238628,
+          -3.7543733356972665e-05,
+          -0.00011292912068387503,
+          0.0007180913212950761
+        ]
+      ],
+      "covariance_parameter_order": [
+        "ra",
+        "dec",
+        "parallax",
+        "pmra",
+        "pmdec"
+      ],
+      "covariance_units": [
+        "mas",
+        "mas",
+        "mas",
+        "mas/yr",
+        "mas/yr"
+      ],
+      "dec": 38.75607277205679,
+      "dec_error": 0.023165297,
+      "dec_parallax_corr": 0.20372963,
+      "dec_pmdec_corr": -0.25082797,
+      "dec_pmra_corr": 0.017286308,
+      "parallax": 286.0053518616485,
+      "parallax_error": 0.028940246,
+      "parallax_pmdec_corr": -0.04841115,
+      "parallax_pmra_corr": -0.18920778,
+      "pmdec": 3155.9416398273515,
+      "pmdec_error": 0.026797226,
+      "pmra": 4105.976428209489,
+      "pmra_error": 0.025807729,
+      "pmra_pmdec_corr": -0.16329253,
+      "ra": 316.753662752556,
+      "ra_dec_corr": -0.20874399,
+      "ra_error": 0.018972972,
+      "ra_parallax_corr": -0.073486045,
+      "ra_pmdec_corr": 0.065097794,
+      "ra_pmra_corr": 0.0076810145,
+      "ref_epoch": 2016.0,
+      "ruwe": 0.9611461,
+      "source_id": 1872046574983497216
+    }
+  }
+}
