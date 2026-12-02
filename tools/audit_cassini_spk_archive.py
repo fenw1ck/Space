@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 BASE = "https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/"
 MK_REL = "extras/mk/cas_2017_v05.tm"
 HISTORICAL_2017_MK_RELS = [f"extras/mk/cas_2017_v0{version}.tm" for version in range(1, 5)]
-HISTORICAL_2016_MK_REL = "extras/mk/cas_2016_v08.tm"
+HISTORICAL_2016_MK_RELS = [f"extras/mk/cas_2016_v0{version}.tm" for version in range(1, 9)]
 # Operational R-series files spanning the same terminal-year event range as the RU set.
 # These are confirmed in the NAIF archive SPK directory, but are not loaded by cas_2017_v05.tm.
 OPERATIONAL_R_SPKS = [
@@ -94,28 +94,35 @@ def main() -> None:
             "ordered_kernel_count": len(historical_entries),
             "scpse_files_in_load_order": historical_scpse,
         })
-    historical_2016_url = urljoin(BASE, HISTORICAL_2016_MK_REL)
-    historical_2016_path = out / "source" / "versions" / Path(HISTORICAL_2016_MK_REL).name
-    historical_2016_raw = fetch(historical_2016_url, historical_2016_path)
-    historical_2016_entries, historical_2016_symbols = parse_kernel_list(historical_2016_raw)
-    historical_2016_scpse = []
-    for historical_index, historical_entry in enumerate(historical_2016_entries):
-        historical_expanded = expand_path(historical_entry, historical_2016_symbols)
-        historical_name = Path(historical_expanded).name
-        if "SCPSE" in historical_name and historical_name.lower().endswith(".bsp"):
-            historical_2016_scpse.append({
-                "load_order": historical_index,
-                "file": historical_name,
-                "family": "RU" if "RU_SCPSE" in historical_name else ("R" if "R_SCPSE" in historical_name else "other"),
-            })
-    historical_2016_meta_kernel = {
-        "file": Path(HISTORICAL_2016_MK_REL).name,
-        "url": historical_2016_url,
-        "bytes": len(historical_2016_raw),
-        "sha256": hashlib.sha256(historical_2016_raw).hexdigest(),
-        "ordered_kernel_count": len(historical_2016_entries),
-        "scpse_files_in_load_order": historical_2016_scpse,
-    }
+    historical_2016_meta_kernels = []
+    for historical_rel in HISTORICAL_2016_MK_RELS:
+        historical_url = urljoin(BASE, historical_rel)
+        historical_path = out / "source" / "versions" / Path(historical_rel).name
+        historical_raw = fetch(historical_url, historical_path)
+        historical_entries, historical_symbols = parse_kernel_list(historical_raw)
+        historical_scpse = []
+        for historical_index, historical_entry in enumerate(historical_entries):
+            historical_expanded = expand_path(historical_entry, historical_symbols)
+            historical_name = Path(historical_expanded).name
+            if "SCPSE" in historical_name and historical_name.lower().endswith(".bsp"):
+                historical_scpse.append({
+                    "load_order": historical_index,
+                    "file": historical_name,
+                    "family": "RU" if "RU_SCPSE" in historical_name else ("R" if "R_SCPSE" in historical_name else "other"),
+                })
+        historical_2016_meta_kernels.append({
+            "file": Path(historical_rel).name,
+            "url": historical_url,
+            "bytes": len(historical_raw),
+            "sha256": hashlib.sha256(historical_raw).hexdigest(),
+            "ordered_kernel_count": len(historical_entries),
+            "scpse_files_in_load_order": historical_scpse,
+        })
+    historical_2016_r_mk = next((
+        item for item in reversed(historical_2016_meta_kernels)
+        if any(entry["family"] == "R" and entry["file"] in OPERATIONAL_R_SPKS
+               for entry in item["scpse_files_in_load_order"])
+    ), None)
     ordered = []
     selected = []
     for index, entry in enumerate(entries):
@@ -212,13 +219,17 @@ def main() -> None:
     operational_r_spacecraft = [x for x in operational_r_segments if x["target"] == -82]
     ru_spacecraft = [x for x in segments if x["target"] == -82]
     # Construct an explicit chronological R-series load order from the annual
-    # 2016 v08 and 2017 v03 KERNELS_TO_LOAD arrays, preserving each source list's order.
-    # This is a project-defined concatenation of verified annual lists, not a single NAIF MK.
+    # Latest 2016 annual MK that still lists operational R files, then 2017 v03.
+    # Preserve each source list's exact order; this is a project-defined concatenation,
+    # not a single NAIF all-mission meta-kernel.
     verified_r_load_order = []
-    for source_list in (
-        historical_2016_meta_kernel["scpse_files_in_load_order"],
-        next(x for x in historical_meta_kernels if x["file"] == "cas_2017_v03.tm")["scpse_files_in_load_order"],
-    ):
+    historical_r_sources = []
+    if historical_2016_r_mk is not None:
+        historical_r_sources.append(historical_2016_r_mk["scpse_files_in_load_order"])
+    historical_r_sources.append(
+        next(x for x in historical_meta_kernels if x["file"] == "cas_2017_v03.tm")["scpse_files_in_load_order"]
+    )
+    for source_list in historical_r_sources:
         for item in source_list:
             if item["family"] == "R" and item["file"] in OPERATIONAL_R_SPKS and item["file"] not in verified_r_load_order:
                 verified_r_load_order.append(item["file"])
@@ -314,7 +325,8 @@ def main() -> None:
         "path_symbols": symbols,
         "ordered_kernel_list": ordered,
         "historical_2017_meta_kernels": historical_meta_kernels,
-        "historical_2016_meta_kernel": historical_2016_meta_kernel,
+        "historical_2016_meta_kernels": historical_2016_meta_kernels,
+        "historical_2016_r_series_source_meta_kernel": historical_2016_r_mk,
         "selected_spk_count": len(selected),
         "downloaded_spks": downloaded,
         "segment_count": len(segments),
@@ -342,7 +354,8 @@ def main() -> None:
         "validation": {
             "ordered_kernel_list_has_102_entries": len(ordered) == 102,
             "all_four_prior_2017_meta_kernels_retrieved": len(historical_meta_kernels) == 4,
-            "historical_2016_meta_kernel_retrieved": len(historical_2016_scpse) > 0,
+            "all_eight_2016_meta_kernel_versions_retrieved": len(historical_2016_meta_kernels) == 8,
+            "historical_2016_operational_r_meta_kernel_found": historical_2016_r_mk is not None,
             "operational_r_load_order_covers_all_eight_files": set(verified_r_load_order) == set(OPERATIONAL_R_SPKS),
             "all_path_symbols_resolved": all("$" not in item["expanded"] for item in ordered),
             "selected_nine_terminal_year_scpse_files": len(selected) == 9,
@@ -381,7 +394,7 @@ def main() -> None:
     inventory_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     checksum_paths = [
         mk_path, *sorted((out / "source" / "versions").glob("*.tm")),
-        historical_2016_path, *sorted((out / "spk").glob("*.bsp")),
+        *sorted((out / "spk").glob("*.bsp")),
         *sorted((out / "spk_operational_R").glob("*.bsp")), inventory_path
     ]
     (out / "SHA256SUMS").write_text("".join(
@@ -397,7 +410,14 @@ def main() -> None:
         "meta_kernel_sha256": report["meta_kernel_sha256"],
         "ordered_kernel_entries": len(ordered),
         "historical_2017_meta_kernel_versions": len(historical_meta_kernels),
-        "historical_2016_scpse_count": len(historical_2016_scpse),
+        "historical_2016_meta_kernel_versions": len(historical_2016_meta_kernels),
+        "historical_2016_scpse_counts": {
+            item["file"]: len(item["scpse_files_in_load_order"])
+            for item in historical_2016_meta_kernels
+        },
+        "historical_2016_r_series_source": (
+            historical_2016_r_mk["file"] if historical_2016_r_mk else None
+        ),
         "verified_operational_r_load_order": verified_r_load_order,
         "historical_2017_scpse_counts": {
             item["file"]: len(item["scpse_files_in_load_order"])
