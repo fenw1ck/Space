@@ -13,6 +13,7 @@ from urllib.parse import urljoin, urlparse
 
 BASE = "https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/"
 MK_REL = "extras/mk/cas_2017_v05.tm"
+HISTORICAL_2017_MK_RELS = [f"extras/mk/cas_2017_v0{version}.tm" for version in range(1, 5)]
 # Operational R-series files spanning the same terminal-year event range as the RU set.
 # These are confirmed in the NAIF archive SPK directory, but are not loaded by cas_2017_v05.tm.
 OPERATIONAL_R_SPKS = [
@@ -68,6 +69,30 @@ def main() -> None:
     mk_path = out / "source" / "cas_2017_v05.tm"
     raw = fetch(mk_url, mk_path)
     entries, symbols = parse_kernel_list(raw)
+    historical_meta_kernels = []
+    for historical_rel in HISTORICAL_2017_MK_RELS:
+        historical_url = urljoin(BASE, historical_rel)
+        historical_path = out / "source" / "versions" / Path(historical_rel).name
+        historical_raw = fetch(historical_url, historical_path)
+        historical_entries, historical_symbols = parse_kernel_list(historical_raw)
+        historical_scpse = []
+        for historical_index, historical_entry in enumerate(historical_entries):
+            historical_expanded = expand_path(historical_entry, historical_symbols)
+            historical_name = Path(historical_expanded).name
+            if "SCPSE" in historical_name and historical_name.lower().endswith(".bsp"):
+                historical_scpse.append({
+                    "load_order": historical_index,
+                    "file": historical_name,
+                    "family": "RU" if "RU_SCPSE" in historical_name else ("R" if "R_SCPSE" in historical_name else "other"),
+                })
+        historical_meta_kernels.append({
+            "file": Path(historical_rel).name,
+            "url": historical_url,
+            "bytes": len(historical_raw),
+            "sha256": hashlib.sha256(historical_raw).hexdigest(),
+            "ordered_kernel_count": len(historical_entries),
+            "scpse_files_in_load_order": historical_scpse,
+        })
     ordered = []
     selected = []
     for index, entry in enumerate(entries):
@@ -237,6 +262,7 @@ def main() -> None:
         "meta_kernel_sha256": hashlib.sha256(raw).hexdigest(),
         "path_symbols": symbols,
         "ordered_kernel_list": ordered,
+        "historical_2017_meta_kernels": historical_meta_kernels,
         "selected_spk_count": len(selected),
         "downloaded_spks": downloaded,
         "segment_count": len(segments),
@@ -259,6 +285,7 @@ def main() -> None:
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
             "ordered_kernel_list_has_102_entries": len(ordered) == 102,
+            "all_four_prior_2017_meta_kernels_retrieved": len(historical_meta_kernels) == 4,
             "all_path_symbols_resolved": all("$" not in item["expanded"] for item in ordered),
             "selected_nine_terminal_year_scpse_files": len(selected) == 9,
             "all_selected_spks_downloaded": len(downloaded) == len(selected),
@@ -295,7 +322,8 @@ def main() -> None:
     inventory_path = out / "cassini-spk-segment-inventory.json"
     inventory_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     checksum_paths = [
-        mk_path, *sorted((out / "spk").glob("*.bsp")),
+        mk_path, *sorted((out / "source" / "versions").glob("*.tm")),
+        *sorted((out / "spk").glob("*.bsp")),
         *sorted((out / "spk_operational_R").glob("*.bsp")), inventory_path
     ]
     (out / "SHA256SUMS").write_text("".join(
@@ -310,6 +338,11 @@ def main() -> None:
         "meta_kernel_bytes": report["meta_kernel_bytes"],
         "meta_kernel_sha256": report["meta_kernel_sha256"],
         "ordered_kernel_entries": len(ordered),
+        "historical_2017_meta_kernel_versions": len(historical_meta_kernels),
+        "historical_2017_scpse_counts": {
+            item["file"]: len(item["scpse_files_in_load_order"])
+            for item in historical_meta_kernels
+        },
         "selected_spk_count": len(selected),
         "segment_count": len(segments),
         "cassini_spacecraft_segments": len(spacecraft_segments),
