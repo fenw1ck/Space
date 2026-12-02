@@ -17,7 +17,7 @@ from scipy.optimize import minimize, minimize_scalar
 from tools.validate_61cyg_orvara_preflight import PUBLISHED
 
 
-def optimize(config_path: Path, output_dir: Path, n_starts: int = 12) -> dict:
+def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: int = 2500, seed: int = 61061, companion_error_scale: float = 1.0, companion_systematic_floor_mas: float = 0.0, companion_corr_override: float | None = None, rel_astrometry_corr_override: float | None = None) -> dict:
     from orvara import orbit
     from orvara.config import load_config
     from orvara.main import (
@@ -26,7 +26,19 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12) -> dict:
 
     config = load_config(str(config_path), require_fit=True, strict=True)
     companion = get_gaia_catalog_companion(config)
+    if companion_error_scale <= 0 or companion_systematic_floor_mas < 0:
+        raise ValueError("Companion error scale must be positive and systematic floor nonnegative")
+    companion["e_pmra"] = math.sqrt((companion_error_scale * companion["e_pmra"])**2 + companion_systematic_floor_mas**2)
+    companion["e_pmdec"] = math.sqrt((companion_error_scale * companion["e_pmdec"])**2 + companion_systematic_floor_mas**2)
+    if companion_corr_override is not None:
+        if not -0.999 < companion_corr_override < 0.999:
+            raise ValueError("Companion RA/Dec correlation must be between -0.999 and 0.999")
+        companion["corr_pmra_pmdec"] = companion_corr_override
     data, h1f, h2f, gf = initialize_data(config, companion)
+    if rel_astrometry_corr_override is not None:
+        if not -0.999 < rel_astrometry_corr_override < 0.999:
+            raise ValueError("Relative-astrometry correlation must be between -0.999 and 0.999")
+        data.relsep_pa_corr[:] = rel_astrometry_corr_override
     if config.getboolean("mcmc_settings", "use_epoch_astrometry", fallback=False):
         raise NotImplementedError("Optimizer currently supports no-epoch-astrometry mode.")
 
@@ -134,7 +146,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12) -> dict:
     branch[5] = math.pi - branch[5]
     branch[6] = (branch[6] + math.pi) % (2*math.pi)
     starts.append(branch)
-    rng = np.random.default_rng(61061)
+    rng = np.random.default_rng(seed)
     for _ in range(max(0, n_starts - len(starts))):
         x = base.copy()
         x[:3] *= rng.lognormal(0, 0.12, 3)
@@ -146,7 +158,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12) -> dict:
     for k, x0 in enumerate(starts):
         res = minimize(
             objective, x0, method="L-BFGS-B", jac="3-point", bounds=bounds,
-            options={"maxiter": 2500, "ftol": 1e-10, "gtol": 1e-6,
+            options={"maxiter": maxiter, "ftol": 1e-10, "gtol": 1e-6,
                      "maxls": 40, "finite_diff_rel_step": 1e-5},
         )
         jitters = profile_rv_jitters(res.x)
@@ -239,6 +251,13 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12) -> dict:
         "schema_version": "1.0.0",
         "artifact": "61-cygni-deterministic-orvara-likelihood-optimization",
         "sampler_invoked": False,
+        "sensitivity_assumptions": {
+            "companion_pm_error_scale": float(companion_error_scale),
+            "additional_companion_pm_systematic_floor_mas_per_year": float(companion_systematic_floor_mas),
+            "companion_pm_ra_dec_correlation": float(companion["corr_pmra_pmdec"]),
+            "relative_astrometry_rho_pa_correlation_override": rel_astrometry_corr_override,
+            "note": "Overrides are sensitivity experiments, not replacements for the published error model. The baseline Table 5 0.075 mas/yr uncertainties already include the paper 1.37 inflation."
+        },
         "method": "SciPy L-BFGS-B deterministic multi-start; three-point finite differences",
         "objective": "negative two times pinned ORVARA calcL; no orbital priors; RV zero points and jitters profiled, parallax and barycentric proper motions marginalized by ORVARA",
         "parameterization": "M_B, M_A, a, e, omega, inclination, ascending node, mean longitude at JD 2455197.5",
@@ -266,8 +285,17 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("build/orvara_61cyg"))
     parser.add_argument("--starts", type=int, default=12)
+    parser.add_argument("--maxiter", type=int, default=2500)
+    parser.add_argument("--seed", type=int, default=61061)
+    parser.add_argument("--companion-error-scale", type=float, default=1.0)
+    parser.add_argument("--companion-systematic-floor-mas", type=float, default=0.0)
+    parser.add_argument("--companion-correlation", type=float, default=None)
+    parser.add_argument("--relative-astrometry-correlation", type=float, default=None)
     args = parser.parse_args()
-    print(json.dumps(optimize(args.config, args.output_dir, args.starts), indent=2, sort_keys=True))
+    print(json.dumps(optimize(args.config, args.output_dir, args.starts, args.maxiter, args.seed,
+                              args.companion_error_scale, args.companion_systematic_floor_mas,
+                              args.companion_correlation, args.relative_astrometry_correlation),
+                     indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
