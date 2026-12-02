@@ -186,11 +186,16 @@ def main():
         for j in range(6)] for i in range(6)]
 
     a, b = sources["A"], sources["B"]
-    # Position angle is measured in the local tangent plane at primary B.
-    dec_b = math.radians(b["dec"])
-    east = (a["ra"] - b["ra"]) * math.cos(dec_b) * 3.6e6
+    # Separation is the spherical great-circle distance; PA is measured in
+    # the local tangent plane at primary B (east = delta_RA*cos(dec_B)).
+    ra_a, ra_b = math.radians(a["ra"]), math.radians(b["ra"])
+    dec_a, dec_b = math.radians(a["dec"]), math.radians(b["dec"])
+    dra = ra_a - ra_b
+    cos_rho = (math.sin(dec_a)*math.sin(dec_b)
+               + math.cos(dec_a)*math.cos(dec_b)*math.cos(dra))
+    rho_arcsec = math.degrees(math.acos(max(-1.0, min(1.0, cos_rho)))) * 3600.0
+    east = math.degrees(dra) * math.cos(dec_b) * 3.6e6
     north = (a["dec"] - b["dec"]) * 3.6e6
-    rho_arcsec = math.hypot(east, north) / 1000.0
     pa_deg = math.degrees(math.atan2(east, north)) % 360.0
 
     report = {
@@ -214,6 +219,7 @@ def main():
         },
         "relative_position_check": {
             "direction": "A relative to B",
+            "separation_method": "spherical great-circle distance",
             "position_angle_method": "local tangent plane at B: east = delta_RA*cos(dec_B), north = delta_Dec",
             "gaia_dr3_epoch": 2016.0,
             "gaia_catalogue_separation_arcsec": rho_arcsec,
