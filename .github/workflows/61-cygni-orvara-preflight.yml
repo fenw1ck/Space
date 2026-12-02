@@ -1,0 +1,62 @@
+name: 61 Cygni published-orbit preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/prepare_61cyg_orvara_inputs.py"
+      - "tools/validate_61cyg_orvara_preflight.py"
+      - "tools/analyze_61cyg_orvara_chain.py"
+      - "tests/test_61_cyg_orvara_prep.py"
+      - "data/61-cygni-relative-astrometry.json"
+      - "data/61-cygni-hgca.json"
+      - "data/61-cygni-rv-full.json"
+      - ".github/workflows/61-cygni-orvara-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Retrieve pinned ORVARA source and official HGCA FITS distribution
+        uses: actions/checkout@v4
+        with:
+          repository: t-brandt/orvara
+          ref: 764dae85c90c030431ebf5c722ce32e3729b28ba
+          path: .orvara-upstream
+      - name: Install preflight dependencies
+        run: |
+          python -m pip install pytest "astropy>=6,<8"
+          python -m pip install "htof @ git+https://github.com/gmbrandt/HTOF@1.2.1"
+          python -m pip install -e "./.orvara-upstream[test]"
+      - name: Stage official HGCA FITS input
+        run: cp .orvara-upstream/HGCA_vEDR3.fits HGCA_vEDR3.fits
+      - name: Run source-convention and geometry unit tests
+        run: python -m pytest -q tests/test_61_cyg_orvara_prep.py
+      - name: Prepare corrected ORVARA inputs
+        run: python tools/prepare_61cyg_orvara_inputs.py
+      - name: Run published-orbit geometry and likelihood-only validation
+        run: |
+          python tools/validate_61cyg_orvara_preflight.py \
+            --config build/orvara_61cyg/61cyg_B.ini \
+            --output-dir build/orvara_61cyg
+      - name: Upload deterministic preflight report and inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: 61-cygni-published-orbit-preflight
+          path: |
+            build/orvara_61cyg/published-orbit-preflight.json
+            build/orvara_61cyg/likelihood-validation.json
+            build/orvara_61cyg/manifest.json
+            build/orvara_61cyg/61cyg_B.ini
+            build/orvara_61cyg/relative_astrometry_A_relative_to_B.txt
+          if-no-files-found: error
+          retention-days: 90
