@@ -61,8 +61,10 @@ jobs:
           epoch_rv = report["sixty_one_cygni"]["epoch_matched_spectroscopy"]
           assert epoch_rv["status"] in ("external_epoch_spectroscopy_unavailable", "epoch_matched_spectroscopy_reviewed")
           if epoch_rv["status"] == "epoch_matched_spectroscopy_reviewed":
-              assert epoch_rv["same_instrument_epoch_pairs"]["matched_pairs_within_45_days"] > 0
-              assert epoch_rv["B_component_epoch_residual"]["plus_sign"]["rms"] < epoch_rv["B_component_epoch_residual"]["minus_sign"]["rms"]
+              assert epoch_rv["source_rows"]["61_Cyg_B"] > 0
+              assert epoch_rv["B_component_epoch_residual"]["sign_assessment"] == "add_RVZP_to_published_RVel"
+              assert epoch_rv["B_component_epoch_residual"]["plus_sign"]["rms_about_zero"] < epoch_rv["B_component_epoch_residual"]["minus_sign"]["rms_about_zero"]
+              assert abs(epoch_rv["gaia_mean_absolute_rv_crosscheck"]["B_mean_minus_orbit_prediction_m_s"]) < 50
           assert report["proxima_wide_orbit"]["assumptions"]["Alpha_Cen_AB_mass_solar"] == 1.988
           print("Validated C* applicability, Proxima curvature bound, 61 Cyg position/RV match, and fail-closed epoch-RV handling.")
           PY
