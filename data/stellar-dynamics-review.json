@@ -588,7 +588,7 @@
     "ten_star_sample_unchanged": true,
     "rectilinear_propagation_unchanged": true,
     "orbital_or_acceleration_corrections_applied": false,
-    "reason": "Proxima curvature is negligible at parsec scale. The 2025 61 Cyg projected position, component mass split, and Gaia differential RV are supported; the nominal RA relative-PM residual requires the full joint orbit posterior/covariance, and the 2014-2017 external RV table remains unavailable from VizieR. Epsilon/Tau residual causes remain unclassified."
+    "reason": "Proxima curvature is negligible at parsec scale. The 2025 61 Cyg position and epoch-matched B RV series are consistent with the Gaia DR3 source pair; the nominal RA relative-PM residual still requires the full joint orbit posterior/covariance and a bright-source-aware Gaia error model. Epsilon/Tau residual causes remain unclassified. No orbital or acceleration correction is applied."
   },
   "sources": [
     "https://doi.org/10.1002/asna.20230004",
