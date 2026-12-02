@@ -280,6 +280,7 @@ def relative_astrometry_nuisance_statistics(
     info = np.zeros((3, 3))
     rhs = np.zeros(3)
     quadratic = 0.0
+    logdet_covariance = 0.0
     for i in np.flatnonzero(keep):
         rho = corr[i]
         denom = 1.0 - rho*rho
@@ -292,9 +293,10 @@ def relative_astrometry_nuisance_statistics(
         info[0, 0] += m*m / (denom*se*se)
         rhs[0] += m*y / (denom*se*se) + rho*m*dpa/(denom*se*pe)
         quadratic += y*y/(denom*se*se) + dpa*dpa/(denom*pe*pe) - 2*rho*y*dpa/(denom*se*pe)
+        logdet_covariance += np.log(denom*se*se*pe*pe)
     return {
         "information": info, "rhs": rhs, "quadratic": float(quadratic),
-        "logdet_covariance": 0.0, "n_observations": int(2*np.count_nonzero(keep)),
+        "logdet_covariance": float(logdet_covariance), "n_observations": int(2*np.count_nonzero(keep)),
         "excluded_epoch_year": float(duplicate_epoch_year),
         "excluded_row_index": int(np.flatnonzero(duplicate)[0]),
         "retained_rows": int(np.count_nonzero(keep)),
@@ -310,9 +312,11 @@ def combine_nuisance_sufficient_statistics(*blocks):
     quadratic = logdet = 0.0
     n_observations = 0
     for block in blocks:
-        m = _spd(block["information"], "block information")
-        if m.shape != (3, 3):
-            raise ValueError("each information matrix must be 3x3")
+        m = np.asarray(block["information"], dtype=float)
+        if (m.shape != (3, 3) or not np.all(np.isfinite(m)) or
+                not np.allclose(m, m.T, atol=1e-12) or
+                np.linalg.eigvalsh(m).min() < -1e-10):
+            raise ValueError("each block information matrix must be finite, symmetric, and positive semidefinite")
         b = np.asarray(block["rhs"], dtype=float)
         if b.shape != (3,) or not np.all(np.isfinite(b)):
             raise ValueError("each rhs must be a finite length-3 vector")
