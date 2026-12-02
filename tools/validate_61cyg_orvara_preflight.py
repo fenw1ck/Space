@@ -307,6 +307,64 @@ def run_likelihood_only(config_path: Path, output_dir: Path) -> dict:
         data=data, nplanets=1, H1f=h1f, H2f=h2f, Gf=gf,
         priors=priors, njitters=njitters,
     )
+
+    # Decompose ORVARA's Gaia proper-motion chi-square into the primary B and
+    # resolved companion A terms. This makes the remaining bright-source PM
+    # tension visible instead of attributing it to a direction convention.
+    gaia_model = orbit.Model(data)
+    gaia_params = orbit.Params(theta, 0, 1, data.nInst, njitters)
+    orbit.calc_EA_RPP(data, gaia_params, gaia_model)
+    orbit.calc_RV(data, gaia_params, gaia_model)
+    orbit.calc_offsets(data, gaia_params, gaia_model, 0)
+    orbit.calc_PMs_no_epoch_astrometry(data, gaia_model)
+
+    def covariance_chi2(residual_arcsec_per_year, err_ra_mas, err_dec_mas, corr):
+        era, edec = float(err_ra_mas) * 1e-3, float(err_dec_mas) * 1e-3
+        cov = np.asarray([[era * era, corr * era * edec],
+                          [corr * era * edec, edec * edec]], dtype=float)
+        inv = np.linalg.inv(cov)
+        residual = np.asarray(residual_arcsec_per_year, dtype=float)
+        return float(residual @ inv @ residual)
+
+    primary_resid = np.asarray([
+        float(info.plx_best) * float(gaia_model.pmra_G) - float(data.pmra_G) + float(info.pmra_best),
+        float(info.plx_best) * float(gaia_model.pmdec_G) - float(data.pmdec_G) + float(info.pmdec_best),
+    ])
+    companion_resid = np.asarray([
+        float(info.plx_best) * float(gaia_model.pmra_G_B) - float(data.pmra_G_B) + float(info.pmra_best),
+        float(info.plx_best) * float(gaia_model.pmdec_G_B) - float(data.pmdec_G_B) + float(info.pmdec_best),
+    ])
+    companion_cfg = get_gaia_catalog_companion(config)
+    companion_chi2 = covariance_chi2(
+        companion_resid, companion_cfg["e_pmra"], companion_cfg["e_pmdec"],
+        companion_cfg["corr_pmra_pmdec"],
+    )
+    from astropy.io import fits
+    with fits.open(config.get("data_paths", "HGCAFile"), memmap=False) as hdus:
+        b_fit = hdus[1].data[hdus[1].data["hip_id"] == PRIMARY_HIP][0]
+        primary_chi2 = covariance_chi2(
+            primary_resid, float(b_fit["pmra_gaia_error"]),
+            float(b_fit["pmdec_gaia_error"]), float(b_fit["pmra_pmdec_gaia"]),
+        )
+    gaia_pm_report = {
+        "primary_B": {
+            "residual_east_mas_per_year": float(primary_resid[0] * 1000.0),
+            "residual_north_mas_per_year": float(primary_resid[1] * 1000.0),
+            "chi_square": primary_chi2,
+        },
+        "resolved_companion_A": {
+            "residual_east_mas_per_year": float(companion_resid[0] * 1000.0),
+            "residual_north_mas_per_year": float(companion_resid[1] * 1000.0),
+            "chi_square": companion_chi2,
+        },
+        "sum_of_component_pm_chi_square": primary_chi2 + companion_chi2,
+        "orvara_reported_gaia_chi_square": float(info.chisq_G),
+        "gaia_parameter_count": int(data.gaia_npar),
+        "note": "The A and B Gaia PM covariance is not available in HGCA; the two component terms are evaluated independently as ORVARA does.",
+    }
+    gaia_model.free()
+    gaia_params.free()
+
     plx_chi2 = ((float(data.plx) - float(info.plx_best)) / float(data.plx_err)) ** 2
     components = {
         "relative_astrometry_separation": float(info.chisq_sep),
@@ -325,6 +383,7 @@ def run_likelihood_only(config_path: Path, output_dir: Path) -> dict:
         "parameter_source": "Giovinazzi et al. 2025 Table 6 medians; not refitted",
         "rv_nuisance_policy": "Each instrument zero point is analytically profiled as in ORVARA; jitter is likelihood-profiled within configured bounds before evaluating ORVARA's likelihood components.",
         "rv_instruments": rv_by_instrument,
+        "gaia_proper_motion_component_diagnostics": gaia_pm_report,
         "best_fit_parallax_arcsec": float(info.plx_best),
         "likelihood_chi_square_components": components,
         "sum_of_reported_chi_square_components": float(sum(components.values())),
