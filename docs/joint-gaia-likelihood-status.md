@@ -38,7 +38,7 @@ The pinned ORVARA `calcL` relative-RV loop assigns `chisq_relRV` rather than acc
 
 ## Validation status
 
-<badge>26 focused tests passed</badge>
+**26 focused tests passed**
 
 GitHub Actions run [46821563249](https://github.com/fenw1ck/Space/actions/runs/46821563249) installed the pinned ORVARA Cython runtime and passed:
 `tests/test_joint_gaia_likelihood.py` and `tests/test_orvara_joint_runtime.py` — **26 passed**.
