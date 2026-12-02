@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,6 +54,24 @@ GAIA_URLS = [
 ]
 
 
+def parse_votable(payload: str) -> list[dict]:
+    root = ET.fromstring(payload)
+    fields = [el.attrib.get("name") for el in root.iter() if el.tag.endswith("FIELD")]
+    fields = [name for name in fields if name]
+    tabledata = next((el for el in root.iter() if el.tag.endswith("TABLEDATA")), None)
+    if tabledata is None:
+        raise ValueError("Gaia TAP VOTable did not contain TABLEDATA")
+    rows = []
+    for tr in tabledata:
+        if not tr.tag.endswith("TR"):
+            continue
+        cells = [td.text or "" for td in tr if td.tag.endswith("TD")]
+        if len(cells) != len(fields):
+            raise ValueError(f"VOTable row has {len(cells)} cells for {len(fields)} fields")
+        rows.append(dict(zip(fields, cells)))
+    return rows
+
+
 def query_gaia() -> tuple[list[dict], str, str]:
     ids = ",".join(str(v) for v in SOURCES.values())
     query = (
@@ -60,7 +79,7 @@ def query_gaia() -> tuple[list[dict], str, str]:
         " FROM gaiadr3.gaia_source WHERE source_id IN (" + ids + ")"
     )
     params = urllib.parse.urlencode({
-        "REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query,
+        "REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable", "MAXREC": "10", "QUERY": query,
     })
     errors = []
     for base in GAIA_URLS:
@@ -73,10 +92,13 @@ def query_gaia() -> tuple[list[dict], str, str]:
                 with urllib.request.urlopen(req, timeout=90) as response:
                     content_type = response.headers.get_content_type()
                     payload = response.read().decode("utf-8-sig")
-                if content_type not in ("text/csv", "application/csv", "text/plain") or payload.lstrip().startswith("<"):
-                    raise ValueError(f"Unexpected Gaia TAP response ({content_type}); response begins: {payload[:1200]}")
-                csv.field_size_limit(sys.maxsize)
-                rows = list(csv.DictReader(io.StringIO(payload)))
+                if payload.lstrip().startswith("<"):
+                    rows = parse_votable(payload)
+                else:
+                    csv.field_size_limit(sys.maxsize)
+                    rows = list(csv.DictReader(io.StringIO(payload)))
+                if not rows or "source_id" not in rows[0]:
+                    raise ValueError(f"Gaia TAP response ({content_type}) did not contain source_id rows; begins: {payload[:1200]}")
                 if not rows or "source_id" not in rows[0]:
                     raise ValueError("Gaia TAP response did not contain a CSV source_id column")
                 return rows, base, query
