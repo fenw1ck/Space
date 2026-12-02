@@ -97,7 +97,11 @@ def main() -> None:
 
         covariance_columns = [
             name for name in names
-            if any(token in name.lower() for token in ("cov", "corr", "rho"))
+            if any(token in name.lower() for token in ("cov", "corr", "rho", "pmra_pmdec"))
+        ]
+        cross_source_covariance_fields = [
+            name for name in names
+            if any(token in name.lower() for token in ("cross_source", "between_source", "ab_cov"))
         ]
         error_columns = [name for name in names if "error" in name.lower() or name.lower().startswith("e_")]
         report = {
@@ -119,10 +123,16 @@ def main() -> None:
             "covariance_or_correlation_columns": covariance_columns,
             "uncertainty_columns": error_columns,
             "covariance_assessment": {
-                "covariance_named_columns_present": bool(covariance_columns),
+                "within_source_ra_dec_correlation_columns_present": bool(covariance_columns),
+                "within_source_ra_dec_correlation_columns": covariance_columns,
+                "cross_source_covariance_fields_present": bool(cross_source_covariance_fields),
+                "cross_source_covariance_fields": cross_source_covariance_fields,
+                "orbit_gaia_cross_covariance_available": False,
                 "interpretation": (
-                    "Column names and exact source rows are preserved for review. "
-                    "Do not infer cross-source or orbit/Gaia covariance from marginal errors."
+                    "The three pmra_pmdec_* fields are within-source RA/Dec proper-motion "
+                    "correlation coefficients for Gaia, Hipparcos-Gaia, and Hipparcos. "
+                    "They are not cross-source A/B covariance or orbit/Gaia posterior covariance. "
+                    "Do not infer those missing terms from marginal errors."
                 ),
             },
             "orvara_compatibility_fields_present": {
