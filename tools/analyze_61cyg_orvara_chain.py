@@ -202,6 +202,24 @@ def main(chain_path: Path | None = None):
         else:
             posterior[key] = quantile_summary(vals)
 
+    # Independently recompute the published Table 6 orbit at J2016.0 as a
+    # geometry/convention check before comparing the posterior predictions.
+    pub_e = PUBLISHED["eccentricity"][0]
+    pub_omega = math.radians(PUBLISHED["argument_periastron_deg"][0])
+    published_params = (
+        PUBLISHED["mass_B_msun"][0],
+        PUBLISHED["mass_A_msun"][0],
+        PUBLISHED["semimajor_axis_au"][0],
+        math.sqrt(pub_e)*math.sin(pub_omega),
+        math.sqrt(pub_e)*math.cos(pub_omega),
+        math.radians(PUBLISHED["inclination_deg"][0]),
+        math.radians(PUBLISHED["ascending_node_deg"][0]),
+        math.radians(PUBLISHED["mean_longitude_deg"][0]),
+    )
+    pub_sep_2016, pub_pa_2016 = relative_position(
+        published_params, GAIA_J2016_JD, 286.006
+    )
+
     # Posterior predictive relative position at J2016.0.
     take = np.linspace(0, sample_count-1, min(5000, sample_count), dtype=int)
     p_samples = [samples[k][take] for k in ("mpri","msec0","sau0","esino0","ecoso0","inc0","asc0","lam0")]
@@ -219,9 +237,13 @@ def main(chain_path: Path | None = None):
             "median": circular_summary_deg(pred_pa, 152.5697)[1],
             "q84": circular_summary_deg(pred_pa, 152.5697)[2],
         },
-        "published_2025_model_reference": {
-            "separation_arcsec": 31.59378,
-            "position_angle_deg": 152.5697,
+        "published_2025_model_recomputed_from_table6": {
+            "separation_arcsec": float(pub_sep_2016),
+            "position_angle_deg": float(pub_pa_2016),
+            "reference_values_from_existing_review": {
+                "separation_arcsec": 31.59378,
+                "position_angle_deg": 152.5697,
+            },
         },
     }
 
