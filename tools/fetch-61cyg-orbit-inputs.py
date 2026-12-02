@@ -317,9 +317,9 @@ def main() -> None:
     _preserve_retrieval_time_if_payload_unchanged(RELATIVE_OUTPUT, relative)
     _preserve_retrieval_time_if_payload_unchanged(RV_OUTPUT, rv)
     _preserve_retrieval_time_if_payload_unchanged(HGCA_OUTPUT, hgca)
-    RELATIVE_OUTPUT.write_text(json.dumps(relative, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
-    RV_OUTPUT.write_text(json.dumps(rv, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
-    HGCA_OUTPUT.write_text(json.dumps(hgca, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    RELATIVE_OUTPUT.write_text(json.dumps(relative, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    RV_OUTPUT.write_text(json.dumps(rv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    HGCA_OUTPUT.write_text(json.dumps(hgca, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         "61 Cyg inputs acquired: "
         f"{relative['rows_selected_for_61_cygni']} relative-astrometry rows; "
