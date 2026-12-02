@@ -402,13 +402,15 @@
         "61_Cyg_A": 0,
         "61_Cyg_B": 0
       },
-      "matched_same_instrument_pairs_within_45_days": 0,
       "status": "external_epoch_spectroscopy_unavailable",
       "retrieval_errors": [
-        "https://vizier.idia.ac.za/viz-bin/asu-tsv: response did not contain the requested table",
-        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv: response did not contain the requested table"
+        "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:29:59 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:30:00 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
+        "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
+        "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
+        "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found"
       ],
-      "caution": "The VizieR catalogue metadata and orbital solution were available, but the time-series table could not be retrieved from the public mirrors during this run. The independent Gaia A/B differential RV remains available."
+      "caution": "The 2025 catalogue and its Table 3 schema are confirmed, but the table data could not be retrieved from the public mirrors during this run. The 61 Cyg B Gaia mean and the A/B differential RV check remain the only current epoch-averaged comparison."
     },
     "gaia_epoch_rv": {
       "table": "gaiadr3.vari_epoch_radial_velocity",

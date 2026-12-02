@@ -1,9 +1,10 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
   "cds_catalogue": "J/AJ/170/52/table3",
   "source": "https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
   "readme": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
+  "table_description": "Table 3, relative radial-velocity measurements; Star field is an 8-character target label.",
   "epoch_window_jd": [
     2456860.0,
     2457900.0
@@ -13,23 +14,34 @@
     "2017-05-28"
   ],
   "query_status": "unavailable",
-  "mirror_used": null,
+  "source_used": null,
   "mirror_errors": [
-    "https://vizier.idia.ac.za/viz-bin/asu-tsv: response did not contain the requested table",
-    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv: response did not contain the requested table"
+    "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:29:59 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
+    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:30:00 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
+    "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
+    "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
+    "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found"
   ],
   "rows_by_star": {
     "61 Cyg A": [],
     "61 Cyg B": []
   },
-  "instrument_zero_point_handling": {
-    "rule": "The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A as well. For near-contemporaneous same-instrument B-A differences, the common offset cancels.",
+  "published_instrument_zero_points_m_s": {
+    "NEID": 752.93,
+    "HIRES-post": 712.32,
+    "APF": 729.62,
+    "Hamilton": 666.86
+  },
+  "zero_point_handling": {
+    "rule": "The publication gives maximum-likelihood instrument RV zero points in Table 6 and says relative RVel values can be recovered using those offsets. Raw values and offsets are preserved separately; no sign convention or absolute correction is applied in this ingestion step.",
     "source": "https://doi.org/10.3847/1538-3881/add922",
-    "raw_values_preserved": true
+    "raw_values_preserved": true,
+    "offsets_applied": false
   },
   "notes": [
-    "Table 3 velocities are quoted as published; some source datasets are absolute/heliocentric and some are relative.",
-    "Do not compare individual raw velocities with Gaia's absolute RV without systemic and instrument zero-points.",
-    "Only near-contemporaneous same-instrument B-A pairs are used for the differential check."
+    "The published Table 3 includes relative and absolute/heliocentric values from different original instruments; they must not be pooled without instrument-specific zero-point treatment.",
+    "The Gaia-epoch subset is retained with its individual Julian dates, uncertainties, and instrument labels.",
+    "The table is not assumed to contain a complete contemporaneous A/B pair; 61 Cyg B is the fitted RV target in the paper's Table 3 summary.",
+    "The published marginal orbit intervals are not a joint posterior covariance, so no formal orbit-parameter uncertainty is assigned to per-epoch residuals here."
   ]
 }
