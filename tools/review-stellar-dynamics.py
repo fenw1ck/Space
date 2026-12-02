@@ -412,8 +412,12 @@ def main():
             "gaia_mean_relative_rv_check":{
                 "A_mean_rv_km_s":float(a["radial_velocity"]),
                 "A_mean_rv_error_km_s":float(a["radial_velocity_error"]),
+                "A_rv_nb_transits":a.get("rv_nb_transits"),
+                "A_rv_time_duration_days":a.get("rv_time_duration"),
                 "B_mean_rv_km_s":float(b["radial_velocity"]),
                 "B_mean_rv_error_km_s":float(b["radial_velocity_error"]),
+                "B_rv_nb_transits":b.get("rv_nb_transits"),
+                "B_rv_time_duration_days":b.get("rv_time_duration"),
                 "observed_delta_rv_B_minus_A_km_s":float(b["radial_velocity"])-float(a["radial_velocity"]),
                 "combined_formal_error_km_s":math.hypot(float(a["radial_velocity_error"]),float(b["radial_velocity_error"])),
                 "orbit_prediction_at_J2016_km_s":orbit_relative_rv_km_s(2016.0),
