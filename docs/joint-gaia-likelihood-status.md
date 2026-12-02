@@ -72,9 +72,9 @@ Durable archive: [release 61-cygni-joint-likelihood-K0-46823696838](https://gith
 
 **Local-solution interpretation:** the original 12-start run still does not establish a unique global optimum. Starts 0, 5, 9, and 10 form the closest low-objective group, but their objective differences range from 0 to 121.529 and their primary-mass and eccentricity estimates remain spread. Start 1 is an extreme upper-bound solution; starts 2 and 8 hit the ascending-node lower bound. The optimizer success flag is not treated as proof of global convergence.
 
-**Run status:** the baseline-plus-covariance-sensitivity workflow is [46830623080](https://github.com/fenw1ck/Space/actions/runs/46830623080). At this documentation update, the deterministic K=0 optimizer step is still running; neither the refreshed diagnostic report nor the 1.37 refit has been archived yet. No sampler has been invoked, and the ten-star propagation and published orbit remain unchanged.
+**Run status:** workflow [46830623080](https://github.com/fenw1ck/Space/actions/runs/46830623080) completed both the formal-covariance and 1.37 companion-A covariance 12-start optimizations. The two reports and provenance are archived in the Actions artifact and durable release. No sampler has been invoked, and the ten-star propagation and published orbit remain unchanged.
 
-**Next step:** let workflow 46830623080 finish, inspect the per-observable Gaia and relative-astrometry residual reports, compare the formal-covariance and 1.37-inflated optimized solutions, then archive the validated reports and update this handoff. Keep MCMC paused until the covariance and local-basin results are assessed.
+**Next step:** resolve the remaining scientific inputs that limit the likelihood—especially unavailable cross-source A/B Gaia covariance, the source-derived relative-astrometry rho/PA correlation, and epoch uncertainty—then reassess the local basins with those terms represented. Keep MCMC paused until the residual structure and basin stability are defensible.
 
 
 ## Completed 61 Cygni covariance-sensitivity optimizer (2026-12-02)
