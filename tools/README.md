@@ -117,7 +117,7 @@ Acquire the published relative-astrometry table and the two exact Hipparcos-Gaia
 python tools/fetch-61cyg-orbit-inputs.py
 ```
 
-The adapter preserves the complete VizieR row columns, source row identifiers, retrieval URLs, retrieval time, and exact HIP-to-Gaia identity checks. It does not infer a separation/position-angle correlation or claim that the VizieR HGCA table extract is the official FITS input expected by `orvara`. The orbit fit remains blocked until the official HGCA FITS product, complete RV and relative-astrometry likelihood inputs, and covariance assumptions are verified.
+The adapter preserves the complete VizieR row columns, source row identifiers or retrieval row indices, retrieval URLs, retrieval time, and exact HIP-to-Gaia identity checks. It retrieves the full Table 3 RV data for both components separately, assigning stable instrument IDs while leaving published zero-point offsets unapplied. It does not infer a separation/position-angle correlation or claim that the VizieR HGCA table extract is the official FITS input expected by `orvara`. The orbit fit remains blocked until the official HGCA FITS product, all required RV and relative-astrometry inputs, and covariance assumptions are verified.
 
 Sources:
 - Giovinazzi et al. 2025, CDS J/AJ/170/52: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52
