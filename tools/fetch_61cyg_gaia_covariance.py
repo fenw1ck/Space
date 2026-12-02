@@ -92,15 +92,18 @@ def query_gaia() -> tuple[list[dict], str, str]:
                 with urllib.request.urlopen(req, timeout=90) as response:
                     content_type = response.headers.get_content_type()
                     payload = response.read().decode("utf-8-sig")
-                if payload.lstrip().startswith("<"):
+                stripped = payload.lstrip()
+                if content_type in ("application/xml", "text/xml") or stripped.startswith("<?xml"):
                     rows = parse_votable(payload)
+                elif stripped.startswith("<"):
+                    raise ValueError(f"Non-VOTable HTML response from {base}: {payload[:1200]}")
                 else:
                     csv.field_size_limit(sys.maxsize)
                     rows = list(csv.DictReader(io.StringIO(payload)))
                 if not rows or "source_id" not in rows[0]:
                     raise ValueError(f"Gaia TAP response ({content_type}) did not contain source_id rows; begins: {payload[:1200]}")
                 return rows, base, query
-            except (OSError, urllib.error.URLError, ValueError) as exc:
+            except (OSError, urllib.error.URLError, ValueError, ET.ParseError) as exc:
                 errors.append(f"{base} attempt {attempt + 1}: {type(exc).__name__}: {exc}")
                 time.sleep(3 * (attempt + 1))
     raise RuntimeError("All Gaia TAP endpoints failed: " + " | ".join(errors))
