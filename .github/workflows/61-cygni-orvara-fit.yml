@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 # Only one expensive orbit fit should run at a time. Newer input revisions
 # supersede an older run rather than launching another full MCMC job.
@@ -89,13 +89,38 @@ jobs:
           Path("build/orvara_61cyg/output/fit-run-report.json").write_text(json.dumps(report, indent=2) + "\n")
           print(json.dumps(report, indent=2))
           PY
+      - name: Build durable run archive and checksum manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json, tarfile
+          from pathlib import Path
+          root = Path('build/orvara_61cyg')
+          files = sorted(p for p in root.rglob('*') if p.is_file()) + [Path('HGCA_vEDR3.fits')]
+          manifest = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          checksum_path = root / 'archive-checksums.json'
+          checksum_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+          archive = Path('61-cygni-orvara-fit-bundle.tar.gz')
+          with tarfile.open(archive, 'w:gz') as tar:
+              for path in files:
+                  tar.add(path, arcname=str(path))
+              tar.add(checksum_path, arcname=str(checksum_path))
+          print(f'Created {archive} ({archive.stat().st_size} bytes)')
+          PY
       - name: Upload complete reproducibility bundle
         uses: actions/upload-artifact@v4
         with:
           name: 61-cygni-orvara-first-pass
           path: |
             build/orvara_61cyg/
-            build/orvara_61cyg/output/
             HGCA_vEDR3.fits
+            61-cygni-orvara-fit-bundle.tar.gz
           if-no-files-found: error
           retention-days: 90
+      - name: Archive complete fit bundle in a run-specific GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: orvara-61cygni-fit-${{ github.run_id }}
+          name: 61 Cygni ORVARA fit run ${{ github.run_id }}
+          prerelease: true
+          files: 61-cygni-orvara-fit-bundle.tar.gz
+          fail_on_unmatched_files: true
