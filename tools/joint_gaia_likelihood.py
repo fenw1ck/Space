@@ -361,3 +361,128 @@ def marginalize_nuisance_sufficient_statistics(statistics):
         "chi_square": chi2, "logdet_nuisance_information": float(logdet_information),
         "degrees_of_freedom": dof,
     }
+
+
+def build_joint_gaia_observables_from_audit(source_a, source_b, standardized_cross_source=None):
+    """Create the eight Gaia observables and covariance from two audit records.
+
+    Positions are A-minus-B in the local tangent plane at B. Values and
+    covariance use mas and mas/year. The input covariance_5x5 arrays must
+    follow (ra*, dec, parallax, pmra, pmdec).
+    """
+    required = ("ra", "dec", "parallax", "pmra", "pmdec", "covariance_5x5")
+    for label, source in (("source_a", source_a), ("source_b", source_b)):
+        if any(key not in source for key in required):
+            raise ValueError(f"{label} is missing a required Gaia audit field")
+    dec_b = np.deg2rad(float(source_b["dec"]))
+    dra_deg = (float(source_a["ra"]) - float(source_b["ra"]) + 180.0) % 360.0 - 180.0
+    east_mas = dra_deg * np.cos(dec_b) * 3.6e6
+    north_mas = (float(source_a["dec"]) - float(source_b["dec"])) * 3.6e6
+    observed = np.asarray([
+        east_mas, north_mas,
+        source_a["parallax"], source_b["parallax"],
+        source_a["pmra"], source_a["pmdec"],
+        source_b["pmra"], source_b["pmdec"],
+    ], dtype=float)
+    source_cov = build_joint_source_covariance(
+        source_a["covariance_5x5"], source_b["covariance_5x5"],
+        standardized_cross_source,
+    )
+    return observed, transform_joint_covariance(source_cov)
+
+
+def extract_orvara_joint_model_coefficients(model):
+    """Read the required orbital coefficients through ORVARA's public API.
+
+    The pinned ORVARA model exposes relative separation/PA accessors and
+    public mission-averaged PM attributes. ORVARA defines PA from north
+    through east, so east=sep*sin(PA), north=sep*cos(PA).
+    """
+    sep = np.asarray(model.return_relsep(), dtype=float)
+    pa = np.asarray(model.return_PAs(), dtype=float)
+    if sep.ndim != 1 or pa.shape != sep.shape or not np.all(np.isfinite(sep)) or not np.all(np.isfinite(pa)):
+        raise ValueError("ORVARA relative separation and PA arrays are invalid")
+    if np.any(sep <= 0):
+        raise ValueError("ORVARA relative separations must be positive")
+    values = np.asarray([
+        float(model.pmra_G_B), float(model.pmdec_G_B),
+        float(model.pmra_G), float(model.pmdec_G),
+        float(model.pmra_H), float(model.pmdec_H),
+        float(model.pmra_HG), float(model.pmdec_HG),
+    ])
+    if not np.all(np.isfinite(values)):
+        raise ValueError("ORVARA public proper-motion predictions are nonfinite")
+    return {
+        "relative_east_au": sep * np.sin(pa),
+        "relative_north_au": sep * np.cos(pa),
+        "gaia_pm_a_au_per_year": values[:2],
+        "gaia_pm_b_au_per_year": values[2:4],
+        "hip_pm_au_per_year": values[4:6],
+        "hg_pm_au_per_year": values[6:8],
+    }
+
+
+def proper_motion_nuisance_statistics(observed_mas_per_year, orbital_au_per_year,
+                                      covariance_mas2_per_year2):
+    """Sufficient statistics for one two-coordinate PM block.
+
+    Inputs are in mas/year and mas^2/year^2. The shared nuisance parameters
+    are parallax in mas and barycentric PMRA/PMDec in mas/year.
+    """
+    observed = np.asarray(observed_mas_per_year, dtype=float)
+    orbital = np.asarray(orbital_au_per_year, dtype=float)
+    covariance = _spd(covariance_mas2_per_year2, "proper-motion covariance")
+    if observed.shape != (2,) or orbital.shape != (2,) or covariance.shape != (2, 2):
+        raise ValueError("proper-motion block must contain two coordinates")
+    design = np.array([[orbital[0], 1., 0.], [orbital[1], 0., 1.]])
+    return gaussian_nuisance_sufficient_statistics(observed, design, covariance)
+
+
+def assemble_orvara_joint_astrometric_statistics(
+    gaia_observed, gaia_covariance, model_coefficients,
+    hip_observed_mas_per_year, hip_covariance_mas2_per_year2,
+    hg_observed_mas_per_year, hg_covariance_mas2_per_year2,
+    relative_astrometry,
+):
+    """Assemble Gaia, Hipparcos, HGCA, and relative-astrometry blocks once.
+
+    Gaia observations/covariance use mas and mas/year. Hipparcos and HGCA
+    PM inputs must be converted to mas/year before calling. Relative
+    astrometry retains its native arcsec/radian input units; its model
+    separation coefficient is divided by 1000 so the common parallax
+    nuisance remains in mas. The duplicate J2016.0 row is excluded by the
+    relative-astrometry helper. RV and relative-RV likelihoods are deliberately
+    outside this function because they do not share the astrometric nuisance.
+    """
+    gaia_design = build_orbit_nuisance_design(
+        model_coefficients["relative_east_au"],
+        model_coefficients["relative_north_au"],
+        *model_coefficients["gaia_pm_a_au_per_year"],
+        *model_coefficients["gaia_pm_b_au_per_year"],
+    )
+    gaia = gaussian_nuisance_sufficient_statistics(
+        gaia_observed, gaia_design, gaia_covariance
+    )
+    hip = proper_motion_nuisance_statistics(
+        hip_observed_mas_per_year,
+        model_coefficients["hip_pm_au_per_year"],
+        hip_covariance_mas2_per_year2,
+    )
+    hg = proper_motion_nuisance_statistics(
+        hg_observed_mas_per_year,
+        model_coefficients["hg_pm_au_per_year"],
+        hg_covariance_mas2_per_year2,
+    )
+    relative = relative_astrometry_nuisance_statistics(
+        **{
+            **relative_astrometry,
+            "model_separation_au": np.asarray(relative_astrometry["model_separation_au"], dtype=float) / 1000.0,
+        }
+    )
+    combined = combine_nuisance_sufficient_statistics(gaia, hip, hg, relative)
+    return {
+        "blocks": {"gaia_joint": gaia, "hipparcos_pm": hip,
+                   "hgca_pm": hg, "relative_astrometry": relative},
+        "combined": combined,
+        "marginalized": marginalize_nuisance_sufficient_statistics(combined),
+    }
