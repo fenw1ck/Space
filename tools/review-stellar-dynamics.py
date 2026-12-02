@@ -294,6 +294,29 @@ def orbit_relative_rv_km_s(year: float) -> float:
     return -vlos_b_minus_a*4.7404704635
 
 
+def orbit_component_rv_km_s(year: float, component: str) -> float:
+    # Table 6 q=M_A/M_B=1.077; positive velocities are receding.
+    relative = orbit_relative_rv_km_s(year)
+    q = 1.077
+    if component == "B":
+        return q/(1+q)*relative
+    if component == "A":
+        return -1/(1+q)*relative
+    raise ValueError(f"Unknown 61 Cyg component: {component}")
+
+
+def _weighted_summary(values: list[float], errors: list[float]) -> dict[str, float | None]:
+    if not values:
+        return {"weighted_mean":None,"formal_error":None,"rms":None}
+    weights=[1/max(error**2,1e-12) for error in errors]
+    mean=sum(w*v for w,v in zip(weights,values))/sum(weights)
+    return {
+        "weighted_mean":mean,
+        "formal_error":math.sqrt(1/sum(weights)),
+        "rms":math.sqrt(sum((v-mean)**2 for v in values)/len(values)),
+    }
+
+
 def epoch_spectroscopy_review() -> dict[str, Any]:
     path=ROOT/"data"/"61-cygni-rv-epoch.json"
     if not path.exists():
@@ -308,35 +331,126 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
             "source_rows":{"61_Cyg_A":len(a_rows),"61_Cyg_B":len(b_rows)},
             "status":"external_epoch_spectroscopy_unavailable",
             "retrieval_errors":data.get("mirror_errors",[]),
-            "caution":"The 2025 catalogue and its Table 3 schema are confirmed, but the table data could not be retrieved from the public mirrors during this run. The 61 Cyg B Gaia mean and the A/B differential RV check remain the only current epoch-averaged comparison.",
+            "caution":"The 2025 catalogue table could not be retrieved or did not contain the target B rows. No epoch-matched RV residual is reported.",
         }
-    by_instrument={}
-    predicted=[]
-    for row in sorted(b_rows,key=lambda r:r["jd"]):
-        year=2000.0+(float(row["jd"])-2451545.0)/365.25
-        relative=orbit_relative_rv_km_s(year)
-        q=1.077  # M_A/M_B, Table 6 posterior median
-        b_orbital=relative*q/(1+q)
-        instrument=row["instrument"]
-        by_instrument.setdefault(instrument,[]).append(row)
-        predicted.append({
-            "jd":float(row["jd"]),"year":year,"instrument":instrument,
-            "published_rv_m_s":float(row["rv_m_s_as_published"]),
-            "published_formal_error_m_s":float(row["rv_error_m_s"]),
-            "predicted_B_orbital_rv_relative_to_barycenter_km_s":b_orbital,
+
+    # Match A and B measurements from the same instrument. The 2025 paper
+    # adopts B's RV zero-points for A, so these common offsets cancel.
+    used_a=set()
+    pairs=[]
+    for b in sorted(b_rows,key=lambda r:r["jd"]):
+        candidates=[
+            (abs(float(a["jd"])-float(b["jd"])),i,a)
+            for i,a in enumerate(a_rows)
+            if i not in used_a and a["instrument"]==b["instrument"]
+            and abs(float(a["jd"])-float(b["jd"]))<=45.0
+        ]
+        if not candidates:
+            continue
+        delta_days,index,a=min(candidates,key=lambda item:item[0])
+        used_a.add(index)
+        midpoint=(float(a["jd"])+float(b["jd"]))/2
+        year=2000.0+(midpoint-2451545.0)/365.25
+        observed=(float(b["rv_m_s_as_published"])-float(a["rv_m_s_as_published"]))/1000
+        error=math.hypot(float(a["rv_error_m_s"]),float(b["rv_error_m_s"]))/1000
+        predicted=orbit_relative_rv_km_s(year)
+        pairs.append({
+            "instrument":b["instrument"],"jd_midpoint":midpoint,
+            "year_midpoint":year,"pair_separation_days":delta_days,
+            "observed_delta_rv_B_minus_A_km_s":observed,
+            "formal_error_km_s":error,
+            "predicted_delta_rv_B_minus_A_km_s":predicted,
+            "residual_observed_minus_model_km_s":observed-predicted,
         })
+
+    pair_values=[p["observed_delta_rv_B_minus_A_km_s"]-p["predicted_delta_rv_B_minus_A_km_s"] for p in pairs]
+    pair_errors=[p["formal_error_km_s"] for p in pairs]
+    pair_summary=_weighted_summary(pair_values,pair_errors)
+    pair_by_instrument={}
+    for instrument in sorted({p["instrument"] for p in pairs}):
+        subset=[p for p in pairs if p["instrument"]==instrument]
+        summary=_weighted_summary(
+            [p["residual_observed_minus_model_km_s"] for p in subset],
+            [p["formal_error_km_s"] for p in subset],
+        )
+        pair_by_instrument[instrument]={"matched_pairs":len(subset),**summary}
+
+    # The 61 Cyg B series is relative to its instrument reference. Test both
+    # signs of the published Table 6 RVZP against the component's barycentric
+    # orbital velocity. The A/B differential series above independently
+    # checks the orbit without relying on this sign convention.
+    offsets=data.get("published_instrument_zero_points_m_s",{})
+    b_sign_rows=[]
+    for row in b_rows:
+        year=2000.0+(float(row["jd"])-2451545.0)/365.25
+        instrument=row["instrument"]
+        offset=offsets.get(instrument)
+        if offset is None:
+            continue
+        observed=float(row["rv_m_s_as_published"])
+        error=float(row["rv_error_m_s"])
+        predicted=1000*orbit_component_rv_km_s(year,"B")
+        b_sign_rows.append({
+            "instrument":instrument,"year":year,"jd":float(row["jd"]),
+            "plus_residual_m_s":observed+float(offset)-predicted,
+            "minus_residual_m_s":observed-float(offset)-predicted,
+            "formal_error_m_s":error,
+        })
+    plus_summary=_weighted_summary(
+        [r["plus_residual_m_s"] for r in b_sign_rows],
+        [r["formal_error_m_s"] for r in b_sign_rows],
+    )
+    minus_summary=_weighted_summary(
+        [r["minus_residual_m_s"] for r in b_sign_rows],
+        [r["formal_error_m_s"] for r in b_sign_rows],
+    )
+    plus_rms=plus_summary["rms"]
+    minus_rms=minus_summary["rms"]
+    if plus_rms is not None and minus_rms is not None:
+        sign_ratio=plus_rms/minus_rms if minus_rms else 0.0
+        sign_assessment="add_RVZP_to_published_RVel" if plus_rms<minus_rms else "subtract_RVZP_from_published_RVel"
+    else:
+        sign_ratio=None
+        sign_assessment="not_assessed_missing_instrument_zero_points"
+    by_instrument={}
+    for instrument in sorted({r["instrument"] for r in b_sign_rows}):
+        subset=[r for r in b_sign_rows if r["instrument"]==instrument]
+        by_instrument[instrument]={
+            "rows":len(subset),
+            "plus_sign":_weighted_summary([r["plus_residual_m_s"] for r in subset],[r["formal_error_m_s"] for r in subset]),
+            "minus_sign":_weighted_summary([r["minus_residual_m_s"] for r in subset],[r["formal_error_m_s"] for r in subset]),
+        }
+
     return {
         "source":data.get("source"),"source_used":data.get("source_used"),
         "catalogue":data.get("catalogue"),"epoch_window_jd":data.get("epoch_window_jd"),
         "source_rows":{"61_Cyg_A":len(a_rows),"61_Cyg_B":len(b_rows)},
-        "rows_by_instrument":{name:len(items) for name,items in by_instrument.items()},
+        "rows_by_instrument":{
+            name:sum(1 for row in b_rows if row["instrument"]==name)
+            for name in sorted({row["instrument"] for row in b_rows})
+        },
         "first_jd":min(float(r["jd"]) for r in b_rows),
         "last_jd":max(float(r["jd"]) for r in b_rows),
-        "published_instrument_zero_points_m_s":data.get("published_instrument_zero_points_m_s",{}),
-        "epoch_rows_with_orbit_predictions":predicted,
-        "absolute_residual_status":"not_computed_zero_point_sign_and_systemic_reference_not_yet_validated",
-        "status":"epoch_spectroscopy_available_calibration_pending",
-        "caution":"The time-tagged B measurements and model-predicted barycentric orbital component are now aligned by epoch. The table mixes relative and absolute/heliocentric source velocities; its instrument offsets are retained but not applied until the sign convention and absolute systemic reference are verified. Do not report a residual from raw values alone.",
+        "same_instrument_epoch_pairs":{
+            "matched_pairs_within_45_days":len(pairs),
+            "weighted_mean_residual_km_s":pair_summary["weighted_mean"],
+            "formal_error_km_s":pair_summary["formal_error"],
+            "rms_residual_km_s":pair_summary["rms"],
+            "per_instrument":pair_by_instrument,
+            "pair_details":pairs,
+            "zero_point_cancellation":"The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A; common same-instrument offsets cancel in the paired B-A measurements.",
+        },
+        "B_component_epoch_residual":{
+            "published_instrument_zero_points_m_s":offsets,
+            "sign_assessment":sign_assessment,
+            "plus_sign":plus_summary,
+            "minus_sign":minus_summary,
+            "plus_to_minus_rms_ratio":sign_ratio,
+            "per_instrument":by_instrument,
+            "note":"The sign with the smaller residual is an empirical reconstruction of the Table 6 zero-point convention. These RVs contributed to the published orbital fit, so this is a reproducibility check, not independent validation. The full joint orbital posterior is unavailable and is not included in residual significance.",
+        },
+        "status":"epoch_matched_spectroscopy_reviewed",
+        "caution":"The same-instrument A/B differential RV is the strongest epoch-matched check because the common zero point cancels. B-only residuals depend on the Table 6 zero-point convention and are reported with both sign hypotheses. Formal residuals omit orbit-parameter covariance.",
     }
 
 
