@@ -107,12 +107,28 @@ def _is_61_cyg_label(value: str) -> bool:
     return compact.startswith("61cyg")
 
 
+def _preserve_retrieval_time_if_payload_unchanged(path: Path, report: dict) -> None:
+    """Keep commits deterministic when a catalogue query returns identical data."""
+    if not path.exists():
+        return
+    try:
+        previous = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    old_payload = dict(previous)
+    new_payload = dict(report)
+    old_payload.pop("retrieved_utc", None)
+    new_payload.pop("retrieved_utc", None)
+    if old_payload == new_payload:
+        report["retrieved_utc"] = previous.get("retrieved_utc", report["retrieved_utc"])
+
+
 def acquire_relative_astrometry() -> dict:
     rows, source_url, mirror_errors = _query(
         RELATIVE_CATALOGUE, RELATIVE_REQUIRED
     )
     selected = []
-    for row in rows:
+    for row_index, row in enumerate(rows, start=1):
         label = row.get("Star", "")
         if not _is_61_cyg_label(label):
             continue
@@ -125,6 +141,7 @@ def acquire_relative_astrometry() -> dict:
             raise ValueError(f"Out-of-domain or non-positive relative-astrometry row: {row}")
         selected.append({
             "source_row_id": row.get("recno") or None,
+            "source_row_index": row_index,
             "target_label": label,
             "epoch_decimal_year": year,
             "separation_arcsec": rho,
@@ -297,9 +314,12 @@ def main() -> None:
     relative = acquire_relative_astrometry()
     rv = acquire_rv()
     hgca = acquire_hgca()
-    RELATIVE_OUTPUT.write_text(json.dumps(relative, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    RV_OUTPUT.write_text(json.dumps(rv, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    HGCA_OUTPUT.write_text(json.dumps(hgca, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    _preserve_retrieval_time_if_payload_unchanged(RELATIVE_OUTPUT, relative)
+    _preserve_retrieval_time_if_payload_unchanged(RV_OUTPUT, rv)
+    _preserve_retrieval_time_if_payload_unchanged(HGCA_OUTPUT, hgca)
+    RELATIVE_OUTPUT.write_text(json.dumps(relative, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    RV_OUTPUT.write_text(json.dumps(rv, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    HGCA_OUTPUT.write_text(json.dumps(hgca, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
     print(
         "61 Cyg inputs acquired: "
         f"{relative['rows_selected_for_61_cygni']} relative-astrometry rows; "
