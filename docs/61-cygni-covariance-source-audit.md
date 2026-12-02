@@ -104,3 +104,30 @@ The large negative correlation of the unstandardized residuals is not a defensib
 **Conclusion:** this pass does not establish a nonzero rho/PA error correlation. It also does not justify fixing the correlation to zero. Treat the result as a diagnostic only; the production covariance requires exact source-row reconciliation, a documented treatment of the Pulkovo annual means, and a block/bootstrap uncertainty assessment that respects the time-series structure. The 2025 orbit and current likelihood inputs are not changed by this calculation.
 
 The 2025 retained nightly series has 130 rows matched by epoch. The Pulkovo source table contains one additional nightly epoch, 2018.600, that is absent from the retained 2025 table; the exact rejection record should be recovered rather than assuming why it was removed.
+
+
+### Gaia EDR3 proper-motion covariance benchmark
+
+The Gaia DR3 documentation confirms that the archive supplies within-source covariance but not the required A/B source-pair covariance. A useful, explicitly non-source-specific benchmark is the empirical EDR3 proper-motion covariance function reported by Vasiliev et al. (2021, MNRAS 505, 5978):
+
+\`V_mu(theta) = 400/(1 + theta/0.3 deg) + 300 exp(-theta/12 deg)\`
+
+in \`(microarcsec/year)^2\`. At the measured A/B separation of 31.593207 arcsec (\`theta = 0.00877589 deg\`), this gives \`V_mu = 688.4 (microarcsec/year)^2\`, or a common-mode scale of \`0.02624 mas/year\`.
+
+Using that value as a diagonal cross-source covariance for each matching proper-motion component gives illustrative correlation coefficients of approximately 0.482 for pmRA and 0.467 for pmDec, based on the retrieved within-source standard errors. The corresponding relative proper-motion uncertainties would change from approximately 0.0610 to 0.0484 mas/year in pmRA and from 0.0612 to 0.0487 mas/year in pmDec.
+
+This is a sensitivity benchmark only, not a measured 61 Cygni covariance:
+
+- Vasiliev et al.'s cluster-based model is calibrated using Gaia EDR3 stars principally in the range 13 < G < 18. Both 61 Cygni components are much brighter (G approximately 4.77 and 5.45); the study finds lower spatial covariance for brighter samples, but does not calibrate the G < 6 regime.
+- The model concerns proper-motion covariance. It does not provide the complete cross-source position, parallax, or position/proper-motion covariance blocks required for a full joint A/B covariance.
+- Component A has a six-parameter Gaia solution (\`astrometric_params_solved = 95\`), while B has a five-parameter solution (\`astrometric_params_solved = 31\`). The cluster benchmark is not a matched calibration for this mixed solution pair.
+
+Use the zero-covariance baseline and scaled versions of this benchmark as sensitivity cases, with positive-semidefinite checks on the complete joint matrix. Do not insert the full benchmark as the measured covariance or change the optimizer baseline until the source/magnitude applicability has been assessed.
+
+### Epoch precision boundary
+
+For the Pulkovo 2014–2019 observations, the published decimal-year epoch is recorded to 0.001 year. This implies a numerical rounding half-width of 0.0005 year (0.1826 day); if rounding error is modelled as uniform, its standard uncertainty is 0.000289 year (0.1054 day). This is a quantization-only bound, not a reported physical observation-time uncertainty. The Gaia J2016.0 catalogue reference epoch is a defined reference epoch and should not receive an additional independent timing error. For all other historical observing programs, the original date precision and time convention must be recovered before assigning epoch uncertainty.
+
+Additional sources:
+- Vasiliev et al. (2021), *Gaia EDR3 view on galactic globular clusters*, MNRAS 505, 5978: https://doi.org/10.1093/mnras/stab1475
+- Gaia DR3 documentation, correlations in the Gaia data: https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu3ast/sec_cu3ast_quality/ssec_cu3ast_quality_corr.html
