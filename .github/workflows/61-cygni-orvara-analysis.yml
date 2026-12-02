@@ -7,7 +7,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   analyze:
@@ -43,3 +43,11 @@ jobs:
           path: build/orvara_61cyg/output/posterior-comparison.json
           if-no-files-found: error
           retention-days: 90
+      - name: Archive posterior comparison report in a run-specific GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: orvara-61cygni-analysis-${{ github.event.workflow_run.id }}
+          name: 61 Cygni ORVARA posterior analysis for fit run ${{ github.event.workflow_run.id }}
+          prerelease: true
+          files: build/orvara_61cyg/output/posterior-comparison.json
+          fail_on_unmatched_files: true
