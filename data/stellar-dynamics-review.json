@@ -67,7 +67,9 @@
         "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
         "source": "https://doi.org/10.1051/0004-6361/202039587"
       },
-      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains unexplained and is not a binary classification."
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+      "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
+      "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922"
     },
     "tau_ceti": {
       "source_id": "2452378776434477184",
@@ -131,7 +133,9 @@
         "note": "For G<=4 the published sigma-based criterion is explicitly not applicable; ratio is descriptive only.",
         "source": "https://doi.org/10.1051/0004-6361/202039587"
       },
-      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains unexplained and is not a binary classification."
+      "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+      "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
+      "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922"
     }
   },
   "sixty_one_cygni": {
@@ -422,8 +426,12 @@
     "gaia_mean_relative_rv_check": {
       "A_mean_rv_km_s": -65.97495,
       "A_mean_rv_error_km_s": 0.11701901,
+      "A_rv_nb_transits": "23",
+      "A_rv_time_duration_days": "918.7848",
       "B_mean_rv_km_s": -64.593544,
       "B_mean_rv_error_km_s": 0.118319444,
+      "B_rv_nb_transits": "28",
+      "B_rv_time_duration_days": "894.11554",
       "observed_delta_rv_B_minus_A_km_s": 1.3814060000000126,
       "combined_formal_error_km_s": 0.16641195729228486,
       "orbit_prediction_at_J2016_km_s": 1.3981748420705504,
@@ -502,7 +510,7 @@
     "ten_star_sample_unchanged": true,
     "rectilinear_propagation_unchanged": true,
     "orbital_or_acceleration_corrections_applied": false,
-    "reason": "Proxima curvature is negligible at parsec scale. The 2025 61 Cyg relative orbit and component masses are validated against Gaia; differential epoch spectroscopy is assessed separately. Full joint posterior covariance remains unavailable. Epsilon/Tau residual causes remain unclassified."
+    "reason": "Proxima curvature is negligible at parsec scale. The 2025 61 Cyg projected position, component mass split, and Gaia differential RV are supported; the nominal RA relative-PM residual requires the full joint orbit posterior/covariance, and the 2014-2017 external RV table remains unavailable from VizieR. Epsilon/Tau residual causes remain unclassified."
   },
   "sources": [
     "https://doi.org/10.1002/asna.20230004",
