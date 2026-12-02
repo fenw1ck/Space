@@ -201,7 +201,10 @@ If the annual means are represented as a linear aggregation \(m=A y\) of nightly
 \]
 Stacking both the nightly points and derived means as independent observations double-counts information and creates a singular or near-singular joint likelihood. The safe likelihood choice is to use the nightly observations only, or use annual means only, unless the exact aggregation operator and full covariance are carried through. The existing 2025 orbit data remain untouched.
 
-The source publishes separate marginal uncertainties for rho and theta, plus radial and tangential scatter fields, but no per-night rho/theta covariance. The approximately +0.07 standardized residual correlation is a property of residuals after a chosen trend fit; it is not by itself a measurement-error covariance. Model mismatch, unmodelled instrument systematics, and correlated measurement errors can all contribute. Retain it as a diagnostic and test sensitivity separately; do not insert +0.07 as a measured covariance.
+The source publishes separate marginal uncertainties for rho and theta, plus radial and tangential scatter fields, but no per-night rho/theta covariance. The approximately +0.07 standardized residual correlation is a property of residuals after a chosen trend fit;
+
+The fitted residual correlation is small relative to its sampling uncertainty. For \(n=130\)–131 paired nightly residuals and \(r\simeq0.07\), the approximate Fisher-\(z\) 95% interval is **about -0.10 to +0.24**. This interval is only a rough diagnostic because the residuals are time-ordered and the fitted trend consumes degrees of freedom; serial correlation would widen it further. The present data therefore do not establish a non-zero rho/PA measurement-error correlation. The appropriate production status is **unknown**, with \(r=0\) and modest positive/negative alternatives retained as sensitivity cases rather than interpreting +0.07 as a measured value.
+ it is not by itself a measurement-error covariance. Model mismatch, unmodelled instrument systematics, and correlated measurement errors can all contribute. Retain it as a diagnostic and test sensitivity separately; do not insert +0.07 as a measured covariance.
 
 ### Epoch precision inventory
 
