@@ -82,3 +82,29 @@ inspected. The sampler remains disabled.
 Cross-source K scenarios remain sensitivity assumptions, not measured
 correlations. The published orbit must not be rejected from the nominal Gaia
 residual alone.
+
+
+## Verified ORVARA component convention (source-level; tests committed, not run)
+
+In the pinned `calc_offsets` implementation, `model.dRA_G` and
+`model.dDec_G` receive the primary's reflex orbit. For this fit the primary
+is 61 Cyg B (HIP 104217). When the resolved companion is enabled,
+`model.dRA_G_B` and `model.dDec_G_B` receive the companion's reflex orbit,
+61 Cyg A (HIP 104214), with the opposite sign and mass-ratio scaling
+`-mpri/msec` relative to the primary arrays. Thus the joint observable
+A-minus-B position is companion-A minus primary-B, not the reverse.
+
+For the 5/7-parameter no-epoch-astrometry path used by the current optimizer,
+the Gaia sample layout is RA indices 0,1,2 and Dec indices 3,4,5 at
+`(-T/2, 0, +T/2)`. Relative position is evaluated at the central sample
+(RA index 1; Dec index 4). Each component's Gaia mission-mean PM is its own
+endpoint difference divided by the full mission duration T. These predictions
+are orbital offsets in AU and AU/year; multiplying by the shared parallax in
+mas gives mas and mas/year. The new pure extraction helper encodes this
+layout and has synthetic sign/index/mass-ratio tests.
+
+This establishes the sign mapping from the pinned source code, but it does
+not establish a passing test run or validate runtime array contents from the
+installed ORVARA build. The Gaia-position/2016-relative-astrometry overlap
+remains excluded from the prospective joint position likelihood until the
+optimizer's data-ingestion path can explicitly omit that epoch.
