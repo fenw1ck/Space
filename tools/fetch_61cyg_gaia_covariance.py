@@ -129,15 +129,17 @@ def f(row: dict, key: str):
     if value in ("", None, "null", "NULL"):
         return None
     try:
+        if key == "source_id":
+            return int(value)
         v = float(value)
-        return int(v) if key in ("source_id", "astrometric_params_solved", "astrometric_n_good_obs_al") else v
+        return int(v) if key in ("astrometric_params_solved", "astrometric_n_good_obs_al") else v
     except ValueError:
         return value
 
 
 def main():
     rows, endpoint, query = query_gaia()
-    by_id = {int(float(row["source_id"])): row for row in rows}
+    by_id = {int(row["source_id"]): row for row in rows}
     if set(by_id) != set(SOURCES.values()):
         raise ValueError(f"Expected exactly Gaia sources {SOURCES}; received {sorted(by_id)}")
 
