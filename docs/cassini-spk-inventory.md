@@ -1,0 +1,83 @@
+# Cassini operational reconstructed SPK inventory and frame policy
+
+**Status:** archive-level inventory and precedence policy established; segment-level validation and numerical trajectory ingestion remain pending.
+
+## Source snapshot
+
+Primary archive volume: NAIF/PDS Cassini SPICE dataset CO-S/J/E/V-SPICE-6-V1.0, volume COSP_1000.
+
+- Archive overview: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/aareadme.htm
+- SPK-specific file naming and provenance guide: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/spkinfo.txt
+- SPK directory listing: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/spk/
+- Annual meta-kernel directory: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/extras/mk/
+- Meta-kernel precedence notes: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/extras/mk/mkinfo.txt
+- Frame kernel directory: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/fk/
+- Latest listed Cassini FK: https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/data/fk/cas_v44.tf
+
+The archive directory and kernel metadata were reviewed on 2026-12-02. The SPK documentation was published 2024-02-01. The PDS dataset record gives the mission coverage as 1997-10-15 through 2017-09-15.
+
+## Spacecraft SPK inventory
+
+The SPK directory contains three merged cruise products followed by the operational Cassini Navigation-team reconstructed SCPSE sequence.
+
+| Product family | Filename / nominal coverage | Interpretation |
+|---|---|---|
+| Launch merged cruise | `co_1997288_97318_launch_v1.bsp`, 1997-10-15 to 1997-11-14 | Merged solar-system and spacecraft states; spacecraft component attributed to Cassini NAV source `000331R_SK_LP0_V1P32` |
+| Interplanetary cruise merged | `co_1997319_99311_i_cru_v1.bsp`, 1997-11-15 to 1999-11-07 | Merged cruise states; spacecraft components cite Cassini NAV products |
+| Outer cruise merged | `co_1999312_01066_o_cru_v1.bsp`, 1999-11-08 to 2001-03-07 | Merged cruise states; documentation says the source spacecraft ephemeris is `010420R_SCPSE_EP1_JP83` |
+| Operational reconstructed SCPSE | Files named `[delivery date][version][R]_SCPSE_[start YYDOY]_[end YYDOY].bsp`; directory listing begins `041014R_SCPSE_01066_04199.bsp` and continues through `171214R_SCPSE_17224_17258.bsp` | Cassini NAV operational reconstructions; event-coded envelope 2001 day 066 through 2017 day 258 |
+
+The operational SCPSE listing contains many successive files with overlapping event boundaries. Representative intervals show the segmentation pattern: `041014R_SCPSE_01066_04199`, `041219R_SCPSE_04199_04247`, `041014R_SCPSE_01066_04199` (long initial coverage), and late-mission files `170720R_SCPSE_17061_17104`, `170811R_SCPSE_17104_17117`, `171017R_SCPSE_17117_17146`, `171024R_SCPSE_17146_17177`, `171031R_SCPSE_17177_17224`, and `171214R_SCPSE_17224_17258`. The YYDOY filename bounds are event identifiers/nominal coverage labels, not a substitute for the exact ET coverage in each SPK segment.
+
+The directory also contains other SPK families that must not be mistaken for the spacecraft trajectory:
+- `*AP_RE_*` are predicted outer-satellite ephemeris products (the P token is prediction); not the operational spacecraft reconstruction.
+- `*P_IRRE_*` / `*AP_IRRE_*` / related `IRRE` files are irregular-satellite ephemerides.
+- `180628RU_SCPSE_*` and `200128RU_SCPSE_*` are post-mission uniform reconstructions. They are alternatives, not the operational NAV baseline.
+
+### Naming exceptions and provenance distinctions
+
+The SPK guide explicitly records four reconstructed files with the version and type tokens swapped in their names:
+- `050105RB_SCPSE_04247_04336.bsp`
+- `050414RB_SCPSE_05034_05060.bsp`
+- `050513RB_SCPSE_05097_05114.bsp`
+- `061129RB_SCPSE_06292_06308.bsp`
+
+These are archive naming exceptions, not predicted products. Their PDS labels and internal SPK comments must be retained and checked rather than relying on a filename-only parser.
+
+The `RU` uniform reconstruction was produced after the mission. NAIF's SPK documentation says feedback indicated it was not better than the operational reconstruction, so the RU products were retained in the archive but not placed in the archive meta-kernels. They must not silently replace the operational NAV sequence.
+
+## Kernel precedence
+
+NAIF's meta-kernel guide defines these rules:
+
+1. Within one SPK file, later segments have higher priority over earlier segments for the same target where their intervals overlap.
+2. Across loaded files, the file loaded later has higher priority for overlapping target/time coverage.
+3. The archive's yearly meta-kernels list files in intended priority order; for overlapping body coverage, the later-listed SPK is higher priority.
+4. If multiple versions of a yearly meta-kernel exist, the highest version supersedes earlier versions. The directory currently lists `cas_2017_v05.tm` (modified 2026-06-10) as the latest 2017 yearly meta-kernel.
+5. The archive meta-kernel guidance explicitly orders reconstructed CKs after predicted CKs, so reconstructed attitude takes precedence while predicted CK coverage may fill gaps. This is a CK rule; do not assume it defines SPK priority without inspecting the SPK list.
+
+For the first reproducible baseline, use the archive's latest appropriate yearly meta-kernel(s) and record the expanded ordered file list exactly. Do not load all duplicate SPKs ad hoc. If the implementation loads a custom SPK subset instead, its order must be explicit and tested at overlap epochs.
+
+## Reference frames and time systems
+
+The latest listed Cassini frames kernel is `cas_v44.tf`, published in the archive on 2026-06-11; its internal text-kernel version is CASSINI_FRAMES V4.4.0. It defines the Cassini spacecraft and instrument frame graph. In particular:
+- `CASSINI_SC_COORD` (NAIF ID -82000) is a CK frame relative to inertial `J2000`.
+- Cassini ISS NAC and WAC instrument frames are `CASSINI_ISS_NAC` (-82360) and `CASSINI_ISS_WAC` (-82361), fixed relative to `CASSINI_SC_COORD`.
+- The FK includes additional instrument, antenna, dynamic, and articulated frames; it cautions that some instrument paths depend on CK availability and that conflicting CKs require care.
+
+Important distinction: the FK spacecraft-frame graph is not proof that every SPK segment is expressed in J2000. The reference-frame ID for each SPK segment must be read from the segment metadata/comment area (SPACIT/COMMNT or CSPICE inspection). Record target ID, center ID, frame ID, SPK data type, and exact ET start/stop for every segment used. If a requested output frame differs from a segment frame, transform using the matching frame kernels and CK/PCK coverage; do not relabel coordinates.
+
+Time conversion and geometry require the corresponding LSK. SPK use requires LSK; project-defined or non-inertial frame use also requires applicable FK and PCK. Spacecraft-clock image times require the matching SCLK. ISS camera geometry additionally requires the appropriate CK and IK. Record kernel names, versions, checksums, and exact load order.
+
+## Pre-ingestion audit procedure
+
+Before importing any numerical Cassini state:
+1. Obtain the latest yearly meta-kernel(s) for the requested coverage and inspect their exact ordered kernel lists.
+2. Inventory each candidate operational NAV SPK using SPICE utilities (`brief`, `spacit`, `commnt`) or CSPICE: target/center IDs, frame ID, data type, exact ET coverage, segment count/order, comment provenance, and source delivery/version.
+3. Compare each file's actual segment coverage with filename YYDOY labels and PDS labels. Detect gaps and overlaps at segment level; event-code adjacency alone is insufficient.
+4. Resolve duplicate/revision overlaps using the official meta-kernel ordering, and record which segment supplies each queried epoch. Never infer priority from lexicographic filename order.
+5. Confirm the required LSK, SCLK, FK, PCK, CK, and IK dependencies for the chosen state and image geometry.
+6. Check selected epochs on both sides of every overlap and at mission-phase boundaries against SPICE state queries and independent archived navigation documentation.
+7. Save a machine-readable inventory with source URLs, retrieval time, SHA-256 checksums, exact file order, segment metadata, and validation results.
+
+**Ingestion boundary:** this is an archive-level inventory and policy, not a validated numerical trajectory. No Cassini states have been imported into `trajectory-playback.json`, and no browser artifact has been changed.
