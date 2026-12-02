@@ -34,7 +34,7 @@ def test_published_orbit_geometry_matches_gaia_epoch_reference():
     analysis_module = importlib.util.module_from_spec(analysis_spec)
     analysis_spec.loader.exec_module(analysis_module)
     separation, position_angle = analysis_module.relative_position(
-        params, 2457388.5, 286.006
+        params, 2457389.0, 286.006
     )
-    assert abs(float(separation) - 31.5951) < 0.002
-    assert abs(float(position_angle) - 152.5716) < 0.002
+    assert abs(float(separation) - 31.5950645) < 0.0001
+    assert abs(float(position_angle) - 152.5716293) < 0.0001
