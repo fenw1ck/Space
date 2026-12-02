@@ -35,6 +35,8 @@ def test_hgca_exact_identity_map_is_fixed_to_both_components():
     }
 
 
-def test_hgca_rows_are_not_declared_orvara_ready_without_official_fits():
-    assert "full_joint_covariance_confirmed" not in FETCH.acquire_hgca.__code__.co_consts
+def test_hgca_extract_is_explicitly_not_the_official_orvara_fits_input():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert '"full_joint_covariance_confirmed": False' in source
+    assert '"orvara_ready": False' in source
     assert FETCH.HGCA_CATALOGUE == "J/ApJS/254/42/catalog"
