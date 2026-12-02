@@ -74,6 +74,7 @@ def main() -> None:
     for item in selected:
         name = Path(urlparse(item["url"]).path).name
         local = out / "spk" / name
+        print(f"Downloading selected SPK {name}: {item['url']}", flush=True)
         blob = fetch(item["url"], local)
         digest = hashlib.sha256(blob).hexdigest()
         handle = spice.dafopr(str(local))
