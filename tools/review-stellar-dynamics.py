@@ -238,7 +238,7 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
         "cds_rv_data":"https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
         "element_convention":"Table 6 primary=61 Cyg B, secondary=61 Cyg A; q=M_A/M_B. Mean longitude is at JD 2455197.5.",
         "elements_with_marginal_posterior_intervals":elements,
-        "uncertainty_limitation":"Table 6 publishes marginal posterior intervals, not a joint covariance or posterior samples. The CDS machine-readable release exposes the target list, relative astrometry, and RV time series, not the fitted orvara chain. The public binary_mc repository is a separate static-Gaia Monte Carlo diagnostic, not the 2025 fit posterior. Do not infer a covariance from marginal intervals or treat their errors as independent.",
+        "uncertainty_limitation":"Table 6 publishes marginal posterior intervals, and Figure A2 shows a corner plot for selected mass/orbit parameters (Mpri, Msec, a, e, i), but no numeric full joint covariance or posterior samples. The CDS machine-readable release exposes the target list, relative astrometry, and RV time series, not the fitted orvara chain. The public binary_mc repository is a separate static-Gaia Monte Carlo diagnostic, not the 2025 fit posterior. Do not infer a full covariance from marginal intervals or the qualitative corner plot.",
         "gaia_dr3_j2016_validation":{
             "frame":"ICRS","parallax_used_mas":parallax,
             "gaia_G_magnitude_A":gmag_a,"gaia_G_magnitude_B":gmag_b,
@@ -502,6 +502,33 @@ def main():
             "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922",
         }
     a, b = rows[IDS["61_cygni_a"]], rows[IDS["61_cygni_b"]]
+    candidate_mass=2.95*math.sqrt(1.30)
+    candidate_period=math.sqrt(1.30**3/0.6289)
+    candidate_distance_pc=1000.0/((float(a["parallax"])+float(b["parallax"]))/2)
+    candidate_reflex=reflex_semimajor_axis_mas(candidate_mass,1.30,0.6289,candidate_distance_pc)
+    candidate_rv_k=28.4329*candidate_mass*candidate_period**(-1/3)*0.6289**(-2/3)
+    historical_pm_candidate={
+        "source":"Kervella et al. 2019, Table 2, https://doi.org/10.1051/0004-6361/201834371",
+        "reported_gaia_dr2_pma_m_s":{"value":89.9,"error":2.6},
+        "reported_pma_position_angle_deg":{"value":330.0,"error":1.0},
+        "reported_normalized_mass_mjup_per_sqrt_au":{"value":2.95,"lower_error":0.34,"upper_error":0.83},
+        "reported_orbital_radius_au":1.30,
+        "implied_companion_mass_mjup":candidate_mass,
+        "kepler_period_years":candidate_period,
+        "stellar_reflex_semimajor_axis_mas":candidate_reflex,
+        "edge_on_circular_rv_semiamplitude_m_s":candidate_rv_k,
+        "gaia_dr3_B_ruwe":float(b["ruwe"]),
+        "gaia_dr3_B_astrometric_excess_noise_mas":float(b.get("astrometric_excess_noise") or 0.0),
+        "2025_followup":{
+            "astrometric_residual_search":"No significant periodic signals identified in the 61 Cyg relative-astrometry residuals.",
+            "B_rv_residual_dominant_period_days":49.043,
+            "B_rv_residual_interpretation":"Stellar rotation/activity; the same period appears in NEID H-alpha and Ca II H&K indicators.",
+            "rv_periodogram_search_range_days":[1,10000],
+            "candidate_period_within_rv_search":True,
+            "source":"https://doi.org/10.3847/1538-3881/add922",
+        },
+        "assessment":"Historical Gaia DR2 proper-motion-anomaly candidate; not confirmed by the later 2025 astrometric and RV residual searches. Its ~1.87-year period lies inside the published RV search range, while the reported dominant B residual is activity-linked at 49.043 days. Do not apply a third-body correction.",
+    }
     aux = snap.get("auxiliary_tables",{}).get("vari_epoch_radial_velocity",{})
     if aux.get("query_status") != "complete":
         raise ValueError("Gaia epoch radial-velocity query incomplete")
@@ -530,6 +557,7 @@ def main():
                 "parallax_A_mas":float(a["parallax"]),"parallax_B_mas":float(b["parallax"]),
                 "ruwe_A":float(a["ruwe"]),"ruwe_B":float(b["ruwe"])},
             "orbit_review":orbit_61_cyg_review(a,b),
+            "historical_pm_anomaly_candidate":historical_pm_candidate,
             "epoch_matched_spectroscopy":epoch_spectroscopy_review(),
             "gaia_epoch_rv":{
                 "table":"gaiadr3.vari_epoch_radial_velocity","query_status":aux["query_status"],
@@ -563,11 +591,11 @@ def main():
                 "gaia_mean_rv_km_s":float(b["radial_velocity"]),
                 "gaia_mean_rv_error_km_s":float(b["radial_velocity_error"]),
                 "residual_gaia_minus_reference_km_s":float(b["radial_velocity"])-(-64.248)},
-            "rv_conclusion":"The individual B-minus-Soubiran residual is not an epoch-matched comparison. The independent Gaia A/B differential RV is consistent with the 2025 orbit. The external 2014-2017 spectroscopic series is used if the VizieR table can be retrieved; otherwise its unavailability is explicitly recorded."},
+            "rv_conclusion":"The 2014-2017 epoch-resolved B RV series reproduces the 2025 orbit with a weighted mean residual of about +6 m/s after adding the published instrument zero-points. The Gaia A/B differential RV agrees with the orbit to 0.10 formal sigma. The older Soubiran B standard-star value has no observation epoch and remains unsuitable as an orbital residual."},
         "proxima_wide_orbit":proxima_bound(),
         "global_decision":{"ten_star_sample_unchanged":True,"rectilinear_propagation_unchanged":True,
             "orbital_or_acceleration_corrections_applied":False,
-            "reason":"Proxima curvature is negligible at parsec scale. The 2025 61 Cyg position and epoch-matched B RV series are consistent with the Gaia DR3 source pair; the nominal RA relative-PM residual still requires the full joint orbit posterior/covariance and a bright-source-aware Gaia error model. Epsilon/Tau residual causes remain unclassified. No orbital or acceleration correction is applied."},
+            "reason":"Proxima curvature is negligible at parsec scale. The historical 61 Cyg B third-body candidate is not confirmed by the 2025 astrometric/RV residual searches; the epoch-matched B RV series reproduces the long-period orbit. The nominal 61 Cyg relative-PM residual still requires the full joint posterior/covariance and a bright-source-aware Gaia error model. Epsilon/Tau show bright-source residuals at the scale of known/tentative planetary reflex motion, not evidence of stellar blends. No orbital or acceleration correction is applied."},
         "sources":["https://doi.org/10.1002/asna.20230004","https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf",
                    "https://doi.org/10.1051/0004-6361/202039587",
                    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
