@@ -157,6 +157,7 @@ def validate_geometry(data_dir: Path) -> dict:
         "no_sampler_invoked": True,
         "source_conventions": {
             "table2_star_field": "Target/system label only; not a vector-origin declaration",
+            "paper_generic_position_angle_definition": "Section 2.2 gives a generic fainter-companion relative to brighter-companion definition; for this system, Figure 9 explicitly identifies the plotted orbit as 61 Cyg A around 61 Cyg B, and the 2016.000 Table 2 measurement matches that A-relative-to-B direction.",
             "table2_2016_row_index": source.get("source_row_index"),
             "table2_2016_position_angle_deg": float(source["position_angle_deg_east_of_north"]),
             "table2_direction_inferred_from_published_orbit": "A relative to B",
