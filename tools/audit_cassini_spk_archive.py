@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import tarfile
 import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -126,6 +128,17 @@ def main() -> None:
                     "higher_priority": [winner["file"], winner["segment_order_in_file"]],
                 })
 
+    spacecraft_segments = [segment for segment in segments if segment["target"] == -82]
+    spacecraft_overlaps = [overlap for overlap in overlaps if overlap["target"] == -82]
+    spacecraft_metadata_valid = (
+        len(spacecraft_segments) == 9
+        and all(segment["center"] == 6 and segment["frame"] == 1 and segment["spk_type"] == 1
+                for segment in spacecraft_segments)
+        and len(spacecraft_overlaps) == 8
+        and all(abs((overlap["stop_et"] - overlap["start_et"]) - 1.0) < 1e-9
+                for overlap in spacecraft_overlaps)
+    )
+
     report = {
         "source_meta_kernel": mk_url,
         "meta_kernel_path": str(mk_path),
@@ -137,19 +150,46 @@ def main() -> None:
         "downloaded_spks": downloaded,
         "segment_count": len(segments),
         "segments": segments,
+        "cassini_spacecraft_target_id": -82,
+        "cassini_spacecraft_segments": spacecraft_segments,
+        "cassini_spacecraft_overlaps": spacecraft_overlaps,
         "same_target_segment_overlaps": overlaps,
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
+            "ordered_kernel_list_has_102_entries": len(ordered) == 102,
+            "all_path_symbols_resolved": all("$" not in item["expanded"] for item in ordered),
+            "selected_nine_terminal_year_scpse_files": len(selected) == 9,
             "all_selected_spks_downloaded": len(downloaded) == len(selected),
             "all_selected_spks_have_segments": all(any(s["file"] == d["file"] for s in segments) for d in downloaded),
             "metadata_fields_present": all(all(k in s for k in ("target","center","frame","spk_type","start_et_seconds_past_j2000","stop_et_seconds_past_j2000")) for s in segments),
+            "cassini_spacecraft_segment_frame_center_type_and_overlap_valid": spacecraft_metadata_valid,
         },
     }
     if not all(report["validation"].values()):
         raise SystemExit("Cassini SPK audit validation failed")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "cassini-spk-segment-inventory.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({k: report[k] for k in ("meta_kernel_bytes","meta_kernel_sha256","selected_spk_count","segment_count","validation")}, indent=2))
+    inventory_path = out / "cassini-spk-segment-inventory.json"
+    inventory_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    checksum_paths = [mk_path, *sorted((out / "spk").glob("*.bsp")), inventory_path]
+    (out / "SHA256SUMS").write_text("".join(
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(out)}\n"
+        for path in checksum_paths
+    ))
+    run_id = os.environ.get("GITHUB_RUN_ID", "local")
+    archive_path = out.parent / f"cassini-spk-audit-{run_id}.tar.gz"
+    with tarfile.open(archive_path, "w:gz") as archive:
+        archive.add(out, arcname=out.name)
+    print(json.dumps({
+        "meta_kernel_bytes": report["meta_kernel_bytes"],
+        "meta_kernel_sha256": report["meta_kernel_sha256"],
+        "ordered_kernel_entries": len(ordered),
+        "selected_spk_count": len(selected),
+        "segment_count": len(segments),
+        "cassini_spacecraft_segments": len(spacecraft_segments),
+        "cassini_spacecraft_overlaps": len(spacecraft_overlaps),
+        "archive": str(archive_path),
+        "validation": report["validation"],
+    }, indent=2))
 
 if __name__ == "__main__":
     main()
