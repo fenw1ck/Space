@@ -172,10 +172,10 @@
         "status": "tentative_substellar_companion_interpretation",
         "candidate": "possible 1-2 M_Jup companion at approximately 5 AU; no adopted orbital solution",
         "candidate_mass_range_mjup": [
-          1,
-          2
+          1.0,
+          2.0
         ],
-        "candidate_semi_major_axis_au": 5,
+        "candidate_semi_major_axis_au": 5.0,
         "reflex_scale_range": {
           "reflex_semimajor_axis_mas": [
             1.4523963183403186,
@@ -190,7 +190,7 @@
         },
         "hipparcos_tangential_velocity_anomaly_m_s": {
           "value": 11.3,
-          "error": 4
+          "error": 4.0
         },
         "gaia_dr2_tangential_velocity_anomaly_m_s": {
           "value": 131.9,
@@ -449,7 +449,7 @@
       "2021_historical_visual_orbit": {
         "semimajor_axis_au": {
           "value": 85.9,
-          "uncertainty": 1
+          "uncertainty": 1.0
         },
         "period_years": {
           "value": 704.858,
@@ -471,8 +471,8 @@
         "error": 2.6
       },
       "reported_pma_position_angle_deg": {
-        "value": 330,
-        "error": 1
+        "value": 330.0,
+        "error": 1.0
       },
       "reported_normalized_mass_mjup_per_sqrt_au": {
         "value": 2.95,
@@ -504,8 +504,8 @@
       "source_used": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000",
       "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
       "epoch_window_jd": [
-        2456860,
-        2457900
+        2456860.0,
+        2457900.0
       ],
       "source_rows": {
         "61_Cyg_A": 246,
@@ -573,7 +573,7 @@
         "note": "The B-only 2014-2017 series is compared at its individual epochs with the 2025 orbit's B barycentric velocity. The published Table 6 RVZP is added to the raw relative RVel; the opposite sign leaves a ~1.4 km/s mismatch. The data contributed to the published orbital fit, so this is a reproducibility check, not independent validation. Orbit-parameter covariance is not included in residual significance."
       },
       "gaia_mean_absolute_rv_crosscheck": {
-        "reference_epoch_year": 2016,
+        "reference_epoch_year": 2016.0,
         "systemic_velocity_from_mass_weighted_Gaia_means_km_s": -65.30985322580645,
         "predicted_B_absolute_rv_km_s": -64.58484874583053,
         "Gaia_B_mean_rv_km_s": -64.593544,
@@ -635,8 +635,8 @@
     "orbit": {
       "a_kau": 8.2,
       "e": 0.497,
-      "period_kyr": 511,
-      "periastron_epoch_kyr_from_2016": 278,
+      "period_kyr": 511.0,
+      "periastron_epoch_kyr_from_2016": 278.0,
       "separation_at_2016_au": 12205.739761486397,
       "a_uncertainty_kau": [
         -0.3,
@@ -656,8 +656,8 @@
       "playback_start_year": 2026,
       "playback_end_year": 2038,
       "state_reference_epoch": 2016,
-      "years_from_reference_at_start": 10,
-      "years_from_reference_at_end": 22
+      "years_from_reference_at_start": 10.0,
+      "years_from_reference_at_end": 22.0
     },
     "assumptions": {
       "Alpha_Cen_AB_mass_solar": 1.988,
@@ -667,9 +667,9 @@
     },
     "current_orbit_phase_estimate": {
       "separation_au": 12205.739761486397,
-      "acceleration_au_yr2": 5.26802593683236e-7,
+      "acceleration_au_yr2": 5.26802593683236e-07,
       "velocity_change_since_J2016_m_s": 0.05494042697991258,
-      "departure_from_J2016_linear_state_at_2026_au": 0.0000263401296841618,
+      "departure_from_J2016_linear_state_at_2026_au": 2.63401296841618e-05,
       "departure_from_J2016_linear_state_at_2038_au": 0.0001274862276713431,
       "curvature_accumulated_during_2026_2038_au": 0.0001011460979871813,
       "angular_departure_at_2038_mas": 0.0979094228515915,
@@ -677,7 +677,7 @@
     },
     "worst_case_periastron_bound": {
       "separation_au": 4124.6,
-      "acceleration_au_yr2": 0.000004613307908197927,
+      "acceleration_au_yr2": 4.613307908197927e-06,
       "velocity_change_since_J2016_m_s": 0.48112349731255133,
       "departure_from_J2016_linear_state_at_2026_au": 0.00023066539540989636,
       "departure_from_J2016_linear_state_at_2038_au": 0.0011164205137838984,
@@ -701,116 +701,5 @@
     "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
     "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/",
     "https://doi.org/10.3847/1538-3881/abfaff"
-  ],
-  "epsilon_eri_2025_model_ingestion": {
-    "status": "published_solution_transcribed_not_reproduced",
-    "reference": {
-      "authors": "William Thompson, Eric L. Nielsen, Jean-Baptiste Ruffio, Sarah Blunt, Christian Marois",
-      "year": 2025,
-      "title": "Revised Mass and Orbit of ε Eridani b: A 1 MJup Planet on a Near-circular Orbit",
-      "journal": "The Astronomical Journal",
-      "volume": 170,
-      "article": 301,
-      "doi": "10.3847/1538-3881/ae0cbd",
-      "arxiv": "2502.20561",
-      "url": "https://doi.org/10.3847/1538-3881/ae0cbd",
-      "corresponding_author": "william.thompson@nrc-cnrc.gc.ca"
-    },
-    "published_joint_solution": {
-      "planet_mass_mjup": "1.00 ± 0.10",
-      "period_years": "7.33 ± 0.08",
-      "semi_major_axis_au": "3.53 ± 0.04",
-      "eccentricity": "75% HDI [0, 0.10]",
-      "inclination_deg": "75% HDI [33.65, 46.55]",
-      "full_model_parameter_count": 66
-    },
-    "posterior_availability": {
-      "status": "available_by_request",
-      "evidence": "The paper explicitly states that the posterior for the seventh/full model is available by request.",
-      "public_download": "No public posterior file identified.",
-      "request": "Ask the corresponding author for posterior samples, parameter labels and units, sampler diagnostics, model code/configuration, and derived astrometric input vectors/covariances."
-    },
-    "radial_velocity_inputs": {
-      "instrument_count": 8,
-      "instruments": [
-        "APF",
-        "HIRES",
-        "HARPS",
-        "Lick",
-        "CFHT",
-        "CHIRON",
-        "EXPRES",
-        "CES"
-      ],
-      "splits": [
-        "Lick (1): before 1994 November",
-        "Lick (2): dewar 13",
-        "Lick (3): dewar 6",
-        "Lick (4): dewar 8",
-        "CES Long Camera",
-        "CES Very Long Camera",
-        "HARPS pre-2015 upgrade",
-        "HARPS post-2015 upgrade"
-      ],
-      "activity_model": "quasi-periodic Gaussian process",
-      "status": "sources and splits identified; time-series files not yet acquired or validated"
-    },
-    "astrometric_inputs": {
-      "sources": [
-        "Hipparcos IAD",
-        "Hubble/FGS",
-        "HGCA",
-        "Gaia DR2 proper motion",
-        "Gaia DR3 proper motion"
-      ],
-      "hipparcos": {
-        "hip_id": 16537,
-        "file": "H016537.d",
-        "source": "ESA Hipparcos Java Tool 2014 ResRec archive",
-        "processing": "uncertainties renormalized; authors report reproducing catalogue measurements and uncertainties",
-        "status": "archive and exact target file identified; direct retrieval blocked in this environment by ESA access response (HTTP 451) and endpoint restrictions"
-      },
-      "hubble_fgs": "Residuals digitized from Benedict et al. 2006 Figure 7; not a fresh reduction of raw FGS observations.",
-      "gaia": "The paper explicitly models shared-measurement correlation between Gaia DR2 and DR3 proper motions.",
-      "status": "input vectors and covariance files not yet ingested"
-    },
-    "model_architecture": {
-      "seven_models": [
-        "RV only",
-        "Astrometry only",
-        "RV + Hubble/FGS",
-        "RV + Hipparcos IAD",
-        "RV + HGCA",
-        "RV + HGCA + Hubble/FGS",
-        "Full RV + HGCA + Hubble/FGS + Gaia DR2-to-DR3 acceleration"
-      ],
-      "astrometry_only_modes": "prominent modes near 7.2 years and 17 years; paper selects the ~7-year mode consistent with RV and debris-disk orientation using period prior 5.36–9.36 years"
-    },
-    "reproducibility": {
-      "posterior_samples": "available by request; not yet received",
-      "hipparcos_iad": "not yet acquired or parsed",
-      "rv_series": "not yet acquired or parsed",
-      "fgs_residuals": "not yet ingested",
-      "hgca_gaia_covariances": "not yet ingested",
-      "independent_fit": "not performed",
-      "full_covariance": "not available to this project; do not infer from marginal summaries"
-    },
-    "next_steps": [
-      "Request full-model posterior and code/configuration from corresponding author.",
-      "Acquire exact H016537.d from ESA archive or request the exact file from the authors; do not silently substitute a different Hipparcos reduction.",
-      "Parse and validate HIP 16537 IAD header, scan count, FAST/NDAC flags, epochs, and covariance fields; reproduce the Hipparcos catalogue solution and reported uncertainty renormalization.",
-      "Retrieve and validate all eight RV instrument series and their splits, time standards, uncertainties, and activity indicators.",
-      "Recover digitized Hubble/FGS residual epochs and values with explicit digitization provenance.",
-      "Retrieve HGCA and Gaia DR2/DR3 vectors and covariance terms, including shared-measurement correlation.",
-      "Reproduce Hipparcos-IAD-only and full joint models, compare posterior diagnostics and summaries, then propagate the stellar reflex orbit to Gaia DR3 epoch."
-    ],
-    "project_constraints": {
-      "sample_size": 10,
-      "sample_expansion_permitted": false,
-      "rectilinear_propagation_changed": false,
-      "stellar_playback_rebuilt": false,
-      "solar_system_artifact_touched": false,
-      "orbital_correction_applied": false
-    }
-  }
+  ]
 }
