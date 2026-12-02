@@ -300,8 +300,10 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     sample_et = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
     et_from_sclk = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
     # The sample is selected in encoded SCLK, directly from CKCOV's SCLK window.
+    # The sample is in continuous INTERVAL coverage; use zero tolerance.
+    # A 1e9-tick tolerance would span many days and can select unrelated data.
     ck_result = spice.ckgp(
-        CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 1.0e9, "J2000"
+        CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 0.0, "J2000"
     )
     # SpiceyPy's found-flag decorator returns (cmat, clkout, found) when found,
     # but only (cmat, clkout) when no pointing is available.
@@ -331,7 +333,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
                     probe = unpack_ckgp_result(spice.ckgp(
                         CASSINI_SPACECRAFT_CK_ID,
                         midpoint_ticks,
-                        1.0e9,
+                        0.0,
                         reference_frame,
                     ))
                     probes.append({
