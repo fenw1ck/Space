@@ -244,7 +244,7 @@ def relative_astrometry_nuisance_statistics(
     observed_separation_arcsec, separation_error_arcsec,
     observed_position_angle_rad, position_angle_error_rad,
     separation_pa_correlation=None, duplicate_epoch_year=2016.0,
-    epoch_tolerance_years=1e-5,
+    epoch_tolerance_years=1e-5, exclude_duplicate=True,
 ):
     """Build parallax-only sufficient statistics for ORVARA rho/PA data.
 
@@ -272,9 +272,14 @@ def relative_astrometry_nuisance_statistics(
         raise ValueError("separation_pa_correlation must be finite and strictly between -1 and 1")
     epoch_years = np.where(ep > 3000, 2000.0 + (ep - 2451544.5) / 365.25, ep)
     duplicate = np.abs(epoch_years - duplicate_epoch_year) <= epoch_tolerance_years
-    if int(np.count_nonzero(duplicate)) != 1:
-        raise ValueError("exactly one duplicated J2016.0 relative-astrometry row must be identified")
-    keep = ~duplicate
+    if exclude_duplicate:
+        if int(np.count_nonzero(duplicate)) != 1:
+            raise ValueError("exactly one duplicated J2016.0 relative-astrometry row must be identified")
+        keep = ~duplicate
+        excluded_index = int(np.flatnonzero(duplicate)[0])
+    else:
+        keep = np.ones(len(ep), dtype=bool)
+        excluded_index = None
     if not np.any(keep):
         raise ValueError("no independent relative-astrometry rows remain after J2016.0 exclusion")
     info = np.zeros((3, 3))
@@ -298,7 +303,7 @@ def relative_astrometry_nuisance_statistics(
         "information": info, "rhs": rhs, "quadratic": float(quadratic),
         "logdet_covariance": float(logdet_covariance), "n_observations": int(2*np.count_nonzero(keep)),
         "excluded_epoch_year": float(duplicate_epoch_year),
-        "excluded_row_index": int(np.flatnonzero(duplicate)[0]),
+        "excluded_row_index": excluded_index,
         "retained_rows": int(np.count_nonzero(keep)),
     }
 
@@ -508,7 +513,7 @@ def covariance_from_hgca_row(row, component):
     suitable for the shared astrometric assembly after ORVARA PM values
     are converted from arcsec/year to mas/year.
     """
-    if component not in ("hip", "hg"):
+    if component not in ("hip", "hg", "gaia"):
         raise ValueError("component must be 'hip' or 'hg'")
     e_ra = float(row[f"pmra_{component}_error"])
     e_dec = float(row[f"pmdec_{component}_error"])
@@ -718,4 +723,77 @@ def orvara_runtime_joint_likelihood(
         "gaia_position_row_index": coeff["gaia_position_row_index"],
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
+    }
+
+
+def companion_gaia_pm_covariance(companion_gaia):
+    """Return the native ORVARA resolved-companion PM covariance in mas^2/yr^2."""
+    e_ra = float(companion_gaia["e_pmra"])
+    e_dec = float(companion_gaia["e_pmdec"])
+    rho = float(companion_gaia["corr_pmra_pmdec"])
+    if not np.all(np.isfinite([e_ra, e_dec, rho])) or e_ra <= 0 or e_dec <= 0 or abs(rho) >= 1:
+        raise ValueError("companion Gaia PM errors/correlation are invalid")
+    return np.array([[e_ra*e_ra, rho*e_ra*e_dec],
+                     [rho*e_ra*e_dec, e_dec*e_dec]])
+
+
+def native_orvara_astrometric_reference_statistics(
+    data, model, hgca_row, companion_gaia, relative_astrometry_data,
+):
+    """Reconstruct pinned calcL's astrometric normal equations from live objects.
+
+    This reference deliberately retains native ORVARA's single HGCA parallax
+    prior and all relative-astrometry rows, including J2016.0. It is used only
+    for matched-input equivalence checks, not as the replacement likelihood.
+    """
+    ast = np.asarray(relative_astrometry_data, dtype=float)
+    if ast.ndim != 2 or ast.shape[1] < 5 or len(ast) != int(model.nAst):
+        raise ValueError("native reference relative-astrometry rows do not match ORVARA")
+    coeff = extract_orvara_joint_model_coefficients(model, ast[:, 0])
+    gaia_a = proper_motion_nuisance_statistics(
+        [data.pmra_G_B, data.pmdec_G_B],
+        coeff["gaia_pm_a_au_per_year"],
+        companion_gaia_pm_covariance(companion_gaia),
+    )
+    gaia_b = proper_motion_nuisance_statistics(
+        [data.pmra_G, data.pmdec_G],
+        coeff["gaia_pm_b_au_per_year"],
+        covariance_from_hgca_row(hgca_row, "gaia"),
+    )
+    hip = proper_motion_nuisance_statistics(
+        [data.pmra_H*1000.0, data.pmdec_H*1000.0],
+        coeff["hip_pm_au_per_year"],
+        covariance_from_hgca_row(hgca_row, "hip"),
+    )
+    hg = proper_motion_nuisance_statistics(
+        [data.pmra_HG*1000.0, data.pmdec_HG*1000.0],
+        coeff["hg_pm_au_per_year"],
+        covariance_from_hgca_row(hgca_row, "hg"),
+    )
+    relative = relative_astrometry_nuisance_statistics(
+        epochs=ast[:, 0],
+        model_separation_au=coeff["relative_astrometry_model_separation_au"]/1000.0,
+        model_position_angle_rad=coeff["relative_astrometry_model_position_angle_rad"],
+        observed_separation_arcsec=ast[:, 1],
+        separation_error_arcsec=ast[:, 2],
+        observed_position_angle_rad=np.deg2rad(ast[:, 3]),
+        position_angle_error_rad=np.deg2rad(ast[:, 4]),
+        separation_pa_correlation=ast[:, 5] if ast.shape[1] >= 6 else np.zeros(len(ast)),
+        exclude_duplicate=False,
+    )
+    parallax = gaussian_nuisance_sufficient_statistics(
+        [float(data.plx)*1000.0],
+        np.array([[1.0, 0.0, 0.0]]),
+        np.array([[(float(data.plx_err)*1000.0)**2]]),
+    )
+    blocks = {
+        "gaia_companion_a_pm": gaia_a, "gaia_primary_b_pm": gaia_b,
+        "hipparcos_pm": hip, "hgca_pm": hg,
+        "relative_astrometry": relative, "hgca_parallax_prior": parallax,
+    }
+    combined = combine_nuisance_sufficient_statistics(*blocks.values())
+    return {
+        "blocks": blocks, "combined": combined,
+        "marginalized": marginalize_nuisance_sufficient_statistics(combined),
+        "model_coefficients": coeff,
     }
