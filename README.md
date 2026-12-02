@@ -647,3 +647,19 @@ Workflow [46830623080](https://github.com/fenw1ck/Space/actions/runs/46830623080
 **Archive verification:** the Actions ZIP digest is `sha256:23dca3fb4397bb5a0c8cf497a7dad3c91b35a56ad9b9674a26cb9b1f7719379d`. The durable tarball digest is `sha256:1695062c760aaee6377b9da1a595d16da7d7b63467797e5281d1115310827a42`, matching the GitHub Release asset digest. Every retained file hash in the provenance manifest was recomputed from the tarball and matched. The provenance identifies repository commit `29f235660af555d88d40a53beac5003b8d8de3e6`, pinned ORVARA commit `764dae85c90c030431ebf5c722ce32e3729b28ba`, and `sampler_invoked=false`.
 
 **Interpretation:** covariance sensitivity is now quantified, but the companion-A Gaia PMRA residual remains very large and the relative-astrometry residual structure is still concerning. Local-basin stability is not established by the multi-start runs. Keep the published 2025 orbit provisional, keep MCMC paused, and do not alter the ten-star propagation.
+
+
+### Cassini target -82 segment metadata (2026-12-02)
+
+SPICE DAF inspection of the nine SCPSE files actually listed by `cas_2017_v05.tm` produced nine Cassini target -82 segments, all center 6 (Saturn barycenter), frame 1 (J2000), type 1. Their exact ET intervals (seconds past J2000) are:
+- `200128RU_SCPSE_16329_17026.bsp`: 533296800.000–538747201.000
+- `200128RU_SCPSE_17026_17034.bsp`: 538747200.000–539380801.000
+- `200128RU_SCPSE_17034_17098.bsp`: 539380800.000–544968001.000
+- `200128RU_SCPSE_17098_17126.bsp`: 544968000.000–547308001.000
+- `200128RU_SCPSE_17126_17158.bsp`: 547308000.000–550098001.000
+- `200128RU_SCPSE_17158_17177.bsp`: 550098000.000–551768401.000
+- `200128RU_SCPSE_17177_17208.bsp`: 551768400.000–554443201.000
+- `200128RU_SCPSE_17208_17235.bsp`: 554443200.000–556804801.000
+- `200128RU_SCPSE_17235_17258.bsp`: 556804800.000–558744258.991
+
+The eight adjacent overlaps are each exactly one ET second; the later-loaded successor wins. This confirms the 2017 meta-kernel's terminal-year spacecraft coverage is the post-mission RU reconstruction, not the operational R-series. The NAIF SPK directory separately lists six terminal 2017 R-series files from `170720R_SCPSE_17061_17104.bsp` through `171214R_SCPSE_17224_17258.bsp`; these are not in `cas_2017_v05.tm`. The next task is to inspect these operational files independently and compare them against the RU segments before selecting the trajectory baseline.
