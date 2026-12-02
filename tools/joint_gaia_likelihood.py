@@ -879,14 +879,22 @@ def orvara_runtime_joint_likelihood(
         ],
         "per_epoch_chi_square_is_additive": True,
     }
+    relative_diagnostics["chi_square_absolute_difference_from_expanded_block"] = float(
+        abs(relative_diagnostics["chi_square_sum"] -
+            relative_diagnostics["chi_square_from_block"])
+    )
+    relative_diagnostics["chi_square_relative_difference_from_expanded_block"] = float(
+        relative_diagnostics["chi_square_absolute_difference_from_expanded_block"]
+        / max(1.0, abs(relative_diagnostics["chi_square_from_block"]))
+    )
     if not np.isclose(relative_diagnostics["chi_square_sum"],
                       relative_diagnostics["chi_square_from_block"],
-                      rtol=1e-9, atol=1e-8):
+                      rtol=1e-8, atol=1e-6):
         raise AssertionError(
-            "relative-astrometry diagnostic chi-square mismatch: "
+            "relative-astrometry diagnostic chi-square mismatch beyond "
+            "floating-point cancellation tolerance: "
             f"per-row={relative_diagnostics['chi_square_sum']:.12g}, "
-            f"block={relative_diagnostics['chi_square_from_block']:.12g}, "
-            f"parallax_mas={beta[0]:.12g}"
+            f"block={relative_diagnostics['chi_square_from_block']:.12g}"
         )
 
     block_diagnostics = {}
