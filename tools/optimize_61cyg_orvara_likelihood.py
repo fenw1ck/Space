@@ -324,6 +324,8 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         "best_fit_likelihood_components": likelihood_components,
         "best_fit_astrometric_block_observation_counts": best_joint["block_observation_counts"],
         "best_fit_joint_nuisance_mle": np.asarray(best_joint["nuisance_mle"], dtype=float).tolist(),
+        "best_fit_gaia_per_observable_diagnostics": best_joint["gaia_per_observable_diagnostics"],
+        "best_fit_relative_astrometry_residual_diagnostics": best_joint["relative_astrometry_residual_diagnostics"],
         "best_fit_gaia_position_row_index": int(best_joint["gaia_position_row_index"]),
         "excluded_relative_astrometry_row_index": int(best_joint["excluded_relative_astrometry_row_index"]),
         "rv_instruments": rv_instruments,
