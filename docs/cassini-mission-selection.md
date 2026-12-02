@@ -62,3 +62,8 @@ Before ingestion:
 - link a small, representative ISS image sample to observation times and geometry, retaining instrument, filter, target, calibration level, processing, attribution, and license metadata.
 
 Planned trajectories, reconstructed trajectories, and observed image products must remain separate data products. A reconstructed state is a navigation solution, not a direct position measurement by the camera; an image is an observation with its own acquisition time and instrument geometry.
+
+
+## Follow-on SPK inventory
+
+The archive-level operational reconstructed SPK inventory, kernel precedence rules, and frame policy are now documented separately in [docs/cassini-spk-inventory.md](cassini-spk-inventory.md). Exact segment-level metadata inspection remains a precondition for numerical trajectory ingestion.
