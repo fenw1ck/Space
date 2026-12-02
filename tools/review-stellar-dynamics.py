@@ -237,6 +237,87 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
     }
 
 
+def orbit_relative_rv_km_s(year: float) -> float:
+    # 2025 Table 6 visual-orbit branch; positive is receding B relative to A.
+    aa, period, ecc = 86.76, 707.1, 0.4424
+    inc,argp = map(math.radians,(52.99,150.61))
+    tp_jd=2596496.0
+    jd=2451545.0+(year-2000.0)*365.25
+    mean=2*math.pi*(jd-tp_jd)/(period*365.25)
+    mean=(mean+math.pi)%(2*math.pi)-math.pi
+    E=mean
+    for _ in range(40):
+        step=(E-ecc*math.sin(E)-mean)/(1-ecc*math.cos(E))
+        E-=step
+        if abs(step)<1e-13:
+            break
+    n=2*math.pi/period
+    dE=n/(1-ecc*math.cos(E))
+    vy0=aa*math.sqrt(1-ecc**2)*math.cos(E)*dE
+    vyp=(-aa*math.sin(E)*dE)*math.sin(argp)+vy0*math.cos(argp)
+    vlos_b_minus_a=-vyp*math.sin(inc)
+    # Choose the line-of-sight node sign consistent with observed B-A RV.
+    return -vlos_b_minus_a*4.7404704635
+
+
+def epoch_spectroscopy_review() -> dict[str, Any]:
+    path=ROOT/"data"/"61-cygni-rv-epoch.json"
+    if not path.exists():
+        raise FileNotFoundError("Epoch-tagged 61 Cyg spectroscopy artifact is required")
+    data=json.loads(path.read_text())
+    if data.get("query_status")!="complete":
+        raise ValueError("61 Cyg spectroscopy retrieval is incomplete")
+    a_rows=data["rows_by_star"]["61 Cyg A"]
+    b_rows=data["rows_by_star"]["61 Cyg B"]
+    used_a=set()
+    pairs=[]
+    for b in sorted(b_rows,key=lambda r:r["jd"]):
+        candidates=[
+            (abs(float(a["jd"])-float(b["jd"])),i,a)
+            for i,a in enumerate(a_rows)
+            if i not in used_a and a["instrument"]==b["instrument"]
+            and abs(float(a["jd"])-float(b["jd"]))<=45.0
+        ]
+        if not candidates:
+            continue
+        delta_days,index,a=min(candidates,key=lambda item:item[0])
+        used_a.add(index)
+        midpoint=(float(a["jd"])+float(b["jd"]))/2
+        year=2000.0+(midpoint-2451545.0)/365.25
+        observed=(float(b["rv_m_s_as_published"])-float(a["rv_m_s_as_published"]))/1000
+        error=math.hypot(float(a["rv_error_m_s"]),float(b["rv_error_m_s"]))/1000
+        predicted=orbit_relative_rv_km_s(year)
+        pairs.append({
+            "instrument":b["instrument"],"jd_midpoint":midpoint,
+            "year_midpoint":year,"pair_separation_days":delta_days,
+            "observed_delta_rv_B_minus_A_km_s":observed,
+            "formal_error_km_s":error,
+            "predicted_delta_rv_B_minus_A_km_s":predicted,
+            "residual_observed_minus_model_km_s":observed-predicted,
+        })
+    if pairs:
+        weights=[1/max(p["formal_error_km_s"]**2,1e-12) for p in pairs]
+        observed=sum(w*p["observed_delta_rv_B_minus_A_km_s"] for w,p in zip(weights,pairs))/sum(weights)
+        predicted=sum(w*p["predicted_delta_rv_B_minus_A_km_s"] for w,p in zip(weights,pairs))/sum(weights)
+        error=math.sqrt(1/sum(weights))
+        rms=math.sqrt(sum((p["observed_delta_rv_B_minus_A_km_s"]-p["predicted_delta_rv_B_minus_A_km_s"])**2 for p in pairs)/len(pairs))
+    else:
+        observed=predicted=error=rms=None
+    return {
+        "source":data["source"],"catalogue":data["catalogue"],
+        "epoch_window_jd":data["epoch_window_jd"],
+        "source_rows":{"61_Cyg_A":len(a_rows),"61_Cyg_B":len(b_rows)},
+        "matched_same_instrument_pairs_within_45_days":len(pairs),
+        "weighted_mean_observed_delta_rv_B_minus_A_km_s":observed,
+        "weighted_mean_orbit_prediction_km_s":predicted,
+        "formal_error_km_s":error,"rms_pair_model_residual_km_s":rms,
+        "pair_details":pairs,
+        "zero_point_cancellation":"The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A; the common same-instrument offset cancels in near-contemporaneous B-A differences.",
+        "status":"epoch_matched_differential_spectroscopy_available" if pairs else "no_same_instrument_epoch_pairs_found",
+        "caution":"Differential pairs validate the relative orbital RV; they do not independently establish an absolute systemic velocity for either component.",
+    }
+
+
 def main():
     snap = json.loads(INPUT.read_text())
     if snap.get("source_id_count") != 10 or snap.get("gaia_source_identity_check",{}).get("matched_source_count") != 10:
@@ -280,6 +361,7 @@ def main():
                 "parallax_A_mas":float(a["parallax"]),"parallax_B_mas":float(b["parallax"]),
                 "ruwe_A":float(a["ruwe"]),"ruwe_B":float(b["ruwe"])},
             "orbit_review":orbit_61_cyg_review(a,b),
+            "epoch_matched_spectroscopy":epoch_spectroscopy_review(),
             "gaia_epoch_rv":{
                 "table":"gaiadr3.vari_epoch_radial_velocity","query_status":aux["query_status"],
                 "rows_total":len(epoch_rows),"rows_accepted":len(valid),
@@ -301,7 +383,7 @@ def main():
         "proxima_wide_orbit":proxima_bound(),
         "global_decision":{"ten_star_sample_unchanged":True,"rectilinear_propagation_unchanged":True,
             "orbital_or_acceleration_corrections_applied":False,
-            "reason":"Proxima curvature is negligible over the 12-year playback. The complete 61 Cyg orbit/covariance and epoch-matched external RVs remain unresolved; Epsilon/Tau residual causes remain unclassified."},
+            "reason":"Proxima curvature is negligible at parsec scale. The 2025 61 Cyg relative orbit and component masses are validated against Gaia; differential epoch spectroscopy is assessed separately. Full joint posterior covariance remains unavailable. Epsilon/Tau residual causes remain unclassified."},
         "sources":["https://doi.org/10.1002/asna.20230004","https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf",
                    "https://doi.org/10.1051/0004-6361/202039587",
                    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
