@@ -25,9 +25,17 @@ def convert_position_angle_to_companion_relative_primary(pa_deg: float) -> float
     return (float(pa_deg) + 180.0) % 360.0
 
 
-def prepare_inputs(data_dir: Path = DATA, output_dir: Path = OUT) -> dict:
+def prepare_inputs(
+    data_dir: Path = DATA,
+    output_dir: Path = OUT,
+    hgca_path: Path = ROOT / "HGCA_vEDR3.fits",
+) -> dict:
+    from astropy.io import fits
+
     relative = json.loads((data_dir / "61-cygni-relative-astrometry.json").read_text())
     rv = json.loads((data_dir / "61-cygni-rv-full.json").read_text())
+    if not hgca_path.is_file():
+        raise FileNotFoundError(hgca_path)
 
     b_rows = rv["rows_by_component"]["61 Cyg B"]
     a_rows = rv["rows_by_component"]["61 Cyg A"]
@@ -69,6 +77,19 @@ def prepare_inputs(data_dir: Path = DATA, output_dir: Path = OUT) -> dict:
                 f'{pa:.9g} {row["position_angle_error_deg"]:.9g} 0 0\n'
             )
 
+    # Apply the published 1.28 parallax-error inflation to the B primary only.
+    # Keep the downloaded official FITS immutable and write a fit-specific copy.
+    hgca_fit_path = output_dir / "HGCA_vEDR3_61cyg_B_fit.fits"
+    with fits.open(hgca_path, memmap=False) as hdus:
+        table = hdus[1].data
+        mask = table["hip_id"] == 104217
+        if int(mask.sum()) != 1:
+            raise ValueError("Expected exactly one HIP 104217 row in official HGCA FITS")
+        raw_parallax_error = float(table["parallax_gaia_error"][mask][0])
+        table["parallax_gaia_error"][mask] = raw_parallax_error * 1.28
+        hdus.writeto(hgca_fit_path, overwrite=True)
+    inflated_parallax_error = raw_parallax_error * 1.28
+
     start_path = output_dir / "start_61cyg_B.dat"
     # Published Table 6 values initialize walkers only; they are not priors.
     e = 0.4424
@@ -107,7 +128,7 @@ def prepare_inputs(data_dir: Path = DATA, output_dir: Path = OUT) -> dict:
     config_path = output_dir / "61cyg_B.ini"
     config = f"""[data_paths]
 HipID = 104217
-HGCAFile = HGCA_vEDR3.fits
+HGCAFile = {hgca_fit_path.relative_to(ROOT).as_posix()}
 RVFile = {rv_path.relative_to(ROOT).as_posix()}
 relRVFile = None
 AstrometryFile = {ast_path.relative_to(ROOT).as_posix()}
@@ -180,7 +201,14 @@ check_convergence = True
             "companion_mass": "log-flat default orvara prior",
             "semimajor_axis": "log-flat default orvara prior",
             "inclination": "sin(i) default orvara prior",
-            "parallax": "Gaussian prior from Giovinazzi et al. 2025 Table 5: 286.0054 +/- 0.0370 mas (1.28-inflated)",
+            "parallax": {
+                "value_mas": 286.00534,
+                "raw_hgca_error_mas": raw_parallax_error,
+                "inflation_factor": 1.28,
+                "fit_error_mas": inflated_parallax_error,
+                "source": "Giovinazzi et al. 2025 Table 5",
+                "note": "A fit-specific HGCA copy inflates only HIP 104217's parallax error; the downloaded official FITS remains unchanged."
+            },
             "companion_a_pm": "Gaussian prior from Table 5: pmRA=4164.209 +/- 0.075 and pmDec=3249.614 +/- 0.075 mas/yr; PM correlation retained from HGCA Gaia row",
             "jitter": "log-flat per instrument, 1e-5 to 50 m/s",
             "other_orbital_parameters": "orvara defaults: uniform",
@@ -197,7 +225,16 @@ check_convergence = True
         },
         "files": {
             path.name: {"sha256": sha256(path), "bytes": path.stat().st_size}
-            for path in (rv_path, ast_path, start_path, config_path)
+            for path in (rv_path, ast_path, start_path, config_path, hgca_fit_path)
+        },
+        "official_hgca_fit_input": {
+            "source_file": hgca_path.name,
+            "source_sha256": sha256(hgca_path),
+            "fit_copy": hgca_fit_path.name,
+            "primary_hip_id": 104217,
+            "parallax_error_raw_mas": raw_parallax_error,
+            "parallax_error_fit_mas": inflated_parallax_error,
+            "parallax_error_inflation_factor": 1.28,
         },
         "source_artifacts": {
             "relative_astrometry": sha256(data_dir / "61-cygni-relative-astrometry.json"),
