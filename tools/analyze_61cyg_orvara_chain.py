@@ -235,7 +235,7 @@ def main(chain_path: Path | None = None):
     pred_sep, pred_pa = relative_position(p_samples, GAIA_J2016_JD, parallax_samples_mas)
     pos_summary = {
         "separation_arcsec": quantile_summary(pred_sep),
-        "position_angle_B_relative_to_A_deg": {
+        "position_angle_A_relative_to_B_deg": {
             "q16": circular_summary_deg(pred_pa, 152.5697)[0],
             "median": circular_summary_deg(pred_pa, 152.5697)[1],
             "q84": circular_summary_deg(pred_pa, 152.5697)[2],
