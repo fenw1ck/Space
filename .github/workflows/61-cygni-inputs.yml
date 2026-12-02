@@ -35,8 +35,15 @@ jobs:
 
           relative = json.loads(Path("data/61-cygni-relative-astrometry.json").read_text())
           hgca = json.loads(Path("data/61-cygni-hgca.json").read_text())
+          rv = json.loads(Path("data/61-cygni-rv-full.json").read_text())
           if relative["rows_selected_for_61_cygni"] < 1:
               raise SystemExit("No 61 Cyg relative-astrometry rows were acquired")
+          if set(rv["rows_by_component"]) != {"61 Cyg A", "61 Cyg B"}:
+              raise SystemExit("Full RV artifact must preserve both 61 Cyg components")
+          if rv["rows_selected_for_61_cygni"] != sum(len(rows) for rows in rv["rows_by_component"].values()):
+              raise SystemExit("RV component row count does not match the preserved rows")
+          if rv["orvara_ready"]:
+              raise SystemExit("Raw component RV series must not be marked orvara-ready")
           if {row["hip_id"] for row in hgca["rows"]} != {104214, 104217}:
               raise SystemExit("HGCA rows do not contain exactly HIP 104214 and 104217")
           if any(not row["raw_columns"] for row in hgca["rows"]):
@@ -46,6 +53,8 @@ jobs:
           if hgca["orvara_ready"]:
               raise SystemExit("Exact HGCA table rows must not be marked as the official orvara FITS input")
           print(f"Relative astrometry rows: {relative['rows_selected_for_61_cygni']}")
+          print(f"Full RV rows: {rv['rows_selected_for_61_cygni']}")
+          print(f"RV component counts: A={len(rv['rows_by_component']['61 Cyg A'])}, B={len(rv['rows_by_component']['61 Cyg B'])}")
           print(f"HGCA exact rows: {len(hgca['rows'])}")
           print(f"HGCA covariance-like fields: {hgca['covariance_field_names_in_returned_table']}")
           PY
@@ -54,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/61-cygni-relative-astrometry.json data/61-cygni-hgca.json
+          git add data/61-cygni-relative-astrometry.json data/61-cygni-rv-full.json data/61-cygni-hgca.json
           if git diff --cached --quiet; then
             echo "61 Cygni input artifacts are already current."
             exit 0
