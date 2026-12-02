@@ -17,7 +17,7 @@ from tools.validate_61cyg_orvara_preflight import PUBLISHED
 def optimize(config_path: Path, output_dir: Path, n_starts: int = 5) -> dict:
     from orvara import orbit
     from orvara.config import load_config
-    from orvara.main import get_gaia_catalog_companion, initialize_data
+    from orvara.main import get_gaia_catalog_companion, get_priors, initialize_data, lnprob
 
     config = load_config(str(config_path), require_fit=True, strict=True)
     companion = get_gaia_catalog_companion(config)
@@ -109,6 +109,72 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 5) -> dict:
     bound_hits = [{"coordinate": i, "bound": list(bounds[i]), "value": float(x[i])}
                   for i in range(len(bounds))
                   if min(abs(x[i]-bounds[i][0]), abs(x[i]-bounds[i][1])) < 1e-4*max(1, abs(bounds[i][0]), abs(bounds[i][1]))]
+
+    # Re-evaluate the winning vector through ORVARA's reporting path, then
+    # split Gaia proper-motion residuals into primary and companion terms.
+    theta_best = to_theta(x)
+    priors = get_priors(config)
+    info, _ = lnprob(
+        theta_best, returninfo=True, RVoffsets=True, use_epoch_astrometry=False,
+        data=data, nplanets=1, H1f=h1f, H2f=h2f, Gf=gf,
+        priors=priors, njitters=njitters,
+    )
+    gaia_model = orbit.Model(data)
+    gaia_params = orbit.Params(theta_best, 0, 1, data.nInst, njitters)
+    orbit.calc_EA_RPP(data, gaia_params, gaia_model)
+    orbit.calc_RV(data, gaia_params, gaia_model)
+    orbit.calc_offsets(data, gaia_params, gaia_model, 0)
+    orbit.calc_PMs_no_epoch_astrometry(data, gaia_model)
+
+    def pm_chi2(resid_arcsec_yr, era_mas_yr, edec_mas_yr, corr):
+        era, edec = float(era_mas_yr)*1e-3, float(edec_mas_yr)*1e-3
+        cov = np.array([[era*era, corr*era*edec], [corr*era*edec, edec*edec]])
+        resid = np.asarray(resid_arcsec_yr, dtype=float)
+        return float(resid @ np.linalg.inv(cov) @ resid)
+
+    primary_resid = np.array([
+        float(info.plx_best)*float(gaia_model.pmra_G)-float(data.pmra_G)+float(info.pmra_best),
+        float(info.plx_best)*float(gaia_model.pmdec_G)-float(data.pmdec_G)+float(info.pmdec_best),
+    ])
+    companion_resid = np.array([
+        float(info.plx_best)*float(gaia_model.pmra_G_B)-float(data.pmra_G_B)+float(info.pmra_best),
+        float(info.plx_best)*float(gaia_model.pmdec_G_B)-float(data.pmdec_G_B)+float(info.pmdec_best),
+    ])
+    companion_chi2 = pm_chi2(
+        companion_resid, companion["e_pmra"], companion["e_pmdec"],
+        companion["corr_pmra_pmdec"])
+    from astropy.io import fits
+    with fits.open(config.get("data_paths", "HGCAFile"), memmap=False) as hdus:
+        bfit = hdus[1].data[hdus[1].data["hip_id"] == 104217][0]
+        primary_chi2 = pm_chi2(
+            primary_resid, float(bfit["pmra_gaia_error"]),
+            float(bfit["pmdec_gaia_error"]), float(bfit["pmra_pmdec_gaia"]))
+    gaia_comparison = {
+        "primary_B": {
+            "residual_east_mas_per_year": float(primary_resid[0]*1000),
+            "residual_north_mas_per_year": float(primary_resid[1]*1000),
+            "chi_square": primary_chi2,
+        },
+        "resolved_companion_A": {
+            "residual_east_mas_per_year": float(companion_resid[0]*1000),
+            "residual_north_mas_per_year": float(companion_resid[1]*1000),
+            "chi_square": companion_chi2,
+        },
+        "sum_component_chi_square": primary_chi2 + companion_chi2,
+        "orvara_total_gaia_chi_square": float(info.chisq_G),
+        "cross_source_A_B_covariance_available": False,
+    }
+    gaia_model.free()
+    gaia_params.free()
+    likelihood_components = {
+        "relative_astrometry_separation": float(info.chisq_sep),
+        "relative_astrometry_position_angle": float(info.chisq_PA),
+        "hipparcos": float(info.chisq_H),
+        "hipparcos_gaia": float(info.chisq_HG),
+        "gaia_including_companion": float(info.chisq_G),
+        "parallax": float(((float(data.plx)-float(info.plx_best))/float(data.plx_err))**2),
+        "relative_radial_velocity": float(info.chisq_relRV),
+    }
     report = {
         "schema_version": "1.0.0",
         "artifact": "61-cygni-deterministic-orvara-likelihood-optimization",
@@ -121,6 +187,8 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 5) -> dict:
         "best_rv_jitters_m_s": list(map(float, 10**x[8:])),
         "best_orvara_theta": winner["orvara_theta"],
         "best_minus_2_log_likelihood_up_to_constants": winner["minus_2_log_likelihood_up_to_constants"],
+        "best_fit_likelihood_components": likelihood_components,
+        "best_fit_gaia_component_comparison": gaia_comparison,
         "bound_hits": bound_hits, "boundary_solution_warning": bool(bound_hits),
         "function_evaluations_total": calls, "starts": results,
         "interpretation": "Bounded likelihood optimum, not posterior median or published joint solution. Boundary hits, differing local optima, and the explicit bounds must be considered before interpreting it scientifically.",
@@ -135,7 +203,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", type=Path, required=True)
     p.add_argument("--output-dir", type=Path, default=Path("build/orvara_61cyg"))
-    p.add_argument("--starts", type=int, default=5)
+    p.add_argument("--starts", type=int, default=12)
     a = p.parse_args()
     print(json.dumps(optimize(a.config, a.output_dir, a.starts), indent=2, sort_keys=True))
 
