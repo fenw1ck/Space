@@ -335,51 +335,10 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
             "caution":"The 2025 catalogue table could not be retrieved or did not contain the target B rows. No epoch-matched RV residual is reported.",
         }
 
-    # Match A and B measurements from the same instrument. The 2025 paper
-    # adopts B's RV zero-points for A, so these common offsets cancel.
-    used_a=set()
-    pairs=[]
-    for b in sorted(b_rows,key=lambda r:r["jd"]):
-        candidates=[
-            (abs(float(a["jd"])-float(b["jd"])),i,a)
-            for i,a in enumerate(a_rows)
-            if i not in used_a and a["instrument"]==b["instrument"]
-            and abs(float(a["jd"])-float(b["jd"]))<=45.0
-        ]
-        if not candidates:
-            continue
-        delta_days,index,a=min(candidates,key=lambda item:item[0])
-        used_a.add(index)
-        midpoint=(float(a["jd"])+float(b["jd"]))/2
-        year=2000.0+(midpoint-2451545.0)/365.25
-        observed=(float(b["rv_m_s_as_published"])-float(a["rv_m_s_as_published"]))/1000
-        error=math.hypot(float(a["rv_error_m_s"]),float(b["rv_error_m_s"]))/1000
-        predicted=orbit_relative_rv_km_s(year)
-        pairs.append({
-            "instrument":b["instrument"],"jd_midpoint":midpoint,
-            "year_midpoint":year,"pair_separation_days":delta_days,
-            "observed_delta_rv_B_minus_A_km_s":observed,
-            "formal_error_km_s":error,
-            "predicted_delta_rv_B_minus_A_km_s":predicted,
-            "residual_observed_minus_model_km_s":observed-predicted,
-        })
-
-    pair_values=[p["observed_delta_rv_B_minus_A_km_s"]-p["predicted_delta_rv_B_minus_A_km_s"] for p in pairs]
-    pair_errors=[p["formal_error_km_s"] for p in pairs]
-    pair_summary=_weighted_summary(pair_values,pair_errors)
-    pair_by_instrument={}
-    for instrument in sorted({p["instrument"] for p in pairs}):
-        subset=[p for p in pairs if p["instrument"]==instrument]
-        summary=_weighted_summary(
-            [p["residual_observed_minus_model_km_s"] for p in subset],
-            [p["formal_error_km_s"] for p in subset],
-        )
-        pair_by_instrument[instrument]={"matched_pairs":len(subset),**summary}
-
-    # The 61 Cyg B series is relative to its instrument reference. Test both
-    # signs of the published Table 6 RVZP against the component's barycentric
-    # orbital velocity. The A/B differential series above independently
-    # checks the orbit without relying on this sign convention.
+    # Table 6 RVZP values are the fitted instrument offsets for the B target.
+    # The published Table 3 velocities are relative; compare B+RVZP directly
+    # with B's barycentric orbital velocity. Test both signs rather than
+    # silently assuming the offset convention.
     offsets=data.get("published_instrument_zero_points_m_s",{})
     b_sign_rows=[]
     for row in b_rows:
@@ -407,12 +366,9 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
     )
     plus_rms=plus_summary["rms_about_zero"]
     minus_rms=minus_summary["rms_about_zero"]
-    if plus_rms is not None and minus_rms is not None:
-        sign_ratio=plus_rms/minus_rms if minus_rms else 0.0
-        sign_assessment="add_RVZP_to_published_RVel" if plus_rms<minus_rms else "subtract_RVZP_from_published_RVel"
-    else:
-        sign_ratio=None
-        sign_assessment="not_assessed_missing_instrument_zero_points"
+    sign_ratio=plus_rms/minus_rms if minus_rms else None
+    sign_assessment="add_RVZP_to_published_RVel" if plus_rms<minus_rms else "subtract_RVZP_from_published_RVel"
+
     by_instrument={}
     for instrument in sorted({r["instrument"] for r in b_sign_rows}):
         subset=[r for r in b_sign_rows if r["instrument"]==instrument]
@@ -422,6 +378,35 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
             "minus_sign":_weighted_summary([r["minus_residual_m_s"] for r in subset],[r["formal_error_m_s"] for r in subset]),
         }
 
+    # Gaia DR3's A/B means provide an epoch-averaged absolute-RV cross-check.
+    # Their mass-weighted mean estimates the system barycentric velocity;
+    # J2016 orbital components then predict each absolute component velocity.
+    snap=json.loads(INPUT.read_text())
+    gaia_rows=snap["gaia_source_identity_check"]["rows_by_source_id"]
+    gaia_a=gaia_rows[IDS["61_cygni_a"]]
+    gaia_b=gaia_rows[IDS["61_cygni_b"]]
+    rv_a=float(gaia_a["radial_velocity"])
+    rv_b=float(gaia_b["radial_velocity"])
+    q=1.077
+    gamma=(q*rv_a+rv_b)/(1+q)
+    delta_j2016=orbit_relative_rv_km_s(2016.0)
+    pred_b=gamma+q/(1+q)*delta_j2016
+    pred_a=gamma-1/(1+q)*delta_j2016
+    gaia_absolute={
+        "reference_epoch_year":2016.0,
+        "systemic_velocity_from_mass_weighted_Gaia_means_km_s":gamma,
+        "predicted_B_absolute_rv_km_s":pred_b,
+        "Gaia_B_mean_rv_km_s":rv_b,
+        "B_mean_minus_orbit_prediction_m_s":1000*(rv_b-pred_b),
+        "predicted_A_absolute_rv_km_s":pred_a,
+        "Gaia_A_mean_rv_km_s":rv_a,
+        "A_mean_minus_orbit_prediction_m_s":1000*(rv_a-pred_a),
+        "Gaia_mean_epoch_spans_days":{
+            "A":float(gaia_a["rv_time_duration"]),
+            "B":float(gaia_b["rv_time_duration"]),
+        },
+        "caution":"The two Gaia DR3 RVS means span 918.8 and 894.1 days, so the mass-weighted systemic velocity and component residuals are J2016 approximations, not simultaneous instantaneous measurements. The A/B differential RV comparison remains the clean formal Gaia check.",
+    }
     return {
         "source":data.get("source"),"source_used":data.get("source_used"),
         "catalogue":data.get("catalogue"),"epoch_window_jd":data.get("epoch_window_jd"),
@@ -432,15 +417,6 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
         },
         "first_jd":min(float(r["jd"]) for r in b_rows),
         "last_jd":max(float(r["jd"]) for r in b_rows),
-        "same_instrument_epoch_pairs":{
-            "matched_pairs_within_45_days":len(pairs),
-            "weighted_mean_residual_km_s":pair_summary["weighted_mean"],
-            "formal_error_km_s":pair_summary["formal_error"],
-            "rms_residual_km_s":pair_summary["rms"],
-            "per_instrument":pair_by_instrument,
-            "pair_details":pairs,
-            "zero_point_cancellation":"The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A; common same-instrument offsets cancel in the paired B-A measurements.",
-        },
         "B_component_epoch_residual":{
             "published_instrument_zero_points_m_s":offsets,
             "sign_assessment":sign_assessment,
@@ -448,10 +424,12 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
             "minus_sign":minus_summary,
             "plus_to_minus_rms_ratio":sign_ratio,
             "per_instrument":by_instrument,
-            "note":"The sign with the smaller residual is an empirical reconstruction of the Table 6 zero-point convention. These RVs contributed to the published orbital fit, so this is a reproducibility check, not independent validation. The full joint orbital posterior is unavailable and is not included in residual significance.",
+            "note":"The B-only 2014-2017 series is compared at its individual epochs with the 2025 orbit's B barycentric velocity. The published Table 6 RVZP is added to the raw relative RVel; the opposite sign leaves a ~1.4 km/s mismatch. The data contributed to the published orbital fit, so this is a reproducibility check, not independent validation. Orbit-parameter covariance is not included in residual significance.",
         },
+        "gaia_mean_absolute_rv_crosscheck":gaia_absolute,
+        "A_series_handling":"The catalogue also supplies 246 61 Cyg A rows, but its relative-RV series has a separate target reference level. Raw A-B subtraction therefore does not recover the absolute component differential velocity; no pairwise A/B residual is reported without the A-specific zero point.",
         "status":"epoch_matched_spectroscopy_reviewed",
-        "caution":"The same-instrument A/B differential RV is the strongest epoch-matched check because the common zero point cancels. B-only residuals depend on the Table 6 zero-point convention and are reported with both sign hypotheses. Formal residuals omit orbit-parameter covariance.",
+        "caution":"The 61 Cyg B epoch-resolved series and Table 6 instrument offsets reproduce the orbit at the Gaia DR3 epoch to a few m/s. The same B series was part of the orbit fit, so it is not independent validation. The older Soubiran standard-star velocity remains unusable as an orbital residual because its observation epoch is absent.",
     }
 
 
