@@ -75,3 +75,16 @@ def test_61_cyg_orbital_curvature_is_material_for_component_astrometry():
     for mass_case in review["component_curvature_sensitivity"]["mass_ratio_cases"].values():
         for component in ("A", "B"):
             assert mass_case["component_departure_from_J2016_tangent"]["2038"][component]["departure_sky_mas"] > 50
+
+
+def test_61_cyg_epoch_matched_b_radial_velocities_reproduce_orbit():
+    report = DYNAMICS.epoch_spectroscopy_review()
+    assert report["status"] == "epoch_matched_spectroscopy_reviewed"
+    assert report["source_rows"]["61_Cyg_B"] >= 150
+    residual = report["B_component_epoch_residual"]
+    assert residual["sign_assessment"] == "add_RVZP_to_published_RVel"
+    assert residual["plus_to_minus_rms_ratio"] < 0.01
+    assert abs(residual["plus_sign"]["weighted_mean"]) < 20.0
+    assert residual["plus_sign"]["rms_about_zero"] < 10.0
+    gaia = report["gaia_mean_absolute_rv_crosscheck"]
+    assert abs(gaia["B_mean_minus_orbit_prediction_m_s"]) < 50.0
