@@ -33,6 +33,7 @@ def test_proxima_wide_orbit_curvature_is_negligible_and_bounded():
     assert report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"] < 1.0
     assert report["current_orbit_phase_estimate"]["angular_departure_at_2038_mas"] < report["worst_case_periastron_bound"]["angular_departure_at_2038_mas"]
     assert report["current_orbit_phase_estimate"]["curvature_accumulated_during_2026_2038_au"] < 0.001
+    assert report["assumptions"]["Alpha_Cen_AB_mass_solar"] == 1.988
 
 def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
     a = {
