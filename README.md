@@ -688,3 +688,6 @@ The selected operational R load order is a project-defined chronological composi
 
 
 **Gaia covariance benchmark:** Vasiliev et al.'s EDR3 proper-motion spatial covariance model evaluates to about 688 (μas/year)² at the 61 Cygni A/B separation. If applied unadjusted, it corresponds to approximate A/B PM correlations of 0.47–0.48 and lowers the illustrative relative-PM uncertainty from about 0.061 to 0.0485 mas/year. This is a sensitivity benchmark only: its cluster calibration is for much fainter stars (G 13–18), not these G 4.8/5.5 components, and it does not supply the full cross-source covariance block. The Pulkovo 0.001-year epoch precision implies a rounding half-width of 0.0005 year (0.183 day), not a formal physical timing uncertainty. Details are in [docs/61-cygni-covariance-source-audit.md](docs/61-cygni-covariance-source-audit.md).
+
+
+**Pulkovo weighting implication:** using the published program-average errors, each annual mean carries roughly 15.8 times the weight of one nightly observation in separation and 9.3 times in position angle. Six means therefore represent approximately 95 nightly-observation equivalents in separation and 56 in position angle. If they are aggregates of the same nightly data, treating both programs as independent could nearly double the effective weight of this Pulkovo series.
