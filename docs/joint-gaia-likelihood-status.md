@@ -36,11 +36,14 @@ A full new-objective scalar is not expected to equal native `calcL` at (K=0). Na
 
 The pinned ORVARA `calcL` relative-RV loop assigns `chisq_relRV` rather than accumulating it, so only the final relative-RV datum contributes. The adapter preserves that behavior for like-for-like reference calculations. This is a source-level behavior that must be reviewed separately before any proposed correction.
 
-## Validation status
+## Deterministic optimizer integration and baseline run
 
-**26 focused tests passed**
+`tools/optimize_61cyg_orvara_likelihood.py` now calls `orvara_runtime_joint_likelihood` in place of native `calcL`. It supplies an explicit zero 5x5 standardized cross-source matrix (K=0), preserves the existing orbital parameterization, bounds, deterministic multi-start initializations, and profiled RV jitter treatment, and uses the already-tested pinned-ORVARA model calculations. It loads the Gaia A/B audit JSON, official fit-specific HGCA FITS, relative-astrometry text input, and primary-B RV input. Before optimization it validates Gaia source IDs, required files, exactly one HIP 104217 row, the relative-astrometry schema, and exactly one J2016.0 duplicate. It does not invoke MCMC.
 
-GitHub Actions run [46821563249](https://github.com/fenw1ck/Space/actions/runs/46821563249) installed the pinned ORVARA Cython runtime and passed:
-`tests/test_joint_gaia_likelihood.py` and `tests/test_orvara_joint_runtime.py` — **26 passed**.
+The report records the marginalized joint astrometric and RV objectives separately; Gaia, Hipparcos PM, HGCA PM, and independent relative-astrometry block chi-square, covariance log determinant, and observation counts at the shared nuisance MLE; per-instrument RV profiled zero points, jitters, chi-square, and objective contributions; all starting-point outcomes; parameter bounds and boundary hits; and the K=0 assumption.
 
-The optimizer has **not** been invoked with the joint likelihood. `tools/optimize_61cyg_orvara_likelihood.py` still calls native `calcL`; the next implementation task is to wire the tested runtime adapter into that optimizer objective and replace its native-only report decomposition. The required fit configuration and normalized ORVARA text inputs must also be verified before running it. No deterministic joint-likelihood optimization, multi-start stability report, or scientific acceptance is claimed. MCMC remains paused.
+**Validation:** focused tests passed again in run [46823223619](https://github.com/fenw1ck/Space/actions/runs/46823223619): `tests/test_joint_gaia_likelihood.py` and `tests/test_orvara_joint_runtime.py` — **26 passed**. Python compilation, ORVARA input preparation, configuration checks, and published-orbit geometry preflight passed in run [46823007539](https://github.com/fenw1ck/Space/actions/runs/46823007539). Its first optimizer invocation failed before the first likelihood evaluation because an Astropy `FITS_record` does not provide `.copy()`. The code now converts the selected HGCA row to a field dictionary. Run [46823223700](https://github.com/fenw1ck/Space/actions/runs/46823223700) reached the optimizer but was cancelled by a subsequent workflow update before producing a retained result. The current retry is [46823406157](https://github.com/fenw1ck/Space/actions/runs/46823406157).
+
+**Not yet established:** no deterministic best-fit solution, successful starting-point count, local-optimum agreement, boundary assessment, or final likelihood decomposition has been retained. The optimizer result is not scientifically assessed. MCMC remains paused.
+
+**Next step:** complete run [46823406157](https://github.com/fenw1ck/Space/actions/runs/46823406157), retrieve and inspect its full report, and assess the baseline solution before any covariance expansion. If it fails, investigate that failure rather than relaxing the scientific model.
