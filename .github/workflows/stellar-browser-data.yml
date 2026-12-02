@@ -57,8 +57,8 @@ jobs:
           assert report["high_ruwe_targets"]["epsilon_eridani"]["corrected_flux_excess"]["sigma_gate_applicable"] is False
           assert report["high_ruwe_targets"]["tau_ceti"]["corrected_flux_excess"]["sigma_gate_applicable"] is False
           assert report["proxima_wide_orbit"]["decision"] == "negligible_for_parsec_scale_playback"
-          assert report["sixty_one_cygni"]["orbit_review"]["status"].startswith("2025_relative_orbit_validated")
-          print("Validated C* applicability, Proxima curvature bound, and 2025 61 Cyg orbit match to Gaia DR3.")
+          assert report["sixty_one_cygni"]["orbit_review"]["status"].startswith("2025_relative_position_and_RV_validated")
+          print("Validated C* applicability, Proxima curvature bound, 61 Cyg position/RV match, and proper-motion uncertainty accounting.")
           PY
       - name: Validate complete NSS table coverage
         run: |
