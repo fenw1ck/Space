@@ -58,7 +58,7 @@ jobs:
           python tools/optimize_61cyg_orvara_likelihood.py \
             --config build/orvara_61cyg/61cyg_B.ini \
             --output-dir build/orvara_61cyg \
-            --starts 5
+            --starts 12
       - name: Upload deterministic preflight and optimization reports
         uses: actions/upload-artifact@v4
         with:
