@@ -47,16 +47,26 @@ def normalize_target(value: str) -> str | None:
 
 
 def parse_tsv(payload: str) -> list[dict]:
-    lines = [
-        line for line in payload.splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    ]
-    if not lines:
-        return []
-    header_index = next((i for i, line in enumerate(lines) if "Star" in line and "JD" in line and "\t" in line), None)
+    lines = [line.rstrip("\\r\\n") for line in payload.splitlines() if line.strip()]
+    header_index = None
+    header = None
+    required = {"Star", "JD", "RVel", "e_RVel", "Inst"}
+    for index, line in enumerate(lines):
+        candidate = line.lstrip("#").strip()
+        columns = {part.strip() for part in candidate.split("\\t")}
+        if required.issubset(columns):
+            header_index, header = index, candidate
+            break
     if header_index is None:
         return []
-    reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])), delimiter="\t")
+    table_lines = [header]
+    for line in lines[header_index + 1:]:
+        if line.lstrip().startswith("#"):
+            continue
+        if not line.strip() or set(line.strip()) <= set("-+| "):
+            continue
+        table_lines.append(line)
+    reader = csv.DictReader(io.StringIO("\\n".join(table_lines)), delimiter="\\t")
     result = []
     for row in reader:
         name = normalize_target(row.get("Star", ""))
