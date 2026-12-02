@@ -779,5 +779,5 @@
       }
     });
   });
-  activate("1", false);
+  activate(tabs[0].dataset.roadmapTab, false);
 })();
