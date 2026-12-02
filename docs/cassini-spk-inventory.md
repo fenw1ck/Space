@@ -81,3 +81,14 @@ Before importing any numerical Cassini state:
 7. Save a machine-readable inventory with source URLs, retrieval time, SHA-256 checksums, exact file order, segment metadata, and validation results.
 
 **Ingestion boundary:** this is an archive-level inventory and policy, not a validated numerical trajectory. No Cassini states have been imported into `trajectory-playback.json`, and no browser artifact has been changed.
+
+
+## Latest terminal-year meta-kernel: inventory status
+
+The NAIF archive directory index confirms that `cas_2017_v05.tm` is the latest 2017 meta-kernel version listed: modified 2026-06-10 16:31 UTC, size 7.9 kB. Earlier versions `v01` through `v04` are superseded. The directory lists the analogous latest yearly files through `cas_2016_v08.tm`; the 2017 file is the terminal-year set for the archive's last mission year. NAIF's general meta-kernel guidance says to use the latest version for each year and load yearly meta-kernels in chronological order for multi-year coverage.
+
+The archive's `mkinfo.txt` (publication date 2024-02-01) says that the kernel order inside each meta-kernel determines precedence, with the latest-listed kernel taking priority. It specifically says overlapping satellite SPKs use the later-listed SPK for higher priority. For CKs, both final predicted and operational reconstructed orientation kernels are included, with reconstructed CKs listed later and taking precedence; predicted CKs can fill reconstructed-CK gaps. It also warns that the generic PCK may not contain all Cassini-specific constants and may differ for parameters present in both files.
+
+**Retrieval limitation:** the directory index and `mkinfo.txt` are readable, but the NAIF text endpoint for the actual `cas_2017_v05.tm` body is not retrievable through the available browser/file-fetch path in this session. Consequently, this document does not claim to have extracted or verified its literal `KERNELS_TO_LOAD` array. The exact ordered filename list remains an explicit blocker. Do not construct a substitute list from directory order or a different example meta-kernel. Obtain the text file with a direct NAIF archive download in an environment with network access, preserve its original bytes and SHA-256, then parse and check every referenced file exists before treating the list as complete.
+
+Sources: NAIF [meta-kernel directory index](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/extras/mk/), [mkinfo.txt](https://naif.jpl.nasa.gov/pub/naif/pds/data/co-s_j_e_v-spice-6-v1.0/cosp_1000/extras/mk/mkinfo.txt), and [general meta-kernel guidance](https://naif.jpl.nasa.gov/naif/furnsh_details.html).
