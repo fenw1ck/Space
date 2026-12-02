@@ -708,13 +708,17 @@ def orvara_runtime_joint_likelihood(
         jitter_variance, **relative_kwargs,
     )
     beta = np.asarray(marginalized["nuisance_mle"], dtype=float)
-    block_chi2 = {}
+    block_diagnostics = {}
     for name, block in astrometry["blocks"].items():
         m = np.asarray(block["information"], dtype=float)
         b = np.asarray(block["rhs"], dtype=float)
-        block_chi2[name] = float(
-            block["quadratic"] - 2.0*beta@b + beta@m@beta
-        )
+        block_diagnostics[name] = {
+            "chi_square_at_shared_nuisance_mle": float(
+                block["quadratic"] - 2.0*beta@b + beta@m@beta
+            ),
+            "logdet_covariance": float(block["logdet_covariance"]),
+            "n_observations": int(block["n_observations"]),
+        }
     return {
         "minus_2_log_likelihood_up_to_constants": float(astrometric_minus2 + rv_minus2),
         "astrometric_minus_2_log_likelihood_up_to_constants": float(astrometric_minus2),
@@ -722,7 +726,7 @@ def orvara_runtime_joint_likelihood(
         "astrometric_chi_square": float(marginalized["chi_square"]),
         "logdet_nuisance_information": float(marginalized["logdet_nuisance_information"]),
         "nuisance_mle": beta,
-        "astrometric_block_chi_square_at_shared_mle": block_chi2,
+        "astrometric_block_diagnostics_at_shared_mle": block_diagnostics,
         "gaia_position_row_index": coeff["gaia_position_row_index"],
         "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
         "nuisance_statistics": astrometry["combined"],
