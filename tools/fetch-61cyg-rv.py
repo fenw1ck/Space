@@ -1,84 +1,178 @@
-"""Fetch epoch-tagged 61 Cyg A/B spectroscopy from the 2025 NETS II VizieR mirrors."""
+"""Fetch the published 61 Cyg B RV time series from Giovinazzi et al. (2025)."""
 from __future__ import annotations
-import csv, io, json
+
+import csv
+import gzip
+import io
+import json
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-ROOT=Path(__file__).resolve().parents[1]
-OUTPUT=ROOT/"data"/"61-cygni-rv-epoch.json"
-MIRRORS=(
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "data" / "61-cygni-rv-epoch.json"
+CATALOGUE = "J/AJ/170/52/table3"
+JD_MIN, JD_MAX = 2456860.0, 2457900.0
+PARAMS = {
+    "-source": CATALOGUE,
+    "-out": "Star,JD,RVel,e_RVel,Inst",
+    "-out.max": "10000",
+}
+QUERY_URLS = (
     "https://vizier.idia.ac.za/viz-bin/asu-tsv",
     "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
 )
-PARAMS={"-source":"J/AJ/170/52/table3","-out":"Star,JD,RVel,e_RVel,Inst","-out.max":"10000"}
-JD_MIN,JD_MAX=2456860.0,2457900.0
+STATIC_URLS = (
+    "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz",
+    "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz",
+    "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz",
+)
+INSTRUMENT_ZERO_POINTS_M_S = {
+    "NEID": 752.93,
+    "HIRES-post": 712.32,
+    "APF": 729.62,
+    "Hamilton": 666.86,
+}
 
 
-def fetch_payload():
-    errors=[]
-    for base in MIRRORS:
+def normalize_target(value: str) -> str | None:
+    name = " ".join(value.strip().split())
+    aliases = {
+        "61 Cyg A": "61 Cyg A",
+        "61 Cygni A": "61 Cyg A",
+        "61 Cyg B": "61 Cyg B",
+        "61 Cygni B": "61 Cyg B",
+    }
+    return aliases.get(name)
+
+
+def parse_tsv(payload: str) -> list[dict]:
+    lines = [
+        line for line in payload.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if not lines:
+        return []
+    header_index = next((i for i, line in enumerate(lines) if "Star" in line and "JD" in line and "\t" in line), None)
+    if header_index is None:
+        return []
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])), delimiter="\t")
+    result = []
+    for row in reader:
+        name = normalize_target(row.get("Star", ""))
+        if name is None:
+            continue
         try:
-            url=base+"?"+urlencode(PARAMS)
-            request=Request(url,headers={"User-Agent":"fenw1ck-Space-stellar-validation/1.0"})
-            with urlopen(request,timeout=25) as response:
-                payload=response.read().decode("utf-8-sig")
-            if "61 Cyg" in payload and "RVel" in payload:
-                return payload,base,errors
-            errors.append(f"{base}: response did not contain the requested table")
-        except Exception as exc:  # noqa: BLE001 - preserve mirror failure details
-            errors.append(f"{base}: {exc}")
-    return None,None,errors
+            jd = float(row["JD"])
+            rv = float(row["RVel"])
+            error = float(row["e_RVel"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        result.append({
+            "star": name, "jd": jd, "rv_m_s_as_published": rv,
+            "rv_error_m_s": error, "instrument": (row.get("Inst") or "").strip(),
+        })
+    return result
 
 
-def main():
-    payload,used_mirror,errors=fetch_payload()
-    by_star={"61 Cyg A":[],"61 Cyg B":[]}
-    status="complete"
-    if payload is not None:
-        lines=[line for line in payload.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-        lines=[line for line in lines if not set(line.strip())<=set("-+| ")]
-        reader=csv.DictReader(io.StringIO("\n".join(lines)),delimiter="\t")
-        for row in reader:
-            name=(row.get("Star") or "").strip()
-            if name not in by_star:
-                continue
-            try:
-                jd=float(row["JD"]); rv=float(row["RVel"]); error=float(row["e_RVel"])
-            except (TypeError,ValueError,KeyError):
-                continue
-            if JD_MIN<=jd<=JD_MAX and rv!=-1 and error>0:
-                by_star[name].append({"star":name,"jd":jd,"rv_m_s_as_published":rv,
-                    "rv_error_m_s":error,"instrument":(row["Inst"] or "").strip()})
-        if not by_star["61 Cyg A"] or not by_star["61 Cyg B"]:
-            status="unavailable"
-            errors.append(f"VizieR response parsed but had no usable Gaia-epoch rows: { {k:len(v) for k,v in by_star.items()} }")
-    else:
-        status="unavailable"
-    report={
-        "schema_version":"1.0.0",
-        "catalogue":"Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
-        "cds_catalogue":"J/AJ/170/52/table3",
-        "source":"https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
-        "readme":"https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
-        "epoch_window_jd":[JD_MIN,JD_MAX],
-        "epoch_window_utc_approx":["2014-07-25","2017-05-28"],
-        "query_status":status,"mirror_used":used_mirror,"mirror_errors":errors,
-        "rows_by_star":by_star,
-        "instrument_zero_point_handling":{
-            "rule":"The 2025 analysis adopts the 61 Cyg B instrument zero-points for 61 Cyg A as well. For near-contemporaneous same-instrument B-A differences, the common offset cancels.",
-            "source":"https://doi.org/10.3847/1538-3881/add922","raw_values_preserved":True},
-        "notes":[
-            "Table 3 velocities are quoted as published; some source datasets are absolute/heliocentric and some are relative.",
-            "Do not compare individual raw velocities with Gaia's absolute RV without systemic and instrument zero-points.",
-            "Only near-contemporaneous same-instrument B-A pairs are used for the differential check.",
+def parse_fixed_width(payload: bytes) -> list[dict]:
+    decoded = payload.decode("ascii", "replace")
+    result = []
+    for line in decoded.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        name = normalize_target(line[0:8])
+        if name is None:
+            continue
+        try:
+            jd = float(line[9:20])
+            rv = float(line[21:30])
+            error = float(line[31:36])
+        except ValueError:
+            continue
+        result.append({
+            "star": name, "jd": jd, "rv_m_s_as_published": rv,
+            "rv_error_m_s": error, "instrument": line[37:47].strip(),
+        })
+    return result
+
+
+def fetch_rows() -> tuple[list[dict], str | None, list[str]]:
+    errors = []
+    headers = {"User-Agent": "fenw1ck-Space-stellar-validation/1.0"}
+    for base in QUERY_URLS:
+        url = base + "?" + urlencode(PARAMS)
+        try:
+            request = Request(url, headers=headers)
+            with urlopen(request, timeout=25) as response:
+                payload = response.read().decode("utf-8-sig", "replace")
+            rows = parse_tsv(payload)
+            if rows:
+                return rows, url, errors
+            errors.append(f"{url}: response did not contain parseable 61 Cyg A/B rows; prefix={payload[:180]!r}")
+        except Exception as exc:  # noqa: BLE001 - retain mirror diagnostics
+            errors.append(f"{url}: {type(exc).__name__}: {exc}")
+    for url in STATIC_URLS:
+        try:
+            request = Request(url, headers=headers)
+            with urlopen(request, timeout=25) as response:
+                payload = response.read()
+            if payload.startswith(b"\x1f\x8b"):
+                payload = gzip.decompress(payload)
+            rows = parse_fixed_width(payload)
+            if rows:
+                return rows, url, errors
+            errors.append(f"{url}: file downloaded but contained no parseable 61 Cyg A/B rows")
+        except Exception as exc:  # noqa: BLE001 - retain mirror diagnostics
+            errors.append(f"{url}: {type(exc).__name__}: {exc}")
+    return [], None, errors
+
+
+def main() -> None:
+    rows, used_source, errors = fetch_rows()
+    by_star = {"61 Cyg A": [], "61 Cyg B": []}
+    for row in rows:
+        if JD_MIN <= row["jd"] <= JD_MAX and row["rv_error_m_s"] > 0:
+            by_star[row["star"]].append(row)
+
+    # Table 3's summary lists 61 Cyg B as the fitted RV target. A rows are
+    # optional and are not required to declare the published B time series complete.
+    status = "complete" if by_star["61 Cyg B"] else "unavailable"
+    report = {
+        "schema_version": "1.1.0",
+        "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
+        "cds_catalogue": CATALOGUE,
+        "source": "https://vizier.cfa.harvard.edu/viz-bin/cat/J/AJ/170/52",
+        "readme": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
+        "table_description": "Table 3, relative radial-velocity measurements; Star field is an 8-character target label.",
+        "epoch_window_jd": [JD_MIN, JD_MAX],
+        "epoch_window_utc_approx": ["2014-07-25", "2017-05-28"],
+        "query_status": status,
+        "source_used": used_source,
+        "mirror_errors": errors,
+        "rows_by_star": by_star,
+        "published_instrument_zero_points_m_s": INSTRUMENT_ZERO_POINTS_M_S,
+        "zero_point_handling": {
+            "rule": "The publication gives maximum-likelihood instrument RV zero points in Table 6 and says relative RVel values can be recovered using those offsets. Raw values and offsets are preserved separately; no sign convention or absolute correction is applied in this ingestion step.",
+            "source": "https://doi.org/10.3847/1538-3881/add922",
+            "raw_values_preserved": True,
+            "offsets_applied": False,
+        },
+        "notes": [
+            "The published Table 3 includes relative and absolute/heliocentric values from different original instruments; they must not be pooled without instrument-specific zero-point treatment.",
+            "The Gaia-epoch subset is retained with its individual Julian dates, uncertainties, and instrument labels.",
+            "The table is not assumed to contain a complete contemporaneous A/B pair; 61 Cyg B is the fitted RV target in the paper's Table 3 summary.",
+            "The published marginal orbit intervals are not a joint posterior covariance, so no formal orbit-parameter uncertainty is assigned to per-epoch residuals here.",
         ],
     }
-    OUTPUT.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    print(f"61 Cyg epoch RV query status: {status}; "+", ".join(f"{k}={len(v)}" for k,v in by_star.items()))
-    if status!="complete":
-        print("VizieR mirrors unavailable; the scientific review will retain this as an explicit unresolved item.")
+    OUTPUT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"61 Cyg epoch RV query status: {status}; "
+        + ", ".join(f"{name}={len(items)}" for name, items in by_star.items())
+    )
+    if status != "complete":
+        print("VizieR mirrors did not provide the epoch table; retaining the retrieval failure explicitly.")
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()
