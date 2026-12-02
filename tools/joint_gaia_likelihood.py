@@ -248,9 +248,9 @@ def relative_astrometry_nuisance_statistics(
 ):
     """Build parallax-only sufficient statistics for ORVARA rho/PA data.
 
-    Exactly one row at the duplicate Gaia relative-position epoch is required
-    and excluded. This prevents counting the J2016.0 A-B position both in the
-    joint Gaia vector and as an independent relative-astrometry datum.
+    By default exactly one row at the duplicate Gaia relative-position epoch
+    is required and excluded. Set exclude_duplicate=False only for a native
+    ORVARA reference calculation, where all rows including J2016.0 are retained.
     All angular quantities are in arcsec/radians, so the shared parallax
     nuisance parameter is in arcsec.
     """
@@ -509,7 +509,7 @@ def assemble_orvara_joint_astrometric_statistics(
 def covariance_from_hgca_row(row, component):
     """Reconstruct an ORVARA HGCA 2x2 PM covariance from a FITS row.
 
-    component is 'hip' or 'hg'. Returned covariance is in mas^2/year^2,
+    component is 'hip', 'hg', or 'gaia'. Returned covariance is in mas^2/year^2,
     suitable for the shared astrometric assembly after ORVARA PM values
     are converted from arcsec/year to mas/year.
     """
@@ -653,8 +653,8 @@ def orvara_runtime_joint_likelihood(
     rv = np.asarray(rv_data, dtype=float)
     if ast.ndim != 2 or ast.shape[1] < 5:
         raise ValueError("relative astrometry must have at least five columns")
-    if rv.ndim != 2 or rv.shape[1] < 3:
-        raise ValueError("RV data must have epoch, velocity, and uncertainty columns")
+    if rv.ndim != 2 or rv.shape[1] < 4:
+        raise ValueError("RV data must have epoch, velocity, uncertainty, and instrument columns")
     if len(ast) != int(model.nAst) or len(rv) != int(model.nRV):
         raise ValueError("runtime model counts do not match the supplied observation arrays")
     coeff = extract_orvara_joint_model_coefficients(model, ast[:, 0])
