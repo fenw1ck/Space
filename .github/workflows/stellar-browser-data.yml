@@ -59,7 +59,7 @@ jobs:
           assert report["proxima_wide_orbit"]["decision"] == "negligible_for_parsec_scale_playback"
           assert report["sixty_one_cygni"]["orbit_review"]["status"].startswith("2025_relative_position_and_RV_validated")
           epoch_rv = report["sixty_one_cygni"]["epoch_matched_spectroscopy"]
-          assert epoch_rv["status"] in ("external_epoch_spectroscopy_unavailable", "epoch_spectroscopy_reviewed")
+          assert epoch_rv["status"] in ("external_epoch_spectroscopy_unavailable", "epoch_matched_spectroscopy_reviewed")
           if epoch_rv["status"] == "epoch_matched_spectroscopy_reviewed":
               assert epoch_rv["same_instrument_epoch_pairs"]["matched_pairs_within_45_days"] > 0
               assert epoch_rv["B_component_epoch_residual"]["plus_sign"]["rms"] < epoch_rv["B_component_epoch_residual"]["minus_sign"]["rms"]
