@@ -275,14 +275,18 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
             "chi_square_after_zero_point_marginalization": chi2,
             "degrees_of_freedom": max(int(mask.sum()) - 1, 0),
         }
-    astrometric_blocks = best_joint["astrometric_block_chi_square_at_shared_mle"]
+    astrometric_blocks = best_joint["astrometric_block_diagnostics_at_shared_mle"]
     likelihood_components = {
         "joint_astrometric_minus2_log_likelihood_up_to_constants": float(
             best_joint["astrometric_minus_2_log_likelihood_up_to_constants"]),
         "rv_minus2_log_likelihood_up_to_constants": float(
             best_joint["rv_minus_2_log_likelihood_up_to_constants"]),
-        "astrometric_block_chi_square_at_shared_nuisance_mle": {
-            key: float(value) for key, value in astrometric_blocks.items()
+        "astrometric_block_diagnostics_at_shared_nuisance_mle": {
+            key: {
+                "chi_square": float(value["chi_square_at_shared_nuisance_mle"]),
+                "logdet_covariance": float(value["logdet_covariance"]),
+                "n_observations": int(value["n_observations"]),
+            } for key, value in astrometric_blocks.items()
         },
         "rv_instrument_chi_square_after_profiled_zero_points": {
             key: float(value["chi_square_after_zero_point_marginalization"])
