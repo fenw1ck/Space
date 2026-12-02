@@ -143,3 +143,64 @@ def test_orvara_component_extraction_rejects_wrong_sample_layout():
         extract_orvara_gaia_component_observables(
             np.zeros(6), np.zeros(6), np.zeros(6), np.zeros(6), 0.0
         )
+
+
+def test_combined_sufficient_statistics_match_single_stacked_gaussian():
+    from tools.joint_gaia_likelihood import (
+        gaussian_nuisance_sufficient_statistics,
+        combine_nuisance_sufficient_statistics,
+        marginalize_nuisance_sufficient_statistics,
+    )
+    rng = np.random.default_rng(61061)
+    x1 = rng.normal(size=(4, 3))
+    x2 = rng.normal(size=(5, 3))
+    y1, y2 = rng.normal(size=4), rng.normal(size=5)
+    c1, c2 = np.diag([1., 2., 3., 4.]), np.diag([2., 3., 4., 5., 6.])
+    b1 = gaussian_nuisance_sufficient_statistics(y1, x1, c1)
+    b2 = gaussian_nuisance_sufficient_statistics(y2, x2, c2)
+    combined = combine_nuisance_sufficient_statistics(b1, b2)
+    result = marginalize_nuisance_sufficient_statistics(combined)
+    stacked = marginalize_linear_nuisance(
+        np.concatenate([y1, y2]), np.vstack([x1, x2]),
+        np.block([[c1, np.zeros((4, 5))], [np.zeros((5, 4)), c2]])
+    )
+    assert result["nuisance_mle"] == pytest.approx(stacked["nuisance_mle"])
+    assert result["chi_square"] == pytest.approx(stacked["chi_square"])
+    assert result["log_likelihood"] == pytest.approx(stacked["log_likelihood"])
+
+
+def test_relative_astrometry_excludes_exactly_one_j2016_duplicate():
+    from tools.joint_gaia_likelihood import relative_astrometry_nuisance_statistics
+    stats = relative_astrometry_nuisance_statistics(
+        epochs=np.array([2010.0, 2016.0, 2020.0]),
+        model_separation_au=np.array([8.0, 9.0, 10.0]),
+        model_position_angle_rad=np.array([0.1, 0.2, 0.3]),
+        observed_separation_arcsec=np.array([1.0, 1.1, 1.2]),
+        separation_error_arcsec=np.array([0.01, 0.01, 0.02]),
+        observed_position_angle_rad=np.array([0.11, 0.21, 0.31]),
+        position_angle_error_rad=np.array([0.001, 0.001, 0.002]),
+        separation_pa_correlation=np.array([0.1, 0.2, -0.1]),
+    )
+    assert stats["excluded_row_index"] == 1
+    assert stats["retained_rows"] == 2
+    assert stats["n_observations"] == 4
+    assert stats["logdet_covariance"] == pytest.approx(
+        np.log((1-.1**2)*.01**2*.001**2) +
+        np.log((1-(-.1)**2)*.02**2*.002**2)
+    )
+    assert np.linalg.eigvalsh(stats["information"]).min() == pytest.approx(0.0, abs=1e-10)
+
+
+def test_relative_astrometry_duplicate_exclusion_fails_closed():
+    from tools.joint_gaia_likelihood import relative_astrometry_nuisance_statistics
+    kwargs = dict(
+        epochs=np.array([2010.0, 2020.0]),
+        model_separation_au=np.array([8.0, 10.0]),
+        model_position_angle_rad=np.array([0.1, 0.3]),
+        observed_separation_arcsec=np.array([1.0, 1.2]),
+        separation_error_arcsec=np.array([0.01, 0.02]),
+        observed_position_angle_rad=np.array([0.11, 0.31]),
+        position_angle_error_rad=np.array([0.001, 0.002]),
+    )
+    with pytest.raises(ValueError, match="exactly one"):
+        relative_astrometry_nuisance_statistics(**kwargs)
