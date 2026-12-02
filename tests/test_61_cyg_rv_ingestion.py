@@ -29,7 +29,9 @@ def test_fixed_width_vizier_rows_preserve_epoch_velocity_error_and_instrument():
 
 def test_tsv_parser_accepts_b_only_table3_and_does_not_require_a_paired_star():
     payload = (
-        "Star\tJD\tRVel\te_RVel\tInst\n"
+        "# VizieR response metadata\n"
+        "#Coosys\tJ2000:\teq_F\n"
+        "#Star\tJD\tRVel\te_RVel\tInst\n"
         "61 Cyg B\t2457000.123\t125.67\t0.45\tAPF\n"
     )
     rows = FETCH.parse_tsv(payload)
