@@ -60,7 +60,7 @@ def parse_position_table(path: Path) -> list[dict]:
                 "wds": fields[0],
                 "components": fields[1],
                 "ads": fields[2],
-                "epoch": float(fields[3]),
+                "epoch": 2000.0 + float(fields[3]),
                 "n": int(fields[4]),
                 "theta_deg": float(fields[5]),
                 "rho_arcsec": float(fields[6]),
@@ -272,13 +272,16 @@ def main() -> None:
             "wds": WDS_ID,
             "ads": ADS_ID,
             "paper": "Izmailov et al. 2020, Astronomische Nachrichten 341, 762",
+            "epoch_convention": "T is given as 2000 + decimal year",
+            "table2_N_semantics": "number of observation nights in the paper; the online ReadMe byte description says CCD frames, a metadata inconsistency",
+            "annual_aggregation_method": "annual positions use weights based on errors derived during nightly CCD-image processing; exact numerical weight formula is tested below, not assumed",
             "doi": "10.1002/asna.202013815",
             "files": source_manifest,
         },
         "source_row_counts": {
             "nightly_table1_rows": len(nightly),
             "annual_table2_rows": len(annual),
-            "annual_nights_total": sum(row["n"] for row in annual),
+            "annual_observation_nights_total": sum(row["n"] for row in annual),
         },
         "machine_table_reconciliation": {
             "nightly_rows_matched": len(nightly_matches),
@@ -292,6 +295,7 @@ def main() -> None:
         "annual_mean_weight_equivalents": weight_equivalent,
         "nightly_rho_pa_residual_correlation": residual_correlation(nightly),
         "epoch_precision": {
+            "source_T_convention": "T is 2000 + decimal year",
             "published_decimal_year_digits": 3,
             "rounding_half_width_years": 0.0005,
             "rounding_half_width_days": 0.0005 * 365.25,
@@ -335,7 +339,7 @@ def main() -> None:
     summary = {
         "nightly_table1_rows": len(nightly),
         "annual_table2_rows": len(annual),
-        "annual_nights_total": sum(row["n"] for row in annual),
+        "annual_observation_nights_total": sum(row["n"] for row in annual),
         "nightly_rows_matched_to_2025_table": len(nightly_matches),
         "nightly_rows_unmatched": [row["epoch"] for row in unmatched_nightly],
         "annual_means_matched_to_2025_table": len(annual_matches),
