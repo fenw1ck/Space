@@ -107,7 +107,7 @@ def proxima_bound() -> dict[str, Any]:
         "current_orbit_phase_estimate": at(current_separation),
         "worst_case_periastron_bound": at(a*(1-e)),
         "decision": "negligible_for_parsec_scale_playback",
-        "note": "The near-apastron estimate gives about 0.1 mas absolute angular departure by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.9 mas. The corresponding 3D displacement is below 0.002 AU (about 1e-8 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling.",
+        "note": "At the inferred 2016 orbital phase near apastron, the estimated absolute angular departure is about 0.1 mas by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.9 mas. The corresponding 3D displacement is about 0.00013 AU (6e-10 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling.",
     }
 
 
@@ -422,7 +422,7 @@ def main():
                 "combined_formal_error_km_s":math.hypot(float(a["radial_velocity_error"]),float(b["radial_velocity_error"])),
                 "orbit_prediction_at_J2016_km_s":orbit_relative_rv_km_s(2016.0),
                 "observed_minus_orbit_km_s":(float(b["radial_velocity"])-float(a["radial_velocity"]))-orbit_relative_rv_km_s(2016.0),
-                "interpretation":"The Gaia pair differential is an independent sign and amplitude check on the visual-orbit node. Gaia's mean RVs span the DR3 RVS observing interval, so J2016 is the reference-epoch approximation."},
+                "interpretation":"The Gaia A/B differential is consistent with the orbit's relative-RV prediction and fixes the observed sign for the B-minus-A component ordering. These are multi-year Gaia DR3 RVS means, not individual epoch-tagged transits; J2016 is the reference-epoch approximation."},
             "independent_rv_reference":{
                 "value_km_s":-64.248,"formal_error_km_s":0.0009,
                 "reference":"Soubiran et al. 2018 Gaia DR2 radial-velocity standard-star catalogue",
