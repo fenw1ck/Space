@@ -15,6 +15,7 @@ OUT = CHAIN_DIR / "posterior-comparison.json"
 REF_JD = 2455197.5
 GAIA_J2016_JD = 2457389.0  # Julian epoch J2016.0 (2016-01-01 12:00 TT)
 PARALLAX_PRIOR_MAS = 286.0054
+AU_PER_YEAR_TO_M_S = 149597870700.0 / (365.25 * 86400.0)
 BURNIN_RAW_STEPS = 2000
 THIN = 10
 
@@ -130,8 +131,10 @@ def predict_radial_velocity_component(params, jd, component):
     # orvara's primary-B amplitude uses m_companion/(M_total).
     # A's barycentric velocity is opposite and mass-weighted.
     a_component = a * (msec/(mpri+msec) if component == "B" else mpri/(mpri+msec))
+    # a_component is in AU and period is in Julian years. Convert AU/year
+    # to m/s (not AU/day); the previous factor was too large by 365.25.
     K = (2.0*np.pi*a_component*np.sin(inc) /
-         (period*np.sqrt(1.0-ecc*ecc))) * 1731458.33
+         (period*np.sqrt(1.0-ecc*ecc))) * AU_PER_YEAR_TO_M_S
     return K*factor if component == "B" else -K*factor
 
 

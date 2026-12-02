@@ -38,3 +38,17 @@ def test_published_orbit_geometry_matches_gaia_epoch_reference():
     )
     assert abs(float(separation) - 31.5950645) < 0.0001
     assert abs(float(position_angle) - 152.5716293) < 0.0001
+
+
+def test_orbital_velocity_uses_au_per_year_to_m_s_conversion():
+    analysis_path = Path(__file__).resolve().parents[1] / "tools" / "analyze_61cyg_orvara_chain.py"
+    analysis_spec = importlib.util.spec_from_file_location("analyze_61cyg_orvara_chain_velocity", analysis_path)
+    analysis_module = importlib.util.module_from_spec(analysis_spec)
+    analysis_spec.loader.exec_module(analysis_module)
+
+    # Equal masses, 1 AU relative semimajor axis, circular edge-on orbit:
+    # each component has a 0.5 AU barycentric semimajor axis.
+    params = (1.0, 1.0, 1.0, 0.0, 1.0, 1.5707963267948966, 0.0, 0.0)
+    velocity = analysis_module.predict_radial_velocity_component(params, 2455197.5, "B")
+    expected = 2.0 * 3.141592653589793 * 0.5 * analysis_module.AU_PER_YEAR_TO_M_S
+    assert abs(float(velocity) - expected) < 1e-8
