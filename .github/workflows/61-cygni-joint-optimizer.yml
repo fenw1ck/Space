@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: 61-cygni-joint-optimizer-${{ github.ref }}
+  group: 61-cygni-joint-optimizer-baseline-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
