@@ -1,0 +1,42 @@
+name: Validate official 61 Cygni HGCA FITS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/validate-61cyg-hgca-fits.py"
+      - ".github/workflows/61-cygni-hgca-fits.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FITS inspection dependency
+        run: python -m pip install "astropy>=6,<8"
+      - name: Retrieve official CDS HGCA EDR3 FITS
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://cdsarc.cds.unistra.fr/ftp/J/ApJS/254/42/HGCA_vEDR3.fits" \
+            --output HGCA_vEDR3.fits
+          test -s HGCA_vEDR3.fits
+          file HGCA_vEDR3.fits
+      - name: Inspect HDUs, covariance columns, and exact source identities
+        run: python tools/validate-61cyg-hgca-fits.py
+      - name: Upload official FITS and validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 61-cygni-official-hgca-edr3
+          path: |
+            HGCA_vEDR3.fits
+            data/61-cygni-hgca-fits-validation.json
+          if-no-files-found: error
+          retention-days: 30
