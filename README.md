@@ -140,6 +140,19 @@ A run remains **Pending** until the chain is present, provenance and checksums v
 
 **Next chunk:** connect the adapter to the pinned ORVARA runtime and construct the matched-input native reference calculation. First demonstrate numerical equality for the shared nuisance normal equations and RV terms with K=0 and matched covariance inputs; separately verify the Gaia position/two-parallax replacement and J2016 exclusion. Run focused tests and only then consider invoking the deterministic optimizer.
 
+
+### Joint Gaia runtime validation (2026-12-02)
+
+**Completed in this chunk:** connected the joint likelihood to live objects from the pinned ORVARA runtime (`Data`, `Model`, and `Params`). Added a matched native-reference calculation that reconstructs ORVARA's astrometric nuisance normal equations and RV zero-point/jitter objective. The (K=0) tests establish numerical equality between the joint four-coordinate Gaia PM projection and native ORVARA's two independent PM blocks when covariance inputs are matched, including the combined Hipparcos, HGCA, and relative-astrometry nuisance equations. A synthetic runtime regression test compares the reference calculation directly against pinned ORVARA `calcL`. Separate tests verify the Gaia position/two-parallax replacement and exclusion of exactly one J2016.0 relative-astrometry row.
+
+The native comparison exposed and corrected the sign of the expanded correlated separation/PA quadratic. It also required an explicit (6\ln(1000)) determinant offset because the new nuisance vector is in mas while ORVARA's is in arcsec. These corrections now have regression coverage.
+
+**Validation:** GitHub Actions [run 46821563249](https://github.com/fenw1ck/Space/actions/runs/46821563249) installed ORVARA at pinned commit `764dae85c90c030431ebf5c722ce32e3729b28ba` and passed both focused test modules: **26 passed**. The initial CI dependency installation was adjusted to install the pinned ORVARA runtime without its unrelated sampler/HTOF dependencies; the Cython runtime compiled and the tests executed successfully.
+
+**Not done:** the deterministic optimizer has not been run with the joint likelihood. `tools/optimize_61cyg_orvara_likelihood.py` still calls native `calcL`; the tested runtime adapter must be wired into that objective and the report decomposition updated before an optimization result can be considered. The fit configuration and ORVARA text inputs must also be checked. MCMC remains paused.
+
+**Next chunk:** wire `orvara_runtime_joint_likelihood` into the deterministic optimizer in place of native `calcL`, preserve the existing RV jitter profiling, and update the output report to identify the joint Gaia, Hipparcos, HGCA, relative-astrometry, and RV contributions. Verify the configuration and input files before running the deterministic multi-start optimizer. Do not start MCMC.
+
 ## Pending
 
 Pending work is identified and scoped but is not counted as completed. Review this section before starting **Remaining work item 10 (cross-project quality and release review)**. For each pending item, decide whether it is ready to resume, still blocked, or should be reprioritized. Do not silently promote pending work to completed; move it only after its stated acceptance checks pass.
