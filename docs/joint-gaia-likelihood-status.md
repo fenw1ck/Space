@@ -1,18 +1,46 @@
-[object Object]
+# Joint Gaia likelihood status — 61 Cygni A/B
 
-## ORVARA adapter layer (implementation scaffold; runtime integration pending)
+## Runtime adapter and reference calculation
 
-The adapter now has pure functions to:
-- construct the eight Gaia observables and transformed covariance from the two Gaia source audit records, with an explicit standardized cross-source matrix;
-- extract the J2016.0 relative position and the A/B mission-averaged Gaia PM coefficients through ORVARA's public Model.return_relsep(), Model.return_PAs(), and public PM attributes;
-- reconstruct the Hipparcos/HGCA 2x2 PM covariance from the corresponding HGCA FITS row;
-- assemble Gaia, Hipparcos PM, HGCA PM, and independent relative-astrometry sufficient statistics, then marginalize the common (parallax, barycentric PMRA, barycentric PMDec) vector once;
-- reproduce the pinned ORVARA RV zero-point marginalization from returned model RV arrays and raw RV inputs.
+**Pinned runtime:** ORVARA commit `764dae85c90c030431ebf5c722ce32e3729b28ba`.
 
-The pinned ORVARA source confirms the relative-astrometry expansion already implemented: with dPA = model_PA - observed_PA, its normal-equation RHS has the positive rho * model_separation * dPA term, while the chi-square has the negative 2*rho*(model_separation*parallax-observed_separation)*dPA term. The helper's signs match that source. ORVARA defines PA as atan2(relative_east, relative_north), so the adapter uses east = separation*sin(PA), north = separation*cos(PA). The unique J2016.0 row supplies the Gaia position prediction and is excluded from the independent relative-astrometry block.
+The joint likelihood now connects directly to live ORVARA `Data`, `Model`, and `Params` objects through `orvara_runtime_joint_likelihood`. It is called after ORVARA's orbital, RV, relative-RV, offset, and mission-averaged PM model calculations. It does not free or mutate those objects.
 
-The RV adapter reproduces the pinned calcL expression up to constants, including its current relative-RV loop behavior: chisq_relRV is assigned on each iteration rather than accumulated, so only the final relative-RV datum contributes. This is retained solely for a like-for-like reference path; it is a source-level behavior that should be reported and reviewed separately rather than silently changed during this integration.
+The adapter replaces the native Gaia PM and parallax contributions with one eight-observable Gaia A/B block:
+1. A-minus-B east position at J2016.0
+2. A-minus-B north position at J2016.0
+3. Gaia parallax A
+4. Gaia parallax B
+5–6. Gaia PMRA/PMDec A
+7–8. Gaia PMRA/PMDec B
 
-**Critical equivalence qualification:** setting the new cross-source matrix K to zero does not, by itself, make the new full likelihood identical to native ORVARA. Native calcL uses the HGCA Gaia PM covariance for primary B, the separate companion-A PM covariance, one HGCA parallax prior, and the J2016.0 relative-astrometry datum. The joint likelihood instead uses the two Gaia DR3 5x5 source covariances (including their within-source position, parallax, and PM correlations), both source parallaxes, and the A-minus-B Gaia position while excluding the duplicated J2016.0 relative-astrometry datum. K=0 removes only cross-source covariance; it does not remove these differences in covariance provenance or data representation. Therefore a valid zero-cross-covariance check must first compare like-for-like overlapping normal equations (Hipparcos/HGCA PM, Gaia PM under matched covariance, and shared nuisance marginalization), then separately test the position/parallax replacement against its explicit data model. It would be misleading to demand numerical equality of the two full objectives without reconciling these different inputs.
+The full within-source 5x5 covariance matrices are transformed into the eight-observable covariance. The standardized cross-source matrix is explicit; (K=0) is the baseline assumption, not a claim that Gaia measured zero cross-source covariance. Hipparcos PM and HGCA PM remain as separate non-Gaia blocks. The independent relative-astrometry block excludes exactly one J2016.0 row. RV and relative-RV terms are retained.
 
-**Not yet completed:** this is still not wired into the deterministic optimizer. No ORVARA runtime adapter test, native-equivalence test, Python test run, or optimizer run has been performed. The new tests are committed but unexecuted. Before optimizer use, the next code change must add a runtime comparison harness using the exact pinned ORVARA installation and a matched-input reference objective; the test must report both overlapping-component equivalence and the deliberate position/parallax likelihood replacement separately.
+## Matched native reference
+
+`native_orvara_astrometric_reference_statistics` reconstructs the pinned native `calcL` astrometric normal equations from live ORVARA objects. It retains the native HGCA parallax prior and all relative-astrometry rows, including J2016.0; it is a reference implementation, not the replacement likelihood.
+
+The focused tests establish:
+- With (K=0) and matched source PM covariance inputs, the four-observation joint Gaia PM projection reproduces the two independent native ORVARA Gaia PM sufficient-statistics blocks.
+- The combined Gaia-PM, Hipparcos-PM, HGCA-PM, and relative-astrometry nuisance normal equations agree under the same matched inputs.
+- The independent RV expression reproduces the pinned ORVARA RV zero-point/jitter calculation. An end-to-end synthetic runtime test compares the reconstructed native astrometric objective plus RV term directly against (-2,mathrm{calcL}).
+- The replacement has eight Gaia observables, two parallax measurements, and a J2016.0 Gaia position row; the duplicated J2016.0 relative-astrometry row is excluded. Hipparcos/HGCA PM observation counts and the retained relative-astrometry count are checked separately.
+
+The nuisance vector in the new implementation is expressed in milliarcseconds, while native ORVARA uses arcseconds. The objective therefore applies the fixed (6\ln(1000)) determinant offset when reporting the equivalent native parameterization. This is a coordinate-unit conversion, not an uncertainty inflation.
+
+The correlated relative-astrometry expansion was checked against the pinned source and corrected. With ΔPA = model PA − observed PA, the native residual term is (-2\rho(m\varpi-y)\Delta PA/(\sigma_s\sigma_{PA})). Its expanded constant term is (+2\rho y\Delta PA/(\sigma_s\sigma_{PA})), and the nuisance RHS term is (+\rho m\Delta PA/(\sigma_s\sigma_{PA})). The code and a direct regression test now use these signs.
+
+## Equivalence boundary and caveats
+
+A full new-objective scalar is not expected to equal native `calcL` at (K=0). Native ORVARA uses the HGCA Gaia PM covariance for B, a separate companion-A PM covariance, one HGCA parallax prior, and the J2016.0 relative-astrometry datum. The joint model uses both Gaia DR3 5x5 source covariances, both source parallaxes, the Gaia A−B position, and excludes the duplicated J2016.0 row. (K=0) removes only cross-source covariance; it does not make those different observations and covariance products identical. The valid equivalence result is the matched-input overlap test, with the position/parallax replacement tested separately.
+
+The pinned ORVARA `calcL` relative-RV loop assigns `chisq_relRV` rather than accumulating it, so only the final relative-RV datum contributes. The adapter preserves that behavior for like-for-like reference calculations. This is a source-level behavior that must be reviewed separately before any proposed correction.
+
+## Validation status
+
+<badge>26 focused tests passed</badge>
+
+GitHub Actions run [46821563249](https://github.com/fenw1ck/Space/actions/runs/46821563249) installed the pinned ORVARA Cython runtime and passed:
+`tests/test_joint_gaia_likelihood.py` and `tests/test_orvara_joint_runtime.py` — **26 passed**.
+
+The optimizer has **not** been invoked with the joint likelihood. `tools/optimize_61cyg_orvara_likelihood.py` still calls native `calcL`; the next implementation task is to wire the tested runtime adapter into that optimizer objective and replace its native-only report decomposition. The required fit configuration and normalized ORVARA text inputs must also be verified before running it. No deterministic joint-likelihood optimization, multi-start stability report, or scientific acceptance is claimed. MCMC remains paused.
