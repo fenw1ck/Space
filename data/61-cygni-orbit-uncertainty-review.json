@@ -72,7 +72,7 @@
     },
     "archive_access": {
       "official_bulk_archive_url": "https://www.cosmos.esa.int/documents/532822/6478227/ResRec_JavaTool_2014.zip/a58ad12e-cffb-f959-0ed5-2ae26899f61a?t=1631109433177&download=true",
-      "access_result_in_this_environment": "HTTP 451 / unavailable through the current retrieval environment",
+      "access_result_in_this_environment": "The direct bulk-file URL was inaccessible through the current retrieval tool; the official Hipparcos archive landing page returned HTTP 451. The individual Java Tool IAD files were not downloaded.",
       "alternative_product_warning": "Do not substitute the van Leeuwen 2007 re-reduction or DVD IAD as though it were the Java Tool IAD."
     },
     "validation_requirements": [
