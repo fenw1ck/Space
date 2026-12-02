@@ -107,3 +107,19 @@ References:
 - Gaia DR3 gaia_source data model: https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html
 - SIMBAD: https://simbad.cfa.harvard.edu/
 - SIMBAD TAP mirror: https://simbad.cfa.harvard.edu/simbad/sim-tap/
+
+
+## 61 Cygni A/B orbit-input acquisition
+
+Acquire the published relative-astrometry table and the two exact Hipparcos-Gaia Catalog of Accelerations (HGCA) records:
+
+```bash
+python tools/fetch-61cyg-orbit-inputs.py
+```
+
+The adapter preserves the complete VizieR row columns, source row identifiers, retrieval URLs, retrieval time, and exact HIP-to-Gaia identity checks. It does not infer a separation/position-angle correlation or claim that the VizieR HGCA table extract is the official FITS input expected by `orvara`. The orbit fit remains blocked until the official HGCA FITS product, complete RV and relative-astrometry likelihood inputs, and covariance assumptions are verified.
+
+Sources:
+- Giovinazzi et al. 2025, CDS J/AJ/170/52: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52
+- Brandt 2021, CDS J/ApJS/254/42: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/254/42
+- `orvara` input and HGCA documentation: https://github.com/t-brandt/orvara
