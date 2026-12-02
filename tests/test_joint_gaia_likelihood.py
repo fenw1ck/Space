@@ -409,7 +409,7 @@ def test_relative_astrometry_quadratic_matches_pinned_orvara_correlated_residual
     pa_err = np.array([0.003, 0.004])
     rho = np.array([0.35, -0.22])
     stats = relative_astrometry_nuisance_statistics(
-        epochs, model_sep, model_pa, observed_sep, sep_err,
+        epochs, model_sep/1000.0, model_pa, observed_sep, sep_err,
         observed_pa, pa_err, rho, exclude_duplicate=False,
     )
     parallax_arcsec = 0.286
