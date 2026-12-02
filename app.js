@@ -746,3 +746,38 @@
   init();
   initStellarExplorer();
 })();
+
+/* README-driven roadmap tab interaction. */
+(function bindRoadmapTabs() {
+  const tabs = Array.from(document.querySelectorAll("[data-roadmap-tab]"));
+  const panels = Array.from(document.querySelectorAll("[data-roadmap-panel]"));
+  if (!tabs.length || !panels.length) return;
+  function activate(index, moveFocus) {
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.roadmapTab === String(index);
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.roadmapPanel !== String(index);
+    });
+    if (moveFocus) tabs.find((tab) => tab.dataset.roadmapTab === String(index))?.focus();
+  }
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => activate(tab.dataset.roadmapTab, false));
+    tab.addEventListener("keydown", (event) => {
+      const current = tabs.indexOf(tab);
+      let next = null;
+      if (event.key === "ArrowRight") next = (current + 1) % tabs.length;
+      if (event.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = tabs.length - 1;
+      if (next !== null) {
+        event.preventDefault();
+        activate(tabs[next].dataset.roadmapTab, true);
+      }
+    });
+  });
+  activate("1", false);
+})();
