@@ -751,12 +751,12 @@ def native_orvara_astrometric_reference_statistics(
         raise ValueError("native reference relative-astrometry rows do not match ORVARA")
     coeff = extract_orvara_joint_model_coefficients(model, ast[:, 0])
     gaia_a = proper_motion_nuisance_statistics(
-        [data.pmra_G_B, data.pmdec_G_B],
+        [data.pmra_G_B*1000.0, data.pmdec_G_B*1000.0],
         coeff["gaia_pm_a_au_per_year"],
         companion_gaia_pm_covariance(companion_gaia),
     )
     gaia_b = proper_motion_nuisance_statistics(
-        [data.pmra_G, data.pmdec_G],
+        [data.pmra_G*1000.0, data.pmdec_G*1000.0],
         coeff["gaia_pm_b_au_per_year"],
         covariance_from_hgca_row(hgca_row, "gaia"),
     )
