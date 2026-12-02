@@ -67,7 +67,7 @@ def download(url: str, destination: Path) -> tuple[int, str]:
 
 def assignment(raw_text: str, name: str) -> list[str]:
     match = re.search(
-        r"(?im)^\\s*" + re.escape(name) + r"\\s*=\\s*\\((.*?)\\)",
+        r"(?im)^\s*" + re.escape(name) + r"\s*=\s*\((.*?)\)",
         raw_text,
         re.S,
     )
@@ -465,7 +465,7 @@ def main() -> None:
 
     output.mkdir(parents=True, exist_ok=True)
     inventory = output / "cassini-mission-kernel-daf-inventory.json"
-    inventory.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n")
+    inventory.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     checksum_paths = [
         *sorted(source_dir.glob("*.tm")),
         *sorted((source_dir / "operational_R_sources").glob("*.tm")),
@@ -475,7 +475,7 @@ def main() -> None:
         inventory,
     ]
     (output / "SHA256SUMS").write_text("".join(
-        f"{sha256_bytes(path.read_bytes())}  {path.relative_to(output)}\\n"
+        f"{sha256_bytes(path.read_bytes())}  {path.relative_to(output)}\n"
         for path in checksum_paths
     ))
 
