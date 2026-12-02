@@ -187,6 +187,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                 rv_data=rv, relative_rv_data=relative_rv_data,
                 standardized_cross_source=np.zeros((5, 5)),
                 include_residual_diagnostics=include_residual_diagnostics,
+                companion_pm_covariance_scale=companion_error_scale,
             )
         finally:
             params.free()
