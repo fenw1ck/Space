@@ -167,3 +167,44 @@ def scenario_set():
         CovarianceScenario("hypothetical_positive_0p25", np.eye(5)*0.25),
         CovarianceScenario("hypothetical_negative_0p25", -np.eye(5)*0.25),
     )
+
+
+
+def extract_orvara_gaia_component_observables(
+    primary_b_dra_samples, primary_b_ddec_samples,
+    companion_a_dra_samples, companion_a_ddec_samples,
+    mission_duration_years,
+):
+    """Extract A-minus-B Gaia-epoch position and mission-mean PMs.
+
+    This matches ORVARA's 5/7-parameter no-epoch-astrometry sample layout:
+    RA indices 0,1,2 at (-T/2,0,+T/2), Dec indices 3,4,5 at the same
+    epochs. In calc_offsets, dRA_G/dDec_G are the primary (B) orbit offsets;
+    dRA_G_B/dDec_G_B are the resolved companion (A) offsets. Therefore
+    A-minus-B position is companion minus primary at the central sample,
+    while each component PM is its own endpoint difference divided by T.
+
+    Returned orbital quantities are in AU and AU/year. They must be multiplied
+    by the shared parallax in mas to obtain mas and mas/year. The arrays must
+    be the raw ORVARA model offset arrays, not observed catalogue coordinates.
+    """
+    arrays = [
+        np.asarray(primary_b_dra_samples, dtype=float),
+        np.asarray(primary_b_ddec_samples, dtype=float),
+        np.asarray(companion_a_dra_samples, dtype=float),
+        np.asarray(companion_a_ddec_samples, dtype=float),
+    ]
+    if any(a.shape != (6,) or not np.all(np.isfinite(a)) for a in arrays):
+        raise ValueError("Each ORVARA 5/7-parameter offset array must contain six finite samples")
+    if not np.isfinite(mission_duration_years) or mission_duration_years <= 0:
+        raise ValueError("mission_duration_years must be finite and positive")
+    b_ra, b_dec, a_ra, a_dec = arrays
+    duration = float(mission_duration_years)
+    return {
+        "relative_east_a_minus_b_au": float(a_ra[1] - b_ra[1]),
+        "relative_north_a_minus_b_au": float(a_dec[4] - b_dec[4]),
+        "pm_a_east_au_per_year": float((a_ra[2] - a_ra[0]) / duration),
+        "pm_a_north_au_per_year": float((a_dec[5] - a_dec[3]) / duration),
+        "pm_b_east_au_per_year": float((b_ra[2] - b_ra[0]) / duration),
+        "pm_b_north_au_per_year": float((b_dec[5] - b_dec[3]) / duration),
+    }
