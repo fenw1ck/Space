@@ -681,9 +681,12 @@ def orvara_runtime_joint_likelihood(
         rel,
     )
     marginalized = astrometry["marginalized"]
+    # ORVARA expresses (parallax, barycentric PMRA, PMDec) in arcsec-based
+    # units. This adapter uses mas for all three nuisance coordinates; the
+    # determinant transforms by (1000^2)^3, adding 6*ln(1000).
     astrometric_minus2 = (
         marginalized["chi_square"] +
-        marginalized["logdet_nuisance_information"]
+        marginalized["logdet_nuisance_information"] + 6.0*np.log(1000.0)
     )
     model_rv = np.asarray(model.return_RVs(), dtype=float)
     jitter_log10_variance = np.asarray(params.return_jitters(), dtype=float)
@@ -797,4 +800,8 @@ def native_orvara_astrometric_reference_statistics(
         "blocks": blocks, "combined": combined,
         "marginalized": marginalize_nuisance_sufficient_statistics(combined),
         "model_coefficients": coeff,
+        "logdet_nuisance_information_orvara_arcsec_units": float(
+            marginalize_nuisance_sufficient_statistics(combined)["logdet_nuisance_information"]
+            + 6.0*np.log(1000.0)
+        ),
     }
