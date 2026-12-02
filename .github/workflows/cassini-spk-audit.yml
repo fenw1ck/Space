@@ -1,0 +1,28 @@
+name: Cassini NAIF meta-kernel and SPK segment audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SPICE metadata interface
+        run: python -m pip install spiceypy
+      - name: Retrieve original NAIF meta-kernel and inspect selected SPKs
+        run: python tools/audit_cassini_spk_archive.py --output build/cassini-spk-audit
+      - name: Upload byte-preserved source and segment inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: cassini-naif-2017-meta-kernel-spk-audit
+          path: build/cassini-spk-audit/
+          if-no-files-found: error
+          retention-days: 90
