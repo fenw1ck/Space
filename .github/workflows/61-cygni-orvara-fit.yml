@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pip install "astropy>=6,<8"
           python -m pip install "htof @ git+https://github.com/gmbrandt/HTOF@1.2.1"
-          python -m pip install -e ".orvara-upstream[ test ]"
+          python -m pip install -e "./.orvara-upstream[test]"
       - name: Stage the HGCA EDR3 FITS input
         run: cp .orvara-upstream/HGCA_vEDR3.fits HGCA_vEDR3.fits
       - name: Prepare B-primary RV, relative astrometry, and documented priors
