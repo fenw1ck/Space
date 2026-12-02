@@ -125,6 +125,7 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
     replacement = orvara_runtime_joint_likelihood(
         data, model, params, hgca, audit, ast, rv,
         standardized_cross_source=np.zeros((5, 5)),
+        include_residual_diagnostics=True,
     )
     assert np.isfinite(replacement["minus_2_log_likelihood_up_to_constants"])
     assert replacement["gaia_position_row_index"] == 1
