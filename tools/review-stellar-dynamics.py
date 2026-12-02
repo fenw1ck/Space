@@ -489,6 +489,7 @@ def main():
                 "hipparcos_tangential_velocity_anomaly_m_s":{"value":11.3,"error":4.0},
                 "gaia_dr2_tangential_velocity_anomaly_m_s":{"value":131.9,"error":28.2,"interpretation":"the 2019 study considered this PM vector less accurate because G~3.2 saturation degrades Gaia DR2 astrometry"},
                 "wide_visual_companion_note":"The WDS companion entry is classified as optical at approximately 137 arcsec; it is not a close physical blend and cannot explain the Gaia source-level residuals.",
+                "wide_visual_companion_source":"https://crf.usno.navy.mil/data_products/WDS/",
                 "source":"https://doi.org/10.1051/0004-6361/201834371",
                 "interpretation":"The Hipparcos anomaly is consistent with a low-mass Jupiter-analog scenario; the Gaia DR2 anomaly is likely affected by saturation. A 1-2 M_Jup scenario gives sub-mas curvature over the Gaia baseline, comparable in scale to the ~1.11 mas Gaia DR3 excess noise, but is not a confirmed orbit.",
             }
