@@ -351,3 +351,48 @@ def test_joint_gaia_replacement_has_position_and_two_parallax_rows():
     assert observed[2:4] == pytest.approx([285.99, 286.01])
     assert design[0, 1:].tolist() == [0.0, 0.0]
     assert design[1, 1:].tolist() == [0.0, 0.0]
+
+
+def test_zero_cross_source_combined_overlap_matches_native_component_blocks():
+    from tools.joint_gaia_likelihood import (
+        joint_gaia_pm_sufficient_statistics,
+        native_orvara_gaia_pm_reference_statistics,
+        gaussian_nuisance_sufficient_statistics,
+        relative_astrometry_nuisance_statistics,
+        combine_nuisance_sufficient_statistics,
+        assert_sufficient_statistics_equivalent,
+    )
+    ca = np.diag([0.04, 0.05, 0.06, 0.08, 0.09])
+    cb = np.diag([0.03, 0.04, 0.05, 0.05, 0.06])
+    ca[3, 4] = ca[4, 3] = 0.018
+    cb[3, 4] = cb[4, 3] = -0.012
+    a = {"pmra": 12.3, "pmdec": -4.5, "covariance_5x5": ca}
+    b = {"pmra": -2.1, "pmdec": 8.7, "covariance_5x5": cb}
+    coeff = {
+        "gaia_pm_a_au_per_year": np.array([0.013, -0.021]),
+        "gaia_pm_b_au_per_year": np.array([-0.004, 0.009]),
+    }
+    hip = gaussian_nuisance_sufficient_statistics(
+        [2.0, 3.0], [[0.01, 1., 0.], [-0.02, 0., 1.]], np.eye(2)*2
+    )
+    hg = gaussian_nuisance_sufficient_statistics(
+        [2.2, 3.1], [[-0.03, 1., 0.], [0.04, 0., 1.]], np.eye(2)*3
+    )
+    rel_args = dict(
+        epochs=np.array([2010., 2016., 2020.]),
+        model_separation_au=np.array([8., 9., 10.]),
+        model_position_angle_rad=np.array([0.1, 0.2, 0.3]),
+        observed_separation_arcsec=np.array([1., 1.1, 1.2]),
+        separation_error_arcsec=np.array([.01, .01, .02]),
+        observed_position_angle_rad=np.array([.11, .21, .31]),
+        position_angle_error_rad=np.array([.001, .001, .002]),
+        separation_pa_correlation=np.array([.1, .2, -.1]),
+    )
+    relative = relative_astrometry_nuisance_statistics(**rel_args)
+    joint_pm = joint_gaia_pm_sufficient_statistics(a, b, coeff)
+    native_pm = native_orvara_gaia_pm_reference_statistics(
+        a, b, coeff, ca[3:5, 3:5], cb[3:5, 3:5]
+    )
+    joint_overlap = combine_nuisance_sufficient_statistics(joint_pm, hip, hg, relative)
+    native_overlap = combine_nuisance_sufficient_statistics(native_pm, hip, hg, relative)
+    assert_sufficient_statistics_equivalent(joint_overlap, native_overlap)
