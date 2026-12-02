@@ -88,7 +88,7 @@ Sources:
 
 ### Direct Pulkovo source reconciliation and residual covariance
 
-The original Pulkovo source files have now been retrieved and reconciled against the 2025 machine-readable relative-astrometry table. The audit is reproducible in tools/audit_61_cygni_pulkovo_source.py; its original source files, row mapping, report, and checksums are preserved in the successful [GitHub Actions artifact](https://github.com/fenw1ck/Space/actions/runs/46864679494).
+The original Pulkovo source files have now been retrieved and reconciled against the 2025 machine-readable relative-astrometry table. The audit is reproducible in tools/audit_61_cygni_pulkovo_source.py; its original source files, row mapping, report, and checksums are preserved in the successful [GitHub Actions artifact](https://github.com/fenw1ck/Space/actions/runs/46865751861).
 
 - Pulkovo Table 1 contains **131** single-night 61 Cygni AB positions. Table 2 contains **six** annual-average positions. The six Table 2 observation-night counts are 27, 27, 12, 6, 33, and 26, summing to 131.
 - The 2025 machine-readable table contains **130** of the 131 nightly positions and all six annual means. The unmatched nightly source row is epoch **2018.600**. It is absent from the retained 2025 nightly series but contributes to the published annual means.
