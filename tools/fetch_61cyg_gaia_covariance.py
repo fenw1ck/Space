@@ -73,8 +73,8 @@ def query_gaia() -> tuple[list[dict], str, str]:
                 with urllib.request.urlopen(req, timeout=90) as response:
                     content_type = response.headers.get_content_type()
                     payload = response.read().decode("utf-8-sig")
-                if content_type not in ("text/csv", "application/csv", "text/plain"):
-                    raise ValueError(f"Unexpected Gaia TAP content type {content_type}; response begins: {payload[:1200]}")
+                if content_type not in ("text/csv", "application/csv", "text/plain") or payload.lstrip().startswith("<"):
+                    raise ValueError(f"Unexpected Gaia TAP response ({content_type}); response begins: {payload[:1200]}")
                 csv.field_size_limit(sys.maxsize)
                 rows = list(csv.DictReader(io.StringIO(payload)))
                 if not rows or "source_id" not in rows[0]:
