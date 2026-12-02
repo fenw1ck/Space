@@ -80,7 +80,7 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 ## Current handoff
 
-**Completed in the current chunk:** added `data/61-cygni-orbit-uncertainty-review.json`. The review identifies the HGCA-based `orvara` reproduction as the preferred first path, separates the Hipparcos Java Tool IAD into an epoch-level diagnostic, and documents the bright-source/cross-source Gaia covariance limitations. It also records the 2026 unconfirmed ~8 M_Jup / ~8 AU third-companion hypothesis as distinct from the A/B binary orbit. The official bulk IAD archive was not accessible in this environment; no IAD files or joint posterior were acquired, and no independent orbit fit was run. No propagation or playback artifact was changed.
+**Completed in the current chunk:** updated the GitHub Pages landing page with a public-facing **Goals** summary and an **Under construction** roadmap. The goals describe the evidence-led interactive model, multi-scale exploration, inspectable scientific evidence, and honest treatment of frames, epochs, uncertainty, and provenance. The roadmap identifies the nearby-star validation work, spacecraft and mission imagery, constellations, evidence and assumptions, cosmic history and phenomena, and scale-aware map expansion. The text distinguishes current development priorities from features already available. Added responsive styling; no scientific data, model code, or playback artifact was changed.
 
 **Next chunk:** ingest the complete 61 Cyg A/B subsets from the CDS relative-astrometry and RV tables plus exact HGCA records/covariances, then run and validate a first-pass `orvara` fit. Retrieve and validate the Hipparcos Java Tool IAD through HTOF as a separate epoch-level diagnostic when archive access permits. Quantify bright-source and cross-source covariance sensitivity without inventing an error inflation. Keep the ten-star propagation unchanged until the posterior is defensible. The Epsilon Eridani author request remains in **Pending** and must be reviewed before Remaining work item 10 begins.
 
@@ -222,6 +222,12 @@ Pending work is identified and scoped but is not counted as completed. Review th
     - **Not completed:** no Hipparcos IAD, full joint posterior, or joint covariance was acquired; the full CDS inputs were not re-ingested for a refit; no independent `orvara` chain was run. The ESA bulk archive was inaccessible from this environment. No orbital correction, propagation change, or playback rebuild was made.
     - Validation: repository JSON syntax and README handoff are verified after commit; no Python tests were run because no code or executable model was changed.
 
+18. **Website project goals and development roadmap**
+    - Updated the landing page with a concise Goals section describing the evidence-led interactive learning model, exploration across astronomical scales, inspectable evidence and assumptions, and scientific standards for coordinate frames, epochs, uncertainty, and provenance.
+    - Added an Under construction section summarizing nearby-star validation, spacecraft trajectories and mission imagery, constellations, evidence and assumptions, historical/cosmological/astrophysical learning areas, and the staged expansion of the interactive map.
+    - Clearly distinguishes planned development areas from features already available. Added responsive styling for desktop and mobile layouts.
+    - No scientific data, model code, Solar System trajectory, or stellar playback artifact was changed. Validation was limited to repository content re-fetch and structural checks; no browser automation or full deployment test was run.
+    
 ## Project entry points
 
 - [Live Solar System explorer](https://fenw1ck.github.io/Space/)
