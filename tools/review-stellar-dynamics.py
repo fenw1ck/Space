@@ -389,7 +389,7 @@ def main():
                 "uri":"https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/A%2BA/616/A7?format=html&tex=true",
                 "epoch_status":"No observation epoch is given in the extracted reference; not epoch-matched.",
                 "gaia_mean_rv_km_s":float(b["radial_velocity"]),
-                "gaia_mean_rv_error_km_s":0.118319,
+                "gaia_mean_rv_error_km_s":float(b["radial_velocity_error"]),
                 "residual_gaia_minus_reference_km_s":float(b["radial_velocity"])-(-64.248)},
             "rv_conclusion":"The individual B-minus-Soubiran residual is not an epoch-matched comparison. The Gaia A/B differential RV is consistent with the 2025 orbit; the time-tagged 2014-2017 external A/B pairs provide the separate spectroscopy check."},
         "proxima_wide_orbit":proxima_bound(),
