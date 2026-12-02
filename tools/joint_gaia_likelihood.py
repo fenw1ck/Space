@@ -208,3 +208,152 @@ def extract_orvara_gaia_component_observables(
         "pm_b_east_au_per_year": float((b_ra[2] - b_ra[0]) / duration),
         "pm_b_north_au_per_year": float((b_dec[5] - b_dec[3]) / duration),
     }
+
+
+def gaussian_nuisance_sufficient_statistics(observed, design, covariance):
+    """Return additive sufficient statistics for y = design @ beta + noise.
+
+    The shared nuisance vector is (parallax, barycentric PMRA, barycentric
+    PMDec), in units consistent with the supplied design, observations, and
+    covariance. The result can be combined with independent Gaussian blocks
+    before marginalizing beta once.
+    """
+    y = np.asarray(observed, dtype=float)
+    x = np.asarray(design, dtype=float)
+    c = _spd(covariance, "covariance")
+    if y.ndim != 1 or y.shape != (c.shape[0],) or not np.all(np.isfinite(y)):
+        raise ValueError("observed must be finite and match covariance")
+    if x.shape != (len(y), 3) or not np.all(np.isfinite(x)):
+        raise ValueError("design must be finite with shape (n_observations, 3)")
+    cinv_x = np.linalg.solve(c, x)
+    cinv_y = np.linalg.solve(c, y)
+    sign, logdet = np.linalg.slogdet(c)
+    if sign <= 0:
+        raise ValueError("covariance determinant must be positive")
+    return {
+        "information": x.T @ cinv_x,
+        "rhs": x.T @ cinv_y,
+        "quadratic": float(y @ cinv_y),
+        "logdet_covariance": float(logdet),
+        "n_observations": int(len(y)),
+    }
+
+
+def relative_astrometry_nuisance_statistics(
+    epochs, model_separation_au, model_position_angle_rad,
+    observed_separation_arcsec, separation_error_arcsec,
+    observed_position_angle_rad, position_angle_error_rad,
+    separation_pa_correlation=None, duplicate_epoch_year=2016.0,
+    epoch_tolerance_years=1e-5,
+):
+    """Build parallax-only sufficient statistics for ORVARA rho/PA data.
+
+    Exactly one row at the duplicate Gaia relative-position epoch is required
+    and excluded. This prevents counting the J2016.0 A-B position both in the
+    joint Gaia vector and as an independent relative-astrometry datum.
+    All angular quantities are in arcsec/radians, so the shared parallax
+    nuisance parameter is in arcsec.
+    """
+    arrays = [np.asarray(v, dtype=float) for v in (
+        epochs, model_separation_au, model_position_angle_rad,
+        observed_separation_arcsec, separation_error_arcsec,
+        observed_position_angle_rad, position_angle_error_rad,
+    )]
+    if any(a.ndim != 1 for a in arrays) or len({len(a) for a in arrays}) != 1:
+        raise ValueError("relative-astrometry inputs must be equal-length vectors")
+    if not arrays[0].size or any(not np.all(np.isfinite(a)) for a in arrays):
+        raise ValueError("relative-astrometry inputs must be nonempty and finite")
+    ep, sep_model, pa_model, sep_obs, sep_err, pa_obs, pa_err = arrays
+    if np.any(sep_err <= 0) or np.any(pa_err <= 0) or np.any(sep_model <= 0):
+        raise ValueError("separation and position-angle uncertainties and model separations must be positive")
+    corr = (np.zeros(len(ep)) if separation_pa_correlation is None
+            else np.asarray(separation_pa_correlation, dtype=float))
+    if corr.shape != ep.shape or not np.all(np.isfinite(corr)) or np.any(np.abs(corr) >= 1):
+        raise ValueError("separation_pa_correlation must be finite and strictly between -1 and 1")
+    epoch_years = np.where(ep > 3000, 2000.0 + (ep - 2451544.5) / 365.25, ep)
+    duplicate = np.abs(epoch_years - duplicate_epoch_year) <= epoch_tolerance_years
+    if int(np.count_nonzero(duplicate)) != 1:
+        raise ValueError("exactly one duplicated J2016.0 relative-astrometry row must be identified")
+    keep = ~duplicate
+    if not np.any(keep):
+        raise ValueError("no independent relative-astrometry rows remain after J2016.0 exclusion")
+    info = np.zeros((3, 3))
+    rhs = np.zeros(3)
+    quadratic = 0.0
+    for i in np.flatnonzero(keep):
+        rho = corr[i]
+        denom = 1.0 - rho*rho
+        dpa = (pa_model[i] - pa_obs[i] + np.pi) % (2*np.pi) - np.pi
+        se, pe = sep_err[i], pa_err[i]
+        m = sep_model[i]
+        y = sep_obs[i]
+        # Expand the correlated separation/PA chi-square as a quadratic
+        # in parallax, preserving ORVARA's sign convention.
+        info[0, 0] += m*m / (denom*se*se)
+        rhs[0] += m*y / (denom*se*se) + rho*m*dpa/(denom*se*pe)
+        quadratic += y*y/(denom*se*se) + dpa*dpa/(denom*pe*pe) - 2*rho*y*dpa/(denom*se*pe)
+    return {
+        "information": info, "rhs": rhs, "quadratic": float(quadratic),
+        "logdet_covariance": 0.0, "n_observations": int(2*np.count_nonzero(keep)),
+        "excluded_epoch_year": float(duplicate_epoch_year),
+        "excluded_row_index": int(np.flatnonzero(duplicate)[0]),
+        "retained_rows": int(np.count_nonzero(keep)),
+    }
+
+
+def combine_nuisance_sufficient_statistics(*blocks):
+    """Add independent Gaussian/quadratic blocks sharing the same nuisance vector."""
+    if not blocks:
+        raise ValueError("at least one sufficient-statistics block is required")
+    information = np.zeros((3, 3))
+    rhs = np.zeros(3)
+    quadratic = logdet = 0.0
+    n_observations = 0
+    for block in blocks:
+        m = _spd(block["information"], "block information")
+        if m.shape != (3, 3):
+            raise ValueError("each information matrix must be 3x3")
+        b = np.asarray(block["rhs"], dtype=float)
+        if b.shape != (3,) or not np.all(np.isfinite(b)):
+            raise ValueError("each rhs must be a finite length-3 vector")
+        c = float(block["quadratic"])
+        ld = float(block.get("logdet_covariance", 0.0))
+        n = int(block.get("n_observations", 0))
+        if not np.isfinite(c) or not np.isfinite(ld) or n < 0:
+            raise ValueError("invalid quadratic block normalization")
+        information += m
+        rhs += b
+        quadratic += c
+        logdet += ld
+        n_observations += n
+    _spd(information, "combined nuisance information")
+    return {
+        "information": information, "rhs": rhs, "quadratic": quadratic,
+        "logdet_covariance": logdet, "n_observations": n_observations,
+    }
+
+
+def marginalize_nuisance_sufficient_statistics(statistics):
+    """Marginalize the shared three-vector exactly once after all blocks combine."""
+    information = _spd(statistics["information"], "combined nuisance information")
+    if information.shape != (3, 3):
+        raise ValueError("combined nuisance information must be 3x3")
+    rhs = np.asarray(statistics["rhs"], dtype=float)
+    if rhs.shape != (3,) or not np.all(np.isfinite(rhs)):
+        raise ValueError("combined rhs must be a finite length-3 vector")
+    beta = np.linalg.solve(information, rhs)
+    chi2 = float(statistics["quadratic"] - rhs @ beta)
+    sign, logdet_information = np.linalg.slogdet(information)
+    if sign <= 0:
+        raise ValueError("combined nuisance information determinant must be positive")
+    n = int(statistics["n_observations"])
+    dof = n - 3
+    loglike = -0.5 * (
+        chi2 + float(statistics["logdet_covariance"]) +
+        float(logdet_information) + dof*np.log(2*np.pi)
+    )
+    return {
+        "log_likelihood": float(loglike), "nuisance_mle": beta,
+        "chi_square": chi2, "logdet_nuisance_information": float(logdet_information),
+        "degrees_of_freedom": dof,
+    }
