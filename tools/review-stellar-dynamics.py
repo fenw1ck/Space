@@ -134,6 +134,8 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
     inc, argp, node = map(math.radians,(52.99,150.61,355.73))
     tp_jd = 2596496.0
     parallax = (float(a_row["parallax"])+float(b_row["parallax"]))/2.0
+    gmag_a=float(a_row["phot_g_mean_mag"])
+    gmag_b=float(b_row["phot_g_mean_mag"])
 
     def state(year: float) -> tuple[list[float],list[float]]:
         jd = 2451545.0+(year-2000.0)*365.25
@@ -219,9 +221,11 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
         "cds_rv_data":"https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
         "element_convention":"Table 6 primary=61 Cyg B, secondary=61 Cyg A; q=M_A/M_B. Mean longitude is at JD 2455197.5.",
         "elements_with_marginal_posterior_intervals":elements,
-        "uncertainty_limitation":"Table 6 publishes marginal posterior summaries, not the full joint covariance or posterior samples in the accessible machine-readable material. Do not treat marginal errors as independent.",
+        "uncertainty_limitation":"Table 6 publishes marginal posterior intervals, not a joint covariance or posterior samples. The CDS machine-readable release exposes the target list, relative astrometry, and RV time series, not the fitted orvara chain. The public binary_mc repository is a separate static-Gaia Monte Carlo diagnostic, not the 2025 fit posterior. Do not infer a covariance from marginal intervals or treat their errors as independent.",
         "gaia_dr3_j2016_validation":{
             "frame":"ICRS","parallax_used_mas":parallax,
+            "gaia_G_magnitude_A":gmag_a,"gaia_G_magnitude_B":gmag_b,
+            "bright_source_astrometry_caveat":"Both components are bright Gaia sources (G=4.77 and 5.45). Kervella et al. 2021 note Gaia EDR3 astrometry degrades rapidly for G≲6 and may bias the inferred 61 Cyg mass ratio; the 24-sigma formal RA proper-motion residual is therefore not a valid stand-alone rejection statistic.",
             "observed_relative_separation_arcsec":sep_obs,
             "predicted_relative_separation_arcsec":sep_pred,
             "separation_residual_mas":(sep_pred-sep_obs)*1000,
@@ -241,7 +245,7 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
             "periastron_epoch_marginal_1sigma_phase_sensitivity_years":tp_sigma_years,
             "pmra_range_from_Tp_marginal_only_mas_yr":tp_phase_pmra,
             "pmdec_range_from_Tp_marginal_only_mas_yr":tp_phase_pmdec,
-            "validation":"The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Its nominal relative-PM RA residual is 1.45 mas/yr (about 24x Gaia formal error), but a +/-3.4-year periastron-epoch marginal shift changes the predicted RA PM by about +/-1.3 mas/yr. The Dec residual is 0.14 mas/yr. Without the joint posterior covariance, the PM residual cannot be assigned a valid combined significance; this remains an uncertainty cross-check, not a reason to alter propagation."
+            "validation":"The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Its nominal relative-PM RA residual is 1.45 mas/yr (about 24x the formal Gaia error); a +/-3.4-year periastron-epoch marginal shift changes the predicted RA PM by about +/-1.3 mas/yr. The Dec residual is 0.14 mas/yr. Both components are bright (G=4.77/5.45), a regime where Gaia EDR3 astrometric systematics are documented. Without the joint orbit posterior and a bright-source-aware Gaia covariance, the PM residual has no valid combined significance; it is not a reason to alter propagation."
         },
         "component_curvature_sensitivity":{
             "method":"Exact nominal Kepler propagation from the 2025 posterior median orbit, subtracting each component's J2016 instantaneous tangent state. Component offsets use each published mass-ratio estimate; sensitivity only, not adopted propagation.",
