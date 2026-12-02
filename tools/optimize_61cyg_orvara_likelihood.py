@@ -73,7 +73,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         selected = hdus[1].data[hdus[1].data["hip_id"] == 104217]
         if len(selected) != 1:
             raise ValueError(f"Expected exactly one HIP 104217 HGCA row, found {len(selected)}")
-        hgca_row = selected[0].copy()
+        hgca_row = {name: selected[0][name] for name in hdus[1].data.names}
     relative_astrometry_data = np.loadtxt(astrometry_path, comments="#", ndmin=2)
     if relative_astrometry_data.shape[1] < 6:
         raise ValueError("Relative-astrometry input must include rho/PA correlation")
@@ -268,11 +268,15 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         weights = 1.0 / variance
         offset = float(np.sum(weights * residual[mask]) / np.sum(weights))
         chi2 = float(np.sum(weights * (residual[mask] - offset)**2))
+        minus2_contribution = float(
+            chi2 + math.log(float(np.sum(weights))) + np.sum(np.log(variance))
+        )
         rv_instruments[str(i)] = {
             "n": int(mask.sum()),
             "profiled_zero_point_m_s": offset,
             "profiled_jitter_m_s": jitter,
             "chi_square_after_zero_point_marginalization": chi2,
+            "minus2_log_likelihood_up_to_constants": minus2_contribution,
             "degrees_of_freedom": max(int(mask.sum()) - 1, 0),
         }
     astrometric_blocks = best_joint["astrometric_block_diagnostics_at_shared_mle"]
@@ -288,9 +292,14 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
                 "n_observations": int(value["n_observations"]),
             } for key, value in astrometric_blocks.items()
         },
-        "rv_instrument_chi_square_after_profiled_zero_points": {
-            key: float(value["chi_square_after_zero_point_marginalization"])
-            for key, value in rv_instruments.items()
+        "rv_instrument_diagnostics_after_profiled_zero_points_and_jitters": {
+            key: {
+                "chi_square": float(value["chi_square_after_zero_point_marginalization"]),
+                "minus2_log_likelihood_up_to_constants": float(value["minus2_log_likelihood_up_to_constants"]),
+                "profiled_zero_point_m_s": float(value["profiled_zero_point_m_s"]),
+                "profiled_jitter_m_s": float(value["profiled_jitter_m_s"]),
+                "n": int(value["n"]),
+            } for key, value in rv_instruments.items()
         },
     }
     report = {
