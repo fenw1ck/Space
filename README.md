@@ -725,3 +725,6 @@ The operational R-series files, in their verified historical load order, are:
 
 
 **Cassini dependency validation:** [Workflow 46865562947](https://github.com/fenw1ck/Space/actions/runs/46865562947) completed with a failure in the UTC/ET test. Python compilation and focused tests passed; the ancillary kernels downloaded, but SPICE rejected the ISO timestamp strings because the test appended a UTC suffix to ISO T-delimited timestamps. The validator now omits that suffix for both input parsing and round-trip parsing (commit `8624341`). This correction has not yet been rerun in CI. No numerical states have been imported. The next gate remains LSK/FK/PCK/SCLK/CK/IK validation, followed by a small state-vector comparison against the independent NAIF [WebGeoCalc StateVector service](https://webgeocalc.readthedocs.io/en/latest/calculation.html).
+
+
+**Pulkovo rho/PA correlation qualification:** the residual correlation of about +0.07 is not statistically established as a measurement-error covariance. With 130–131 paired residuals, its approximate Fisher-\(z\) 95% interval is -0.10 to +0.24 before accounting for time-order dependence. Keep rho/PA correlation unknown in the production likelihood and use bounded sensitivity cases only.
