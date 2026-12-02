@@ -14,7 +14,7 @@ class PulkovoSourceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "table.dat"
             path.write_text(
-                "21069+3845 AB 14636 2014.542 3 152.3278 31.5384 "
+                "21069+3845 AB 14636 14.542 3 152.3278 31.5384 "
                 "0.0096 0.0083 0.0056 0.0045\n"
                 "21068+3845 AB 14635 2014.542 3 100.0000 10.0000 "
                 "0.0100 0.0100 0.0100 0.0100\n",
