@@ -208,10 +208,18 @@ def main() -> None:
             "machine_sigma_theta_deg": match["position_angle_error_deg"],
         })
 
+    retained_source_lines = {item["source_line"] for item in nightly_matches}
+    retained_nightly = [
+        row for row in nightly if row["source_line"] in retained_source_lines
+    ]
     annual_reconstructions = []
+    retained_annual_reconstructions = []
     for mean_row in annual:
         year = int(mean_row["epoch"])
         group = [row for row in nightly if int(row["epoch"]) == year]
+        retained_group = [
+            row for row in retained_nightly if int(row["epoch"]) == year
+        ]
         if not group:
             annual_reconstructions.append({"year": year, "error": "no nightly rows"})
             continue
@@ -243,6 +251,28 @@ def main() -> None:
             "nightly_rho_mean_covariance_if_inverse_variance": rho_se**2,
             "nightly_theta_mean_covariance_if_inverse_variance": theta_se**2,
         })
+        if retained_group:
+            retained_rho_mean, retained_rho_se, _ = weighted_mean(
+                np.array([row["rho_arcsec"] for row in retained_group]),
+                np.array([row["sigma_rho_arcsec"] for row in retained_group]),
+            )
+            retained_theta_mean, retained_theta_se, _ = weighted_mean(
+                np.array([row["theta_deg"] for row in retained_group]),
+                np.array([row["sigma_theta_deg"] for row in retained_group]),
+            )
+            retained_annual_reconstructions.append({
+                "year": year,
+                "retained_nightly_count": len(retained_group),
+                "all_source_nightly_count": len(group),
+                "retained_weighted_rho_arcsec": retained_rho_mean,
+                "published_annual_rho_arcsec": mean_row["rho_arcsec"],
+                "retained_rho_difference_arcsec": retained_rho_mean - mean_row["rho_arcsec"],
+                "retained_weighted_theta_deg": retained_theta_mean,
+                "published_annual_theta_deg": mean_row["theta_deg"],
+                "retained_theta_difference_deg": retained_theta_mean - mean_row["theta_deg"],
+                "retained_rho_standard_error_arcsec": retained_rho_se,
+                "retained_theta_standard_error_deg": retained_theta_se,
+            })
 
     mean_nightly_rho_error = float(np.mean([
         row["sigma_rho_arcsec"] for row in nightly
@@ -291,9 +321,13 @@ def main() -> None:
             "nightly_matches": nightly_matches,
             "annual_mean_matches": annual_matches,
         },
-        "annual_mean_reconstruction_from_nightly_rows": annual_reconstructions,
+        "annual_mean_reconstruction_from_all_131_nightly_rows": annual_reconstructions,
+        "annual_mean_reconstruction_from_2025_retained_130_rows": retained_annual_reconstructions,
         "annual_mean_weight_equivalents": weight_equivalent,
-        "nightly_rho_pa_residual_correlation": residual_correlation(nightly),
+        "nightly_rho_pa_residual_correlation_all_131": residual_correlation(nightly),
+        "nightly_rho_pa_residual_correlation_retained_130": residual_correlation(retained_nightly),
+        "retained_nightly_row_count": len(retained_nightly),
+        "omitted_nightly_rows": unmatched_nightly,
         "epoch_precision": {
             "source_T_convention": "T is 2000 + decimal year",
             "published_decimal_year_digits": 3,
@@ -346,7 +380,9 @@ def main() -> None:
         "annual_means_unmatched": [row["epoch"] for row in unmatched_annual],
         "annual_mean_reconstruction": annual_reconstructions,
         "weight_equivalents": weight_equivalent,
-        "rho_pa_residual_correlation": report["nightly_rho_pa_residual_correlation"],
+        "rho_pa_residual_correlation_all_131": report["nightly_rho_pa_residual_correlation_all_131"],
+        "rho_pa_residual_correlation_retained_130": report["nightly_rho_pa_residual_correlation_retained_130"],
+        "retained_annual_mean_reconstruction": retained_annual_reconstructions,
         "report": str(report_path),
         "archive": str(archive_path),
     }
