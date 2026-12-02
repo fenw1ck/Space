@@ -731,3 +731,8 @@ The operational R-series files, in their verified historical load order, are:
 
 
 **Pulkovo rho/PA correlation qualification:** the residual correlation of about +0.07 is not statistically established as a measurement-error covariance. With 130–131 paired residuals, its approximate Fisher-\(z\) 95% interval is -0.10 to +0.24 before accounting for time-order dependence. Keep rho/PA correlation unknown in the production likelihood and use bounded sensitivity cases only.
+
+
+## Completed roadmap task — CKGP API compatibility regression coverage (2026-12-02)
+
+Added a dedicated `unpack_ckgp_result` helper to normalize both SpiceyPy 8.4.0 return shapes: the three-value result when pointing is found and the two-value result when pointing is not found. Added regression tests for both shapes and for rejection of malformed results. The focused Cassini test suite and direct-script import check passed in [workflow run 46995141831](https://github.com/fenw1ck/Space/actions/runs/46995141831), on commit `81dab7520f2184403e435a58a19108afa38d4681`. This closes the CKGP return-contract test task only; it does **not** establish that the mission CK data provide a usable spacecraft attitude. The same workflow's full dependency-validation step is still running, and the previous run failed to obtain CKGP pointing at its selected sample epoch. No archive has been accepted or published from that failed run, and no Cassini states have been imported.
