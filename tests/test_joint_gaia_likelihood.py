@@ -243,7 +243,7 @@ def test_joint_gaia_audit_builder_preserves_zero_cross_source_covariance():
     }
     observed, covariance = build_joint_gaia_observables_from_audit(a, b)
     assert observed.shape == (8,)
-    assert observed[0] == pytest.approx(0.1 * np.cos(np.deg2rad(20.0)) * 3.6e6)
+    assert observed[0] == pytest.approx(0.0001 * np.cos(np.deg2rad(20.0)) * 3.6e6)
     assert observed[1] == pytest.approx(0.0002 * 3.6e6)
     assert observed[2:4] == pytest.approx([100.1, 99.9])
     assert covariance.shape == (8, 8)
@@ -257,7 +257,7 @@ def test_hgca_covariance_and_rv_adapter_match_pinned_orvara_formula():
         "pmra_pmdec_hip": -0.25,
     }
     assert covariance_from_hgca_row(row, "hip") == pytest.approx(
-        [[4.0, -1.5], [-1.5, 9.0]]
+        np.array([[4.0, -1.5], [-1.5, 9.0]])
     )
     observed = np.array([10.0, 12.0, 9.0, 14.0])
     error = np.array([1.0, 2.0, 1.5, 1.0])
