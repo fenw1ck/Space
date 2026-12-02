@@ -40,8 +40,8 @@ jobs:
         with:
           name: cassini-lsk-fk-pck-sclk-ck-ik-validation
           path: |
-            build/cassini-dependency-validation/
-            build/cassini-dependency-validation-${{ github.run_id }}.tar.gz
+            build/cassini-dependency-validation/cassini-kernel-dependency-validation.json
+            build/cassini-dependency-validation/SHA256SUMS
           if-no-files-found: ignore
           retention-days: 90
       - name: Publish durable dependency-validation archive
