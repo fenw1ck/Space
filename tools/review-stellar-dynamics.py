@@ -431,7 +431,7 @@ def main():
         "proxima_wide_orbit":proxima_bound(),
         "global_decision":{"ten_star_sample_unchanged":True,"rectilinear_propagation_unchanged":True,
             "orbital_or_acceleration_corrections_applied":False,
-            "reason":"Proxima curvature is negligible at parsec scale. The 2025 61 Cyg relative orbit and component masses are validated against Gaia; differential epoch spectroscopy is assessed separately. Full joint posterior covariance remains unavailable. Epsilon/Tau residual causes remain unclassified."},
+            "reason":"Proxima curvature is negligible at parsec scale. The 2025 61 Cyg projected position, component mass split, and Gaia differential RV are supported; the nominal RA relative-PM residual requires the full joint orbit posterior/covariance, and the 2014-2017 external RV table remains unavailable from VizieR. Epsilon/Tau residual causes remain unclassified."},
         "sources":["https://doi.org/10.1002/asna.20230004","https://www.aanda.org/articles/aa/pdf/2022/01/aa42146-21.pdf",
                    "https://doi.org/10.1051/0004-6361/202039587",
                    "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
