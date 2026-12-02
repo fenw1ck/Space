@@ -708,3 +708,6 @@ The archive-wide retrieval and DAF inspection completed successfully in [GitHub 
 - All retrieval, DAF metadata, target-presence, and overlap-priority validations passed.
 
 **Not yet done:** LSK time conversion; FK/PCK frame transformation checks; SCLK/CK/IK dependency and coverage validation; numerical state import; comparison with independent SPICE queries. No state vectors have been imported by this audit.
+
+
+**61 Cygni status:** these source audits are diagnostic only. The published 2025 orbit and ten-star propagation remain unchanged. Sampler readiness remains blocked pending a defensible full A/B cross-source covariance model, the Pulkovo annual-mean error/covariance reconstruction, and source-specific epoch uncertainty treatment.
