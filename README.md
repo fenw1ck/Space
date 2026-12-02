@@ -79,7 +79,19 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 
 **Completed in the current chunk:** transcribed the published Thompson et al. (2025) Epsilon Eridani b joint-solution metadata into `data/stellar-dynamics-review.json`. The record captures the reported orbital constraints, four astrometric sources, eight-instrument RV model, Gaia DR2/DR3 shared-measurement covariance treatment, Hipparcos IAD processing, digitized Hubble/FGS residual provenance, and the explicit limits of the current ingestion. The earlier approximate 0.78 M_Jup / 0.95 mas reflex context is marked superseded. No posterior covariance has been inferred from marginal intervals, no orbit correction has been applied, and no playback or Solar System artifact has been rebuilt.
 
-**Next chunk:** obtain the paper's complete tables and exact model specification, retrieve the epoch-resolved Hipparcos IAD and published Hubble/FGS residual series, acquire the HGCA/Gaia DR2/DR3 covariance inputs and all eight RV time series, then locate the authors' posterior samples or reproduce the joint model. Until those inputs and posterior are validated, keep the Epsilon Eridani reflex orbit as a literature-reported solution rather than a project-reproduced correction.
+**Next chunk:** continue work outside the author-dependent Epsilon Eridani acquisition. That acquisition is now tracked under **Pending** and must be reviewed before Remaining work item 10 begins. Keep the published Epsilon Eridani orbit as a literature-reported result until the required inputs and posterior are validated.
+
+## Pending
+
+Pending work is identified and scoped but is not counted as completed. Review this section before starting **Remaining work item 10 (cross-project quality and release review)**. For each pending item, decide whether it is ready to resume, still blocked, or should be reprioritized. Do not silently promote pending work to completed; move it only after its stated acceptance checks pass.
+
+1. **Epsilon Eridani 2025 joint-orbit input acquisition and independent reproduction**
+   - **Status:** waiting on external data access and the user's email to the corresponding author. The email draft has been prepared; it has not been sent by the project.
+   - **Contact:** Dr. William Thompson, NRC Herzberg, `william.thompson@nrc-cnrc.gc.ca`. The full-model posterior is available by request, not as a public download.
+   - **Requested materials:** posterior samples for the full joint model; parameter names and units; sampler diagnostics; model code/configuration, priors, and likelihood; astrometric input vectors and covariance matrices; the exact Hipparcos Java Tool IAD file for HIP 16537 (`H016537.d`); Hubble/FGS residual input; HGCA and Gaia DR2/DR3 covariance inputs; and the eight-instrument RV time series with epochs, uncertainties, instrument identifiers, and preprocessing.
+   - **Known access blocker:** the ESA archive endpoint for `H016537.d` returned HTTP 451 in this environment. The `orbitize!` van Leeuwen (2007) re-reduction is a distinct data product and must not be substituted as though it were the paper's adopted ESA Java Tool IAD. VizieR I/311/hip2 is catalogue astrometry, not epoch-resolved IAD.
+   - **Acceptance checks:** validate source identity, epoch coverage, units, uncertainties, covariance conventions, and provenance for every acquired input; reproduce the paper's Hipparcos catalogue solution from its IAD; then reproduce or independently validate the published joint posterior. Until those checks pass, the orbit remains a literature result, not a project-generated result.
+   - **Project constraints:** keep the ten-star sample fixed, rectilinear propagation unchanged, and do not apply an orbital correction or rebuild the stellar playback or Solar System trajectory artifact while inputs/posterior remain unvalidated.
 
 ## Completed work
 
@@ -196,15 +208,3 @@ The goal is an evidence-led, interactive model of the known universe. Work is or
 - [Astronomical data model](model/README.md)
 - [Data ingestion and validation tools](tools/README.md)
 - [Scientific data directory](data/README.md)
-
-### Epsilon Eridani 2025 input acquisition update
-
-The Thompson et al. (2025) paper states that the posterior for its seventh/full model is **available by request**, not as a public posterior download. The corresponding author is William Thompson (`william.thompson@nrc-cnrc.gc.ca`). The request should ask for posterior samples, parameter labels/units, sampler diagnostics, model code/configuration, and derived astrometric input vectors/covariances. The eight RV instruments are APF, HIRES, HARPS, Lick, CFHT, CHIRON, EXPRES, and CES; Lick, CES, and HARPS are split into multiple independent data series. The full model has 66 parameters and includes a quasi-periodic Gaussian-process activity model.
-
-The paper identifies the Hipparcos input as the ESA Java Tool IAD for HIP 16537, target file `H016537.d`, with uncertainties renormalized and the catalogue solution reproduced as validation. The exact archive path is identified, but direct retrieval was blocked in this environment by ESA's access response; no substitute file has been accepted. No observational inputs have yet been ingested, no posterior has been reproduced, and no orbital correction has been applied. Details and remaining acquisition steps are recorded in `data/stellar-dynamics-review.json`.
-
-### Epsilon Eridani input-acquisition follow-up
-
-The Hipparcos route has been narrowed further. The paper's target is HIP 16537 (`H016537.d`), and the exact ESA Java Tool archive is identified, but the download endpoint returned HTTP 451 in this environment. The `orbitize!` tutorial confirms that its downloadable IAD are the van Leeuwen (2007) re-reduction; this is a distinct reduction and is suitable only as a separately labelled cross-check unless it can be shown to reproduce the paper's adopted input. A search of the public `sblunt/orbitize` repository did not locate an `H016537.d` file. VizieR `I/311/hip2` provides catalogue astrometry, not the epoch-resolved IAD records, so it cannot replace the missing scan data.
-
-The full posterior for the paper's combined model remains available by request, not as a public download. No request has been sent; authorization is required before contacting the corresponding author. The detailed acquisition state and validation gates are recorded in `data/stellar-dynamics-review.json`. No observations have been ingested, no independent fit has been run, and no orbital correction or playback rebuild has been made.
