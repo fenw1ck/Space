@@ -205,7 +205,13 @@ def main(chain_path: Path | None = None):
     # Posterior predictive relative position at J2016.0.
     take = np.linspace(0, sample_count-1, min(5000, sample_count), dtype=int)
     p_samples = [samples[k][take] for k in ("mpri","msec0","sau0","esino0","ecoso0","inc0","asc0","lam0")]
-    pred_sep, pred_pa = relative_position(p_samples, GAIA_J2016_JD, PARALLAX_PRIOR_MAS)
+    parallax_samples_mas = (
+        samples["plx_ML"][take] * 1000.0
+        if "plx_ML" in samples
+        else np.full(len(take), PARALLAX_PRIOR_MAS)
+    )
+    parallax_median_mas = float(np.median(parallax_samples_mas))
+    pred_sep, pred_pa = relative_position(p_samples, GAIA_J2016_JD, parallax_samples_mas)
     pos_summary = {
         "separation_arcsec": quantile_summary(pred_sep),
         "position_angle_B_relative_to_A_deg": {
@@ -226,7 +232,7 @@ def main(chain_path: Path | None = None):
     obs_pa = np.array([r["position_angle_deg_east_of_north"] for r in rel])
     sig_sep = np.array([r["separation_error_arcsec"] for r in rel])
     sig_pa = np.array([r["position_angle_error_deg"] for r in rel])
-    fit_sep, fit_pa = relative_position(med_params, epochs, PARALLAX_PRIOR_MAS)
+    fit_sep, fit_pa = relative_position(med_params, epochs, parallax_median_mas)
     r_sep = (obs_sep-fit_sep)*1000.0
     r_pa = wrap180(obs_pa-fit_pa)
     chi2 = np.sum((r_sep/(sig_sep*1000.0))**2 + (r_pa/sig_pa)**2)
@@ -291,6 +297,7 @@ def main(chain_path: Path | None = None):
             key: {"median": v[0], "minus_1sigma": v[1], "plus_1sigma": v[2]}
             for key, v in PUBLISHED.items()
         },
+        "posterior_parallax_mas_median": parallax_median_mas,
         "j2016_relative_position_posterior_predictive": pos_summary,
         "relative_astrometry_residual_check": rel_check,
         "held_out_61_cyg_A_rv_predictive_check": {
