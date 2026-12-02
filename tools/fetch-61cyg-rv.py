@@ -73,9 +73,10 @@ def parse_tsv(payload: str) -> list[dict]:
     reader = csv.DictReader(io.StringIO("\n".join(table_lines)), delimiter="\t")
     result = []
     for row in reader:
-        name = normalize_target(row.get("Star", ""))
-        if name is None:
+        raw_name = (row.get("Star") or "").strip()
+        if not raw_name:
             continue
+        name = normalize_target(raw_name)
         try:
             jd = float(row["JD"])
             rv = float(row["RVel"])
@@ -83,7 +84,8 @@ def parse_tsv(payload: str) -> list[dict]:
         except (KeyError, TypeError, ValueError):
             continue
         result.append({
-            "star": name, "jd": jd, "rv_m_s_as_published": rv,
+            "star": name or raw_name, "target_label_raw": raw_name,
+            "jd": jd, "rv_m_s_as_published": rv,
             "rv_error_m_s": error, "instrument": (row.get("Inst") or "").strip(),
         })
     return result
@@ -95,9 +97,10 @@ def parse_fixed_width(payload: bytes) -> list[dict]:
     for line in decoded.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        name = normalize_target(line[0:8])
-        if name is None:
+        raw_name = line[0:8].strip()
+        if not raw_name:
             continue
+        name = normalize_target(raw_name)
         try:
             jd = float(line[9:20])
             rv = float(line[21:30])
@@ -105,7 +108,8 @@ def parse_fixed_width(payload: bytes) -> list[dict]:
         except ValueError:
             continue
         result.append({
-            "star": name, "jd": jd, "rv_m_s_as_published": rv,
+            "star": name or raw_name, "target_label_raw": raw_name,
+            "jd": jd, "rv_m_s_as_published": rv,
             "rv_error_m_s": error, "instrument": line[37:47].strip(),
         })
     return result
@@ -145,9 +149,12 @@ def fetch_rows() -> tuple[list[dict], str | None, list[str]]:
 def main() -> None:
     rows, used_source, errors = fetch_rows()
     by_star = {"61 Cyg A": [], "61 Cyg B": []}
+    target_labels = sorted({row.get("target_label_raw", row["star"]) for row in rows})
     for row in rows:
-        if JD_MIN <= row["jd"] <= JD_MAX and row["rv_error_m_s"] > 0:
-            by_star[row["star"]].append(row)
+        target = normalize_target(row.get("target_label_raw", row["star"]))
+        if target and JD_MIN <= row["jd"] <= JD_MAX and row["rv_error_m_s"] > 0:
+            row["star"] = target
+            by_star[target].append(row)
 
     # Table 3's summary lists 61 Cyg B as the fitted RV target. A rows are
     # optional and are not required to declare the published B time series complete.
@@ -163,6 +170,7 @@ def main() -> None:
         "epoch_window_utc_approx": ["2014-07-25", "2017-05-28"],
         "query_status": status,
         "source_used": used_source,
+        "observed_table_target_labels": target_labels,
         "mirror_errors": errors,
         "rows_by_star": by_star,
         "published_instrument_zero_points_m_s": INSTRUMENT_ZERO_POINTS_M_S,
