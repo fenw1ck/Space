@@ -15,7 +15,8 @@ IDS = {
     "proxima_centauri": "5853498713190525696",
 }
 QUALITY_FIELDS = (
-    "ruwe", "astrometric_excess_noise", "astrometric_excess_noise_sig",
+    "ra_error", "dec_error", "parallax_error", "pmra_error", "pmdec_error",
+    "radial_velocity_error", "ruwe", "astrometric_excess_noise", "astrometric_excess_noise_sig",
     "visibility_periods_used", "astrometric_params_solved", "astrometric_primary_flag",
     "astrometric_n_obs_al", "astrometric_n_good_obs_al", "astrometric_n_bad_obs_al",
     "astrometric_gof_al", "astrometric_chi2_al", "astrometric_sigma5d_max",
