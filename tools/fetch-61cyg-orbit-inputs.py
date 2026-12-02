@@ -65,7 +65,9 @@ def _header_and_rows(payload: str, required: set[str]) -> list[dict[str, str]]:
     rows = []
     for row in reader:
         clean = {str(k).strip(): (v or "").strip() for k, v in row.items() if k}
-        if any(clean.values()):
+        # VizieR TSV responses can append a non-tabular footer. Count only
+        # complete records containing every required field.
+        if required.issubset(clean) and all(clean.get(key) for key in required):
             rows.append(clean)
     return rows
 
