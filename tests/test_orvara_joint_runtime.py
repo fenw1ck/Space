@@ -139,6 +139,12 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
         replacement["astrometric_block_diagnostics_at_shared_mle"]["gaia_joint"]["chi_square_at_shared_nuisance_mle"],
         rel=1e-9, abs=1e-8,
     )
+    covariance_alt = replacement["gaia_covariance_alternative_diagnostics"]
+    assert covariance_alt["orbital_coordinates_held_fixed"] is True
+    assert covariance_alt["shared_nuisance_parameters_remarginalized"] is True
+    assert np.isfinite(covariance_alt["delta_diagonal_minus_full_astrometric_minus2loglike"])
+    assert "not a preferred covariance model" in covariance_alt["interpretation"]
+    assert "not an estimate" in replacement["unavailable_covariance_alternatives"]["cross_source_A_B_covariance"]
     rel_diag = replacement["relative_astrometry_residual_diagnostics"]
     assert rel_diag["retained_rows"] == 2
     assert rel_diag["excluded_j2016_row_index"] == 1
