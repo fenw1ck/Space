@@ -53,12 +53,39 @@ jobs:
           python tools/validate_61cyg_orvara_preflight.py \
             --config build/orvara_61cyg/61cyg_B.ini \
             --output-dir build/orvara_61cyg
-      - name: Reconstruct a bounded joint maximum-likelihood solution (no sampler)
+      - name: Reconstruct baseline likelihood with expanded multi-start search (no sampler)
         run: |
           python tools/optimize_61cyg_orvara_likelihood.py \
             --config build/orvara_61cyg/61cyg_B.ini \
-            --output-dir build/orvara_61cyg \
-            --starts 12
+            --output-dir build/orvara_61cyg/optimizer-baseline-32-starts \
+            --starts 32 --maxiter 5000 --seed 61061
+      - name: Test conservative 0.1 mas/yr companion Gaia systematic floor (sensitivity only)
+        run: |
+          python tools/optimize_61cyg_orvara_likelihood.py \
+            --config build/orvara_61cyg/61cyg_B.ini \
+            --output-dir build/orvara_61cyg/optimizer-companion-systematic-0p1 \
+            --starts 12 --maxiter 3500 --seed 61061 \
+            --companion-systematic-floor-mas 0.1
+      - name: Test companion Gaia RA-Dec covariance assumptions (sensitivity only)
+        run: |
+          for corr in -0.1 0.1; do
+            tag=$(echo "$corr" | sed 's/-/minus/; s/\./p/')
+            python tools/optimize_61cyg_orvara_likelihood.py \
+              --config build/orvara_61cyg/61cyg_B.ini \
+              --output-dir "build/orvara_61cyg/optimizer-companion-corr-$tag" \
+              --starts 12 --maxiter 3500 --seed 61061 \
+              --companion-correlation "$corr"
+          done
+      - name: Test relative-astrometry rho-PA covariance assumptions (sensitivity only)
+        run: |
+          for corr in -0.1 0.1; do
+            tag=$(echo "$corr" | sed 's/-/minus/; s/\./p/')
+            python tools/optimize_61cyg_orvara_likelihood.py \
+              --config build/orvara_61cyg/61cyg_B.ini \
+              --output-dir "build/orvara_61cyg/optimizer-relative-corr-$tag" \
+              --starts 12 --maxiter 3500 --seed 61061 \
+              --relative-astrometry-correlation "$corr"
+          done
       - name: Upload deterministic preflight and optimization reports
         uses: actions/upload-artifact@v4
         with:
@@ -66,7 +93,10 @@ jobs:
           path: |
             build/orvara_61cyg/published-orbit-preflight.json
             build/orvara_61cyg/likelihood-validation.json
-            build/orvara_61cyg/deterministic-likelihood-optimization.json
+            build/orvara_61cyg/optimizer-baseline-32-starts/deterministic-likelihood-optimization.json
+            build/orvara_61cyg/optimizer-companion-systematic-0p1/deterministic-likelihood-optimization.json
+            build/orvara_61cyg/optimizer-companion-corr-*/deterministic-likelihood-optimization.json
+            build/orvara_61cyg/optimizer-relative-corr-*/deterministic-likelihood-optimization.json
             build/orvara_61cyg/manifest.json
             build/orvara_61cyg/61cyg_B.ini
             build/orvara_61cyg/relative_astrometry_A_relative_to_B.txt
