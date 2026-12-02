@@ -172,10 +172,10 @@
         "status": "tentative_substellar_companion_interpretation",
         "candidate": "possible 1-2 M_Jup companion at approximately 5 AU; no adopted orbital solution",
         "candidate_mass_range_mjup": [
-          1.0,
-          2.0
+          1,
+          2
         ],
-        "candidate_semi_major_axis_au": 5.0,
+        "candidate_semi_major_axis_au": 5,
         "reflex_scale_range": {
           "reflex_semimajor_axis_mas": [
             1.4523963183403186,
@@ -190,7 +190,7 @@
         },
         "hipparcos_tangential_velocity_anomaly_m_s": {
           "value": 11.3,
-          "error": 4.0
+          "error": 4
         },
         "gaia_dr2_tangential_velocity_anomaly_m_s": {
           "value": 131.9,
@@ -449,7 +449,7 @@
       "2021_historical_visual_orbit": {
         "semimajor_axis_au": {
           "value": 85.9,
-          "uncertainty": 1.0
+          "uncertainty": 1
         },
         "period_years": {
           "value": 704.858,
@@ -471,8 +471,8 @@
         "error": 2.6
       },
       "reported_pma_position_angle_deg": {
-        "value": 330.0,
-        "error": 1.0
+        "value": 330,
+        "error": 1
       },
       "reported_normalized_mass_mjup_per_sqrt_au": {
         "value": 2.95,
@@ -504,8 +504,8 @@
       "source_used": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000",
       "catalogue": "Giovinazzi et al. 2025, The NEID Earth Twin Survey II",
       "epoch_window_jd": [
-        2456860.0,
-        2457900.0
+        2456860,
+        2457900
       ],
       "source_rows": {
         "61_Cyg_A": 246,
@@ -573,7 +573,7 @@
         "note": "The B-only 2014-2017 series is compared at its individual epochs with the 2025 orbit's B barycentric velocity. The published Table 6 RVZP is added to the raw relative RVel; the opposite sign leaves a ~1.4 km/s mismatch. The data contributed to the published orbital fit, so this is a reproducibility check, not independent validation. Orbit-parameter covariance is not included in residual significance."
       },
       "gaia_mean_absolute_rv_crosscheck": {
-        "reference_epoch_year": 2016.0,
+        "reference_epoch_year": 2016,
         "systemic_velocity_from_mass_weighted_Gaia_means_km_s": -65.30985322580645,
         "predicted_B_absolute_rv_km_s": -64.58484874583053,
         "Gaia_B_mean_rv_km_s": -64.593544,
@@ -635,8 +635,8 @@
     "orbit": {
       "a_kau": 8.2,
       "e": 0.497,
-      "period_kyr": 511.0,
-      "periastron_epoch_kyr_from_2016": 278.0,
+      "period_kyr": 511,
+      "periastron_epoch_kyr_from_2016": 278,
       "separation_at_2016_au": 12205.739761486397,
       "a_uncertainty_kau": [
         -0.3,
@@ -656,8 +656,8 @@
       "playback_start_year": 2026,
       "playback_end_year": 2038,
       "state_reference_epoch": 2016,
-      "years_from_reference_at_start": 10.0,
-      "years_from_reference_at_end": 22.0
+      "years_from_reference_at_start": 10,
+      "years_from_reference_at_end": 22
     },
     "assumptions": {
       "Alpha_Cen_AB_mass_solar": 1.988,
@@ -667,9 +667,9 @@
     },
     "current_orbit_phase_estimate": {
       "separation_au": 12205.739761486397,
-      "acceleration_au_yr2": 5.26802593683236e-07,
+      "acceleration_au_yr2": 5.26802593683236e-7,
       "velocity_change_since_J2016_m_s": 0.05494042697991258,
-      "departure_from_J2016_linear_state_at_2026_au": 2.63401296841618e-05,
+      "departure_from_J2016_linear_state_at_2026_au": 0.0000263401296841618,
       "departure_from_J2016_linear_state_at_2038_au": 0.0001274862276713431,
       "curvature_accumulated_during_2026_2038_au": 0.0001011460979871813,
       "angular_departure_at_2038_mas": 0.0979094228515915,
@@ -677,7 +677,7 @@
     },
     "worst_case_periastron_bound": {
       "separation_au": 4124.6,
-      "acceleration_au_yr2": 4.613307908197927e-06,
+      "acceleration_au_yr2": 0.000004613307908197927,
       "velocity_change_since_J2016_m_s": 0.48112349731255133,
       "departure_from_J2016_linear_state_at_2026_au": 0.00023066539540989636,
       "departure_from_J2016_linear_state_at_2038_au": 0.0011164205137838984,
@@ -701,5 +701,111 @@
     "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
     "https://gaia.aip.de/metadata/gaiadr3/vari_epoch_radial_velocity/",
     "https://doi.org/10.3847/1538-3881/abfaff"
-  ]
+  ],
+  "epoch_astrometry_research_review": {
+    "schema_version": "1.0.0",
+    "artifact": "stellar-epoch-astrometry-research-review",
+    "review_date": "2026-12-02",
+    "sample_size": 10,
+    "sample_expansion_permitted": false,
+    "propagation_changed": false,
+    "sixty_one_cygni": {
+      "source_ids": {
+        "A": "1872046609345556480",
+        "B": "1872046574983497216"
+      },
+      "published_solution": "Giovinazzi et al. 2025, AJ 170, 52, DOI 10.3847/1538-3881/add922",
+      "public_data_release": {
+        "catalogue": "CDS J/AJ/170/52",
+        "tables": {
+          "targets": 8,
+          "relative_astrometry": 1721,
+          "relative_radial_velocities": 5895
+        },
+        "fitted_chain_or_numeric_joint_covariance": "not present in the released catalogue tables reviewed"
+      },
+      "posterior_status": "Table 6 gives marginal posterior intervals; Figure A2 gives qualitative contours for selected parameters. No numerical full joint covariance or chain was located. Marginal intervals must not be treated as independent.",
+      "reproduction_status": "Feasible in principle from the public relative-astrometry and RV tables plus calibrated Hipparcos/Gaia absolute astrometry, but not reproduced in this work unit. Exact likelihood, priors, sampler configuration, and reference-frame treatment must be recovered before claiming reproduction.",
+      "gaia_bright_source_model": {
+        "G_magnitudes": {
+          "A": 4.766713,
+          "B": 5.4506445
+        },
+        "published_warning": "Both components are in the G<6 regime where Gaia EDR3 astrometry degrades rapidly; Dravins et al. 2021 explicitly warn this can bias the 61 Cyg AB astrometric mass ratio.",
+        "relative_pm_residual_mas_per_year": {
+          "ra": 1.449968325917112,
+          "dec": 0.1440313494395582
+        },
+        "formal_relative_pm_error_mas_per_year": {
+          "ra": 0.06101652786811693,
+          "dec": 0.061201482090804726
+        },
+        "formal_ra_sigma": 23.7635,
+        "decision": "Do not treat the formal 23.8-sigma RA residual as a valid rejection statistic. No universal inflation factor is applied: the HGCA population-level EDR3 inflation is not a demonstrated source-specific calibration for these G<6 components.",
+        "missing_terms": [
+          "source-specific bright-star calibration uncertainty",
+          "inter-source covariance for the A/B pair",
+          "cross-covariance between orbit parameters and Gaia proper motion",
+          "uncertainty in effective Gaia observation epochs"
+        ]
+      },
+      "references": [
+        "https://doi.org/10.3847/1538-3881/add922",
+        "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
+        "https://doi.org/10.1051/0004-6361/202141344",
+        "https://doi.org/10.3847/1538-4365/abf93c"
+      ]
+    },
+    "epsilon_eridani": {
+      "gaia_dr3_source_id": "5164707970261890560",
+      "new_epoch_astrometry": "Thompson et al. 2025, AJ 170, 301, DOI 10.3847/1538-3881/ae0cbd",
+      "data_used": [
+        "Hipparcos intermediate astrometry with epochs spanning 1990.036–1992.563",
+        "Hubble Fine Guidance Sensor astrometry",
+        "Hipparcos-Gaia Catalog of Accelerations proper motions",
+        "Gaia DR2 and DR3 proper motions with shared-measurement covariance modeled"
+      ],
+      "published_result": "Joint reanalysis of eight RV instruments and four astrometric sources reports a revised planet mass of 0.98 ± 0.09 Jupiter masses and a nearly circular orbit. The paper compares RV-only, astrometry-only, Hipparcos-IAD, HGCA, FGS, and combined models.",
+      "implication": "The earlier 0.78 Jupiter-mass context and reflex-scale estimate in the current project artifact are superseded as the preferred literature context. Recompute from the 2025 posterior and exact stellar/distance parameters before using it in a Gaia residual comparison.",
+      "project_status": "Epoch data and the newer joint orbital analysis identified, but not yet ingested or independently reproduced.",
+      "next_action": "Obtain the machine-readable astrometric inputs and posterior products; reproduce the predicted Gaia-epoch reflex motion and compare with Gaia DR3 residual diagnostics.",
+      "references": [
+        "https://doi.org/10.3847/1538-3881/ae0cbd",
+        "https://arxiv.org/abs/2502.20561"
+      ]
+    },
+    "tau_ceti": {
+      "gaia_dr3_source_id": "2452378776434477184",
+      "independent_acceleration_evidence": {
+        "source": "Kervella et al. 2019, DOI 10.1051/0004-6361/201834371",
+        "hipparcos_tangential_velocity_anomaly_m_per_s": {
+          "value": 11.3,
+          "error": 4
+        },
+        "gaia_dr2_tangential_velocity_anomaly_m_per_s": {
+          "value": 131.9,
+          "error": 28.2
+        },
+        "gaia_dr2_caveat": "The authors considered the Gaia DR2 vector less accurate because Tau Ceti is very bright (G about 3.2) and detector saturation degrades its astrometry.",
+        "interpretation": "The Hipparcos anomaly is an independent acceleration constraint. The suggested 1–2 Jupiter-mass companion near 5 AU is an illustrative explanation, not a measured orbit."
+      },
+      "epoch_astrometry_status": {
+        "hipparcos_iad": "A Hipparcos intermediate-astrometry series is a plausible public input, but a Tau Ceti-specific extracted and validated epoch series has not yet been obtained.",
+        "gaia_epoch_astrometry": "No Gaia DR3 epoch-astrometry solution has been identified in the current project data.",
+        "outer_companion_orbit": "No validated full orbital posterior for the proposed 1–2 Jupiter-mass companion has been identified."
+      },
+      "next_action": "Retrieve and validate Tau Ceti Hipparcos IAD and HGCA covariance/epoch records; compare an orbit fit with the published 11.3 ± 4.0 m/s Hipparcos anomaly. Do not use the Gaia DR2 anomaly in a precision fit without a defensible bright-source calibration.",
+      "references": [
+        "https://doi.org/10.1051/0004-6361/201834371",
+        "https://doi.org/10.3847/1538-4365/abf93c"
+      ]
+    },
+    "overall_decision": {
+      "61_cygni": "No numeric joint covariance located; public inputs support a planned reproducible refit, not a covariance reconstruction from marginals.",
+      "epsilon_eridani": "New high-value epoch astrometry and a 2025 joint planet solution exist; ingest and reproduce before updating the reflex model.",
+      "tau_ceti": "An independent Hipparcos PM anomaly exists, but the proposed outer-planet orbit remains unfit and Gaia DR2 is saturation-limited.",
+      "propagation": "unchanged_rectilinear",
+      "sample": "fixed_at_ten"
+    }
+  }
 }
