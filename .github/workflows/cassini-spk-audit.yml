@@ -1,6 +1,11 @@
 name: Cassini NAIF meta-kernel and SPK segment audit
 
 on:
+  push:
+    branches: [joint-gaia-likelihood]
+    paths:
+      - tools/audit_cassini_spk_archive.py
+      - .github/workflows/cassini-spk-audit.yml
   workflow_dispatch:
 
 permissions:
