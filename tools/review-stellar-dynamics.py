@@ -279,7 +279,15 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
         raise FileNotFoundError("Epoch-tagged 61 Cyg spectroscopy artifact is required")
     data=json.loads(path.read_text())
     if data.get("query_status")!="complete":
-        raise ValueError("61 Cyg spectroscopy retrieval is incomplete")
+        return {
+            "source":data.get("source"),"catalogue":data.get("catalogue"),
+            "epoch_window_jd":data.get("epoch_window_jd"),
+            "source_rows":{"61_Cyg_A":0,"61_Cyg_B":0},
+            "matched_same_instrument_pairs_within_45_days":0,
+            "status":"external_epoch_spectroscopy_unavailable",
+            "retrieval_errors":data.get("mirror_errors",[]),
+            "caution":"The VizieR catalogue metadata and orbital solution were available, but the time-series table could not be retrieved from the public mirrors during this run. The independent Gaia A/B differential RV remains available.",
+        }
     a_rows=data["rows_by_star"]["61 Cyg A"]
     b_rows=data["rows_by_star"]["61 Cyg B"]
     used_a=set()
@@ -403,7 +411,7 @@ def main():
                 "gaia_mean_rv_km_s":float(b["radial_velocity"]),
                 "gaia_mean_rv_error_km_s":float(b["radial_velocity_error"]),
                 "residual_gaia_minus_reference_km_s":float(b["radial_velocity"])-(-64.248)},
-            "rv_conclusion":"The individual B-minus-Soubiran residual is not an epoch-matched comparison. The Gaia A/B differential RV is consistent with the 2025 orbit; the time-tagged 2014-2017 external A/B pairs provide the separate spectroscopy check."},
+            "rv_conclusion":"The individual B-minus-Soubiran residual is not an epoch-matched comparison. The independent Gaia A/B differential RV is consistent with the 2025 orbit. The external 2014-2017 spectroscopic series is used if the VizieR table can be retrieved; otherwise its unavailability is explicitly recorded."},
         "proxima_wide_orbit":proxima_bound(),
         "global_decision":{"ten_star_sample_unchanged":True,"rectilinear_propagation_unchanged":True,
             "orbital_or_acceleration_corrections_applied":False,
