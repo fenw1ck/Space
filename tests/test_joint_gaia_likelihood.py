@@ -427,3 +427,67 @@ def test_relative_astrometry_quadratic_matches_pinned_orvara_correlated_residual
         + 286.0**2*stats["information"][0, 0]
     )
     assert expanded == pytest.approx(direct, rel=1e-12, abs=1e-12)
+
+
+def test_symmetric_whitening_contributions_sum_to_correlated_chi_square():
+    from tools.joint_gaia_likelihood import symmetric_whitened_residual_contributions
+    covariance = np.array([
+        [4.0, 1.2, -0.3],
+        [1.2, 2.0, 0.4],
+        [-0.3, 0.4, 1.5],
+    ])
+    residual = np.array([2.1, -0.7, 1.3])
+    result = symmetric_whitened_residual_contributions(residual, covariance)
+    expected = residual @ np.linalg.solve(covariance, residual)
+    assert result["chi_square"] == pytest.approx(expected, rel=1e-12)
+    assert sum(result["whitened_squared_contribution"]) == pytest.approx(expected, rel=1e-12)
+    assert result["marginal_standardized_residual"] != pytest.approx(
+        result["symmetric_whitened_residual"]
+    )
+
+
+def test_gaia_eight_observable_covariance_transform_matches_explicit_jacobian():
+    from tools.joint_gaia_likelihood import (
+        build_joint_source_covariance, observable_transform,
+        transform_joint_covariance,
+    )
+    rng = np.random.default_rng(61102)
+    raw_a, raw_b = rng.normal(size=(5, 5)), rng.normal(size=(5, 5))
+    cov_a = raw_a @ raw_a.T + np.eye(5)
+    cov_b = raw_b @ raw_b.T + np.eye(5)
+    cross = np.eye(5) * 0.12
+    source = build_joint_source_covariance(cov_a, cov_b, cross)
+    jacobian = observable_transform()
+    got = transform_joint_covariance(source)
+    expected = jacobian @ source @ jacobian.T
+    assert got == pytest.approx(expected, rel=1e-12, abs=1e-12)
+    assert np.linalg.eigvalsh(got).min() > 0
+
+
+def test_diagonal_gaia_covariance_is_only_a_distinct_approximation():
+    from tools.joint_gaia_likelihood import (
+        build_joint_gaia_observables_from_audit,
+    )
+    a = {
+        "ra": 10.0001, "dec": 20.0002, "parallax": 100.1,
+        "pmra": 1.2, "pmdec": -2.3,
+        "covariance_5x5": np.array([
+            [1., .2, .1, .3, 0.], [.2, 2., .2, 0., .2],
+            [.1, .2, 3., .3, .1], [.3, 0., .3, 4., .5],
+            [0., .2, .1, .5, 5.],
+        ]),
+    }
+    b = {
+        "ra": 10., "dec": 20., "parallax": 99.9,
+        "pmra": -1.1, "pmdec": 2.2,
+        "covariance_5x5": np.diag([2., 3., 4., 5., 6.]),
+    }
+    _, full = build_joint_gaia_observables_from_audit(a, b)
+    diagonal_sources = []
+    for source in (a, b):
+        copied = dict(source)
+        copied["covariance_5x5"] = np.diag(np.diag(source["covariance_5x5"]))
+        diagonal_sources.append(copied)
+    _, diagonal = build_joint_gaia_observables_from_audit(*diagonal_sources)
+    assert np.allclose(np.diag(full), np.diag(diagonal))
+    assert not np.allclose(full, diagonal)
