@@ -170,3 +170,41 @@ The paper says annual positions use weights based on errors derived during night
 
 
 The residual-correlation result is insensitive to the 2018.600 omission: the 130 retained nightly rows give standardized residual correlations from +0.0657 to +0.0787, essentially the same as the 131-row range. Reconstructing the 2018 annual mean from only the 32 retained 2018 nights changes the published mean by \(+7.33\times10^{-5}\) arcsec in rho and \(+2.21\times10^{-4}\) degrees in theta. The difference is small, but confirms that the retained nightly subset alone does not exactly generate the published annual mean.
+
+
+### Full cross-source covariance: what the public Gaia release can and cannot identify
+
+The source-level audit confirms that 61 Cyg A has astrometric_params_solved=95 (six-parameter solution) and B has astrometric_params_solved=31 (five-parameter solution). The five published astrometric parameters for each source have their own within-source covariance matrices. A's additional pseudocolour parameter is not part of the five-parameter astrometric state used in the current relative-position model.
+
+The Gaia DR3 documentation makes a critical distinction:
+
+- The catalogue supplies within-source correlations, derived while neglecting between-source correlations.
+- Gaia DR3 does not supply the A/B between-source covariance or the general cross-parameter covariance block.
+- Its empirical DR3 between-source investigation is based on quasar samples. It does not provide a source-specific covariance for this exceptionally bright pair.
+
+The available spatial-covariance studies therefore support only parameter-specific sensitivity benchmarks (notably parallax and proper motion). They do not identify the full \(5\times5\) A-to-B cross-covariance matrix. In particular, they do not determine cross terms such as position–parallax, position–proper-motion, parallax–proper-motion, or RA–Dec between the two different sources. The previous PM and parallax values remain sensitivity cases and must not be combined into a purportedly measured full covariance.
+
+A mathematically admissible sensitivity family can be parameterized as
+\[
+\Sigma_{AB}=\Sigma_A^{1/2}R\Sigma_B^{1/2},
+\]
+where \(R\) is a dimensionless cross-correlation matrix with spectral norm no greater than one. This guarantees that the assembled block covariance is positive semidefinite when the marginal blocks are positive definite. It does not make any chosen \(R\) physically measured. A diagonal \(R\) reproduces same-parameter-only sensitivity; off-diagonal elements are additional unconstrained assumptions. No single full A/B covariance should be adopted until source-specific Gaia processing information or a defensible empirical calibration for bright field stars becomes available.
+
+### Pulkovo rho/PA covariance and annual means
+
+The direct source audit establishes that all six annual means are computed from the 131 nightly positions in the original Pulkovo table. The 2025 retained nightly series contains 130 of those positions; the omitted 2018.600 night still contributes to the annual mean. Consequently, the six means are statistically dependent on the nightly series.
+
+If the annual means are represented as a linear aggregation \(m=A y\) of nightly measurements \(y\), then their covariance is not an independent block:
+\[
+\operatorname{Cov}(y,m)=\Sigma_y A^\mathsf{T},\qquad
+\operatorname{Cov}(m)=A\Sigma_y A^\mathsf{T}.
+\]
+Stacking both the nightly points and derived means as independent observations double-counts information and creates a singular or near-singular joint likelihood. The safe likelihood choice is to use the nightly observations only, or use annual means only, unless the exact aggregation operator and full covariance are carried through. The existing 2025 orbit data remain untouched.
+
+The source publishes separate marginal uncertainties for rho and theta, plus radial and tangential scatter fields, but no per-night rho/theta covariance. The approximately +0.07 standardized residual correlation is a property of residuals after a chosen trend fit; it is not by itself a measurement-error covariance. Model mismatch, unmodelled instrument systematics, and correlated measurement errors can all contribute. Retain it as a diagnostic and test sensitivity separately; do not insert +0.07 as a measured covariance.
+
+### Epoch precision inventory
+
+All 1,358 decimal-year values in the 2025 relative-astrometry table are serialized to exactly three decimal places. This establishes the precision of the compiled table, not the precision of the original observations. For the Pulkovo 2014–2019 source, the original nightly and annual tables likewise publish decimal years to three places, and no clock-time uncertainty is given in the source metadata.
+
+For the remaining historical programs, the machine-readable 2025 table does not retain per-row program identifiers or original timestamps. It is therefore not possible to map each of the 1,358 epochs to its original publication and establish the source's time convention from this table alone. A source-by-source epoch inventory requires the missing observing-program-to-row crosswalk and original source records. Until recovered, record the compiled 0.001-year quantization as a data-format fact, and keep physical epoch uncertainty unknown rather than assigning 0.0005 year as an observation-time error.
