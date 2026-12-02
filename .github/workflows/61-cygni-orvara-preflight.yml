@@ -6,6 +6,7 @@ on:
     paths:
       - "tools/prepare_61cyg_orvara_inputs.py"
       - "tools/validate_61cyg_orvara_preflight.py"
+      - "tools/optimize_61cyg_orvara_likelihood.py"
       - "tools/analyze_61cyg_orvara_chain.py"
       - "tests/test_61_cyg_orvara_prep.py"
       - "data/61-cygni-relative-astrometry.json"
