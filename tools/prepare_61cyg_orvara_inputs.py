@@ -25,8 +25,11 @@ def convert_position_angle_to_companion_relative_primary(pa_deg: float) -> float
 
     The 2016.000 Table 2 measurement (theta=332.5743 deg) agrees with the
     published Table 6 orbit prediction for A relative to B (332.5716 deg).
-    ORVARA's AstrometryFile convention is the imaged companion relative to
-    the primary. The Table 2 Star field is a target label, not a vector origin.
+    The paper's Figure 9 caption identifies the 61 Cyg orbit as A around B;
+    ORVARA models the imaged companion relative to the primary. Although the
+    paper gives a generic fainter-companion PA definition, this system-specific
+    source check establishes the Table 2 direction. The Star field is a
+    target label, not a vector origin.
     """
     return float(pa_deg) % 360.0
 
