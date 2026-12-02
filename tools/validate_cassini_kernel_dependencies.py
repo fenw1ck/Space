@@ -64,6 +64,33 @@ def unpack_ckgp_result(result):
     )
 
 
+def ckgp_query_candidates(
+    coverage_records: list[dict],
+    object_id: int = CASSINI_SPACECRAFT_CK_ID,
+    max_candidates: int = 1000,
+) -> list[tuple[float, float]]:
+    """Return (SCLK epoch, tolerance) probes from CKCOV interval coverage.
+
+    CK type 1 coverage is represented by singleton epochs, which require a
+    non-zero CKGP tolerance to accommodate clock-tag roundoff. Continuous
+    interpolation intervals are sampled at their midpoint with zero tolerance.
+    """
+    candidates = []
+    for record in coverage_records:
+        if record["object_id"] != object_id:
+            continue
+        for start, stop in record.get("intervals_sclk_ticks", []):
+            start, stop = float(start), float(stop)
+            if stop > start:
+                candidates.append((0.5 * (start + stop), 0.0, stop - start))
+            else:
+                candidates.append((start, 1.0, 0.0))
+    # Prefer wide continuous intervals, then discrete records. Keep the
+    # attempt count bounded because annual CK archives can contain many points.
+    candidates.sort(key=lambda item: (item[2] == 0.0, -item[2], item[0]))
+    return [(epoch, tolerance) for epoch, tolerance, _ in candidates[:max_candidates]]
+
+
 def matrix_metrics(matrix: np.ndarray) -> dict:
     matrix = np.asarray(matrix, dtype=float)
     return {
@@ -289,28 +316,52 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     spacecraft_sclk_intervals = merged_coverage_sclk.get(CASSINI_SPACECRAFT_CK_ID, [])
     if not spacecraft_intervals or not spacecraft_sclk_intervals:
         raise RuntimeError(f"{profile_name}: no CK coverage for Cassini spacecraft frame -82000")
-    # CKGP takes encoded SCLK ticks, not ET seconds. Select the sample directly
-    # from CKCOV's SCLK window to avoid a TDB->SCLK round trip at a potentially
-    # discontinuous or rounded time-correlation boundary.
-    sample_start, sample_stop = max(
-        spacecraft_sclk_intervals,
-        key=lambda interval: interval[1] - interval[0],
-    )
-    sclk_ticks = 0.5 * (sample_start + sample_stop)
+    # CKGP takes encoded SCLK ticks, not ET seconds. Probe actual CKCOV
+    # interpolation intervals and discrete pointing epochs separately:
+    # continuous intervals use zero tolerance; singleton (type 1) epochs use
+    # one tick to accommodate encoded-clock roundoff.
+    query_candidates = ckgp_query_candidates(ck_coverage)
+    if not query_candidates:
+        raise RuntimeError(
+            f"{profile_name}: no CKGP query candidates for "
+            f"CK object {CASSINI_SPACECRAFT_CK_ID}"
+        )
+    ckgp_attempts = []
+    found = False
+    cmat = np.eye(3)
+    clkout = 0.0
+    sclk_ticks = query_candidates[0][0]
+    ckgp_tolerance_ticks = query_candidates[0][1]
     sample_et = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
+    for candidate_ticks, candidate_tolerance in query_candidates:
+        candidate_et = float(spice.sct2e(CASSINI_SCLK_ID, candidate_ticks))
+        ck_result = spice.ckgp(
+            CASSINI_SPACECRAFT_CK_ID,
+            candidate_ticks,
+            candidate_tolerance,
+            "J2000",
+        )
+        candidate_matrix, candidate_clock, candidate_found = unpack_ckgp_result(
+            ck_result
+        )
+        ckgp_attempts.append({
+            "sclk_ticks": candidate_ticks,
+            "et": candidate_et,
+            "tolerance_ticks": candidate_tolerance,
+            "found": candidate_found,
+        })
+        if candidate_found:
+            sclk_ticks = candidate_ticks
+            ckgp_tolerance_ticks = candidate_tolerance
+            sample_et = candidate_et
+            cmat = candidate_matrix
+            clkout = candidate_clock
+            found = True
+            break
+
     roundtrip_ticks = float(spice.sce2c(CASSINI_SCLK_ID, sample_et))
     roundtrip_et = float(spice.sct2e(CASSINI_SCLK_ID, roundtrip_ticks))
     sclk_roundtrip_error = roundtrip_et - sample_et
-    # The CKGP query uses the original SCLK coverage midpoint, not the
-    # potentially shifted ET->SCLK round-trip value.
-    # INTERVAL coverage supports a zero-tolerance query; a 1e9-tick tolerance
-    # would span many days and can select unrelated data.
-    ck_result = spice.ckgp(
-        CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 0.0, "J2000"
-    )
-    # SpiceyPy's found-flag decorator returns (cmat, clkout, found) when found,
-    # but only (cmat, clkout) when no pointing is available.
-    cmat, clkout, found = unpack_ckgp_result(ck_result)
     if not found:
         # Compare the selected coverage epoch with the actual DAF segment
         # bounds, then probe the midpoint of every segment that claims to
@@ -336,7 +387,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
                     probe = unpack_ckgp_result(spice.ckgp(
                         CASSINI_SPACECRAFT_CK_ID,
                         midpoint_ticks,
-                        0.0,
+                        1.0 if segment["data_type"] == 1 else 0.0,
                         reference_frame,
                     ))
                     probes.append({
@@ -344,6 +395,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
                         "segment_order_in_file": segment["segment_order_in_file"],
                         "segment_frame": segment["reference_frame_name"],
                         "requested_frame": reference_frame,
+                        "tolerance_ticks": 1.0 if segment["data_type"] == 1 else 0.0,
                         "midpoint_et": midpoint_et,
                         "midpoint_sclk_ticks": midpoint_ticks,
                         "found": probe[2],
@@ -373,6 +425,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "daf_segments_covering_selected_et": len(covering_segments),
             "covering_segments": covering_segments[:50],
             "ckgp_segment_midpoint_probes": probes,
+            "ckgp_query_attempts": ckgp_attempts,
             "state_vectors_imported": False,
         }
         print("CKGP_DIAGNOSTIC=" + json.dumps(diagnostic, sort_keys=True), flush=True)
@@ -381,7 +434,8 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             f"ET={sample_et:.6f}, SCLK={sclk_ticks:.6f}; "
             f"spacecraft coverage intervals={len(spacecraft_intervals)}, "
             f"CK files={len(ck_files)}, "
-            f"DAF segments covering sample={len(covering_segments)}"
+            f"DAF segments covering sample={len(covering_segments)}, "
+            f"query candidates tried={len(ckgp_attempts)}"
         )
     ck_rotation_metrics = matrix_metrics(cmat)
     spacecraft_frame_name = spice.frmnam(CASSINI_SPACECRAFT_CK_ID).strip()
@@ -477,6 +531,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "sclk_id": CASSINI_SCLK_ID,
             "sample_et": sample_et,
             "sample_sclk_ticks": sclk_ticks,
+            "ckgp_tolerance_ticks": ckgp_tolerance_ticks,
             "sclk_roundtrip_error_seconds": sclk_roundtrip_error,
             "ckgp_found": bool(found),
             "ckgp_output_sclk_ticks": float(clkout),
@@ -505,6 +560,15 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
         "cassini_spacecraft_ck_coverage_exists": bool(spacecraft_intervals),
         "sample_sclk_within_ck_coverage": any(
             start <= sclk_ticks <= stop for start, stop in spacecraft_sclk_intervals
+        ),
+        "ckgp_query_used_discrete_tolerance_only_for_singleton": (
+            ckgp_tolerance_ticks == 0.0
+            or any(
+                start == stop == sclk_ticks
+                for record in ck_coverage
+                if record["object_id"] == CASSINI_SPACECRAFT_CK_ID
+                for start, stop in record["intervals_sclk_ticks"]
+            )
         ),
         "sclk_to_et_conversion_finite": math.isfinite(sample_et),
         "ckgp_returns_spacecraft_attitude": bool(found),
