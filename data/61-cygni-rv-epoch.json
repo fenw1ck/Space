@@ -16,8 +16,8 @@
   "query_status": "unavailable",
   "source_used": null,
   "mirror_errors": [
-    "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:29:59 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
-    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:30:00 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
+    "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:31:01 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
+    "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:31:02 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
     "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
     "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
     "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found"

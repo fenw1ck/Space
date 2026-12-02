@@ -230,10 +230,13 @@
         },
         "reference_epoch_jd": 2455197.5
       },
-      "uncertainty_limitation": "Table 6 publishes marginal posterior summaries, not the full joint covariance or posterior samples in the accessible machine-readable material. Do not treat marginal errors as independent.",
+      "uncertainty_limitation": "Table 6 publishes marginal posterior intervals, not a joint covariance or posterior samples. The CDS machine-readable release exposes the target list, relative astrometry, and RV time series, not the fitted orvara chain. The public binary_mc repository is a separate static-Gaia Monte Carlo diagnostic, not the 2025 fit posterior. Do not infer a covariance from marginal intervals or treat their errors as independent.",
       "gaia_dr3_j2016_validation": {
         "frame": "ICRS",
         "parallax_used_mas": 286.0001500787148,
+        "gaia_G_magnitude_A": 4.766713,
+        "gaia_G_magnitude_B": 5.4506445,
+        "bright_source_astrometry_caveat": "Both components are bright Gaia sources (G=4.77 and 5.45). Kervella et al. 2021 note Gaia EDR3 astrometry degrades rapidly for G≲6 and may bias the inferred 61 Cyg mass ratio; the 24-sigma formal RA proper-motion residual is therefore not a valid stand-alone rejection statistic.",
         "observed_relative_separation_arcsec": 31.593207353829353,
         "predicted_relative_separation_arcsec": 31.593780816770792,
         "separation_residual_mas": 0.5734629414391179,
@@ -259,7 +262,7 @@
           -96.06384439737744,
           -90.97197061505535
         ],
-        "validation": "The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Its nominal relative-PM RA residual is 1.45 mas/yr (about 24x Gaia formal error), but a +/-3.4-year periastron-epoch marginal shift changes the predicted RA PM by about +/-1.3 mas/yr. The Dec residual is 0.14 mas/yr. Without the joint posterior covariance, the PM residual cannot be assigned a valid combined significance; this remains an uncertainty cross-check, not a reason to alter propagation."
+        "validation": "The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Its nominal relative-PM RA residual is 1.45 mas/yr (about 24x the formal Gaia error); a +/-3.4-year periastron-epoch marginal shift changes the predicted RA PM by about +/-1.3 mas/yr. The Dec residual is 0.14 mas/yr. Both components are bright (G=4.77/5.45), a regime where Gaia EDR3 astrometric systematics are documented. Without the joint orbit posterior and a bright-source-aware Gaia covariance, the PM residual has no valid combined significance; it is not a reason to alter propagation."
       },
       "component_curvature_sensitivity": {
         "method": "Exact nominal Kepler propagation from the 2025 posterior median orbit, subtracting each component's J2016 instantaneous tangent state. Component offsets use each published mass-ratio estimate; sensitivity only, not adopted propagation.",
@@ -404,8 +407,8 @@
       },
       "status": "external_epoch_spectroscopy_unavailable",
       "retrieval_errors": [
-        "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:29:59 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
-        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:30:00 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
+        "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:31:01 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:31:02 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
         "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
         "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
         "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found"
@@ -481,29 +484,30 @@
       "years_from_reference_at_end": 22.0
     },
     "assumptions": {
-      "Alpha_Cen_AB_mass_solar": 2.0,
+      "Alpha_Cen_AB_mass_solar": 1.988,
+      "Alpha_Cen_AB_mass_source": "Akeson et al. 2021, AJ 162, 14, Table 8; M_A=1.0788 M_sun and M_B=0.9092 M_sun",
       "Proxima_distance_pc": 1.3020833333333333,
       "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris"
     },
     "current_orbit_phase_estimate": {
       "separation_au": 12205.739761486397,
-      "acceleration_au_yr2": 5.299824886149255e-07,
-      "velocity_change_since_J2016_m_s": 0.05527205933592815,
-      "departure_from_J2016_linear_state_at_2026_au": 2.6499124430746273e-05,
-      "departure_from_J2016_linear_state_at_2038_au": 0.00012825576224481197,
-      "curvature_accumulated_during_2026_2038_au": 0.0001017566378140657,
-      "angular_departure_at_2038_mas": 0.0985004254040156,
-      "angular_curvature_during_2026_2038_mas": 0.07814909784120247
+      "acceleration_au_yr2": 5.26802593683236e-07,
+      "velocity_change_since_J2016_m_s": 0.05494042697991258,
+      "departure_from_J2016_linear_state_at_2026_au": 2.63401296841618e-05,
+      "departure_from_J2016_linear_state_at_2038_au": 0.0001274862276713431,
+      "curvature_accumulated_during_2026_2038_au": 0.0001011460979871813,
+      "angular_departure_at_2038_mas": 0.0979094228515915,
+      "angular_curvature_during_2026_2038_mas": 0.07768020325415524
     },
     "worst_case_periastron_bound": {
       "separation_au": 4124.6,
-      "acceleration_au_yr2": 4.6411548372212544e-06,
-      "velocity_change_since_J2016_m_s": 0.4840276632923052,
-      "departure_from_J2016_linear_state_at_2026_au": 0.0002320577418610627,
-      "departure_from_J2016_linear_state_at_2038_au": 0.0011231594706075435,
-      "curvature_accumulated_during_2026_2038_au": 0.0008911017287464807,
-      "angular_departure_at_2038_mas": 0.8625864734265933,
-      "angular_curvature_during_2026_2038_mas": 0.6843661276772972
+      "acceleration_au_yr2": 4.613307908197927e-06,
+      "velocity_change_since_J2016_m_s": 0.48112349731255133,
+      "departure_from_J2016_linear_state_at_2026_au": 0.00023066539540989636,
+      "departure_from_J2016_linear_state_at_2038_au": 0.0011164205137838984,
+      "curvature_accumulated_during_2026_2038_au": 0.000885755118374002,
+      "angular_departure_at_2038_mas": 0.8574109545860339,
+      "angular_curvature_during_2026_2038_mas": 0.6802599309112336
     },
     "decision": "negligible_for_parsec_scale_playback",
     "note": "At the inferred 2016 orbital phase near apastron, the estimated absolute angular departure is about 0.1 mas by 2038 from the J2016 tangent state, with about 0.08 mas curvature accumulated across 2026-2038. The deliberately conservative periapsis bound remains below 0.9 mas. The corresponding 3D displacement is about 0.00013 AU (6e-10 pc), negligible for parsec-scale spatial playback but not a substitute for precision astrometric modelling."
