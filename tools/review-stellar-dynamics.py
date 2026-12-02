@@ -177,6 +177,13 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
     pmdec_obs=float(b_row["pmdec"])-float(a_row["pmdec"])
     pmra_pred=vel16[0]*parallax
     pmdec_pred=vel16[1]*parallax
+    pmra_error=math.hypot(float(a_row["pmra_error"]),float(b_row["pmra_error"]))
+    pmdec_error=math.hypot(float(a_row["pmdec_error"]),float(b_row["pmdec_error"]))
+    tp_sigma_years=1244.0/365.25
+    tp_phase_pmra=sorted((state(2016.0-tp_sigma_years)[1][0]*parallax,
+                          state(2016.0+tp_sigma_years)[1][0]*parallax))
+    tp_phase_pmdec=sorted((state(2016.0-tp_sigma_years)[1][1]*parallax,
+                           state(2016.0+tp_sigma_years)[1][1]*parallax))
 
     q_cases = {
         "2025_joint_dynamical": (1/1.077,0.016/(1.077**2)),
@@ -224,10 +231,17 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
             "observed_delta_pmra_B_minus_A_mas_yr":pmra_obs,
             "predicted_delta_pmra_B_minus_A_mas_yr":pmra_pred,
             "delta_pmra_residual_mas_yr":pmra_pred-pmra_obs,
+            "combined_gaia_pmra_formal_error_mas_yr":pmra_error,
+            "delta_pmra_residual_in_gaia_formal_sigma":(pmra_pred-pmra_obs)/pmra_error,
             "observed_delta_pmdec_B_minus_A_mas_yr":pmdec_obs,
             "predicted_delta_pmdec_B_minus_A_mas_yr":pmdec_pred,
             "delta_pmdec_residual_mas_yr":pmdec_pred-pmdec_obs,
-            "validation":"The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Relative proper-motion residuals are about 1.45 and 0.14 mas/yr; the pair is very bright (G~4.8/5.5), so the known bright-source astrometric systematics remain relevant."
+            "combined_gaia_pmdec_formal_error_mas_yr":pmdec_error,
+            "delta_pmdec_residual_in_gaia_formal_sigma":(pmdec_pred-pmdec_obs)/pmdec_error,
+            "periastron_epoch_marginal_1sigma_phase_sensitivity_years":tp_sigma_years,
+            "pmra_range_from_Tp_marginal_only_mas_yr":tp_phase_pmra,
+            "pmdec_range_from_Tp_marginal_only_mas_yr":tp_phase_pmdec,
+            "validation":"The 2025 orbit reproduces Gaia DR3 J2016 relative separation to <1 mas and position angle to <0.01 deg. Its nominal relative-PM RA residual is 1.45 mas/yr (about 24x Gaia formal error), but a +/-3.4-year periastron-epoch marginal shift changes the predicted RA PM by about +/-1.3 mas/yr. The Dec residual is 0.14 mas/yr. Without the joint posterior covariance, the PM residual cannot be assigned a valid combined significance; this remains an uncertainty cross-check, not a reason to alter propagation."
         },
         "component_curvature_sensitivity":{
             "method":"Exact nominal Kepler propagation from the 2025 posterior median orbit, subtracting each component's J2016 instantaneous tangent state. Component offsets use each published mass-ratio estimate; sensitivity only, not adopted propagation.",
@@ -246,7 +260,7 @@ def orbit_61_cyg_review(a_row: dict[str, Any], b_row: dict[str, Any]) -> dict[st
             "source":"https://arar.sci.am/Content/374176/2021.2.pdf",
         },
         "2025_study_caveat":"The authors report that the Hipparcos acceleration solution for 61 Cyg A is corrupted; the joint analysis is centered on 61 Cyg B's observed acceleration, with 61 Cyg A RVs and relative astrometry used to constrain the system.",
-        "status":"2025_relative_orbit_validated_against_Gaia_DR3;_epoch_RV_crosscheck_pending",
+        "status":"2025_relative_position_and_RV_validated;_proper_motion_posterior_crosscheck_pending",
     }
 
 
