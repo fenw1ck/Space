@@ -29,7 +29,11 @@ def test_published_orbit_geometry_matches_gaia_epoch_reference():
         math.radians(355.73),
         math.radians(313.66),
     )
-    separation, position_angle = module.relative_position(
+    analysis_path = Path(__file__).resolve().parents[1] / "tools" / "analyze_61cyg_orvara_chain.py"
+    analysis_spec = importlib.util.spec_from_file_location("analyze_61cyg_orvara_chain", analysis_path)
+    analysis_module = importlib.util.module_from_spec(analysis_spec)
+    analysis_spec.loader.exec_module(analysis_module)
+    separation, position_angle = analysis_module.relative_position(
         params, 2457388.5, 286.006
     )
     assert abs(float(separation) - 31.5951) < 0.002
