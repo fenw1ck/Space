@@ -84,3 +84,23 @@ Sources:
 - Izmailov et al. (2020), *Astronomische Nachrichten*, 341, 762: https://doi.org/10.1002/asna.202013815
 - Izmailov et al. (2021), *Astrophysics*, 64, 160: https://doi.org/10.1007/s10511-021-09677-0
 - Giovinazzi et al. (2025), Table 2 and Section 2.2.2: https://doi.org/10.3847/1538-3881/add922
+
+
+### Preliminary Pulkovo paired-residual calculation (diagnostic only)
+
+A first pass selected the 130 retained nightly rows by matching their epochs to the Pulkovo Table 1 series and the 2025 machine-readable table. Separate polynomial trends were fitted to rho and PA, following the 2025 paper's per-program quadratic approach. The residual correlation depends on how the heteroscedastic measurements are handled:
+
+| Trend fit | Fit weighting | Raw residual correlation | Correlation after standardizing each residual by its reported error |
+|---|---|---:|---:|
+| Linear | Unweighted | -0.503 | +0.031 |
+| Quadratic | Unweighted | -0.507 | -0.006 |
+| Cubic | Unweighted | -0.504 | -0.040 |
+| Linear | Inverse-variance | -0.505 | +0.069 |
+| Quadratic | Inverse-variance | -0.513 | +0.065 |
+| Cubic | Inverse-variance | -0.515 | +0.061 |
+
+The large negative correlation of the unstandardized residuals is not a defensible measurement-error correlation: it changes substantially after accounting for the very different per-observation uncertainties. The standardized estimates are small and change sign with the fitting/weighting choice. The reported marginal errors also leave standardized residual RMS values above one (roughly 1.2–1.4), so they do not fully describe the observed scatter.
+
+**Conclusion:** this pass does not establish a nonzero rho/PA error correlation. It also does not justify fixing the correlation to zero. Treat the result as a diagnostic only; the production covariance requires exact source-row reconciliation, a documented treatment of the Pulkovo annual means, and a block/bootstrap uncertainty assessment that respects the time-series structure. The 2025 orbit and current likelihood inputs are not changed by this calculation.
+
+The 2025 retained nightly series has 130 rows matched by epoch. The Pulkovo source table contains one additional nightly epoch, 2018.600, that is absent from the retained 2025 table; the exact rejection record should be recovered rather than assuming why it was removed.
