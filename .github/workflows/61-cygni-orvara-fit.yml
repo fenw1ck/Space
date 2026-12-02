@@ -1,13 +1,8 @@
 name: Reproduce 61 Cygni B orbit with orvara
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "tools/prepare_61cyg_orvara_inputs.py"
-      - "data/61-cygni-relative-astrometry.json"
-      - "data/61-cygni-rv-full.json"
-      - "data/61-cygni-hgca-fits-validation.json"
+  # Expensive sampling is deliberately manual. The deterministic preflight
+  # workflow runs on code/data changes and must be reviewed before dispatch.
   workflow_dispatch:
 
 permissions:
@@ -45,6 +40,12 @@ jobs:
         run: python tools/prepare_61cyg_orvara_inputs.py
       - name: Validate configuration before sampling
         run: orvara-config --check build/orvara_61cyg/61cyg_B.ini
+      - name: Published-orbit geometry and likelihood-only gate
+        run: |
+          python tools/validate_61cyg_orvara_preflight.py \
+            --config build/orvara_61cyg/61cyg_B.ini \
+            --output-dir build/orvara_61cyg
+
       - name: Run first-pass parallel-tempering MCMC
         run: |
           mkdir -p build/orvara_61cyg/output
