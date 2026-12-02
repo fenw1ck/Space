@@ -54,7 +54,7 @@ def cstar(row: dict[str, Any]) -> dict[str, Any]:
 def proxima_bound() -> dict[str, Any]:
     # Akeson et al. (2021): a=8.2 kAU, e=0.497, P=511 kyr.
     # The current orbit is near apastron; periapsis is retained as a conservative bound.
-    a, e, period_kyr, mass, distance_pc = 8200.0, 0.497, 511.0, 2.0, 1/0.768
+    a, e, period_kyr, mass, distance_pc = 8200.0, 0.497, 511.0, 1.988, 1/0.768
     periastron_in_future_kyr = 278.0
     mean = -2*math.pi*periastron_in_future_kyr/period_kyr
     mean = (mean+math.pi)%(2*math.pi)-math.pi
@@ -101,6 +101,7 @@ def proxima_bound() -> dict[str, Any]:
         },
         "assumptions": {
             "Alpha_Cen_AB_mass_solar": mass,
+            "Alpha_Cen_AB_mass_source": "Akeson et al. 2021, AJ 162, 14, Table 8; M_A=1.0788 M_sun and M_B=0.9092 M_sun",
             "Proxima_distance_pc": distance_pc,
             "method": "constant-acceleration bound at periapsis and apoapsis; not a three-body ephemeris",
         },
