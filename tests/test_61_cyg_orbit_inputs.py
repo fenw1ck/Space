@@ -40,3 +40,15 @@ def test_hgca_extract_is_explicitly_not_the_official_orvara_fits_input():
     assert '"full_joint_covariance_confirmed": False' in source
     assert '"orvara_ready": False' in source
     assert FETCH.HGCA_CATALOGUE == "J/ApJS/254/42/catalog"
+
+def test_rv_component_normalization_requires_exact_61_cyg_labels():
+    assert FETCH._component_name("61CygA") == "61 Cyg A"
+    assert FETCH._component_name("61CygB") == "61 Cyg B"
+    assert FETCH._component_name("61 Cyg AB") is None
+    assert FETCH._component_name("other star") is None
+
+
+def test_full_rv_ingestion_keeps_published_zero_points_unapplied():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert '"published_instrument_zero_points_applied": False' in source
+    assert '"orvara_ready": False' in source
