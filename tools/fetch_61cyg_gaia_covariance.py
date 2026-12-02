@@ -186,8 +186,9 @@ def main():
         for j in range(6)] for i in range(6)]
 
     a, b = sources["A"], sources["B"]
-    mean_dec = math.radians((a["dec"] + b["dec"]) / 2.0)
-    east = (a["ra"] - b["ra"]) * math.cos(mean_dec) * 3.6e6
+    # Position angle is measured in the local tangent plane at primary B.
+    dec_b = math.radians(b["dec"])
+    east = (a["ra"] - b["ra"]) * math.cos(dec_b) * 3.6e6
     north = (a["dec"] - b["dec"]) * 3.6e6
     rho_arcsec = math.hypot(east, north) / 1000.0
     pa_deg = math.degrees(math.atan2(east, north)) % 360.0
@@ -213,6 +214,7 @@ def main():
         },
         "relative_position_check": {
             "direction": "A relative to B",
+            "position_angle_method": "local tangent plane at B: east = delta_RA*cos(dec_B), north = delta_Dec",
             "gaia_dr3_epoch": 2016.0,
             "gaia_catalogue_separation_arcsec": rho_arcsec,
             "gaia_catalogue_position_angle_deg": pa_deg,
