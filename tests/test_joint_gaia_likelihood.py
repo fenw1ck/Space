@@ -5,13 +5,17 @@ from tools.joint_gaia_likelihood import (
     inflate_covariance_once, gaussian_log_likelihood, scenario_set,
 )
 
+
 def cov(scales):
     return np.diag(np.asarray(scales, dtype=float)**2)
 
-def test_zero_cross_source_transform():
+
+def test_zero_cross_source_transform_includes_both_parallaxes():
     a, b = cov([1,2,3,4,5]), cov([2,3,4,5,6])
     result = transform_joint_covariance(build_joint_source_covariance(a,b))
-    assert np.allclose(result, np.diag([5,13,16,25,25,36]))
+    assert result.shape == (8, 8)
+    assert np.allclose(result, np.diag([5,13,9,16,16,25,25,36]))
+
 
 @pytest.mark.parametrize("scenario", scenario_set(), ids=lambda x: x.name)
 def test_scenarios_are_positive_definite(scenario):
@@ -21,10 +25,12 @@ def test_scenarios_are_positive_definite(scenario):
     assert np.linalg.eigvalsh(joint).min() > 0
     assert np.linalg.eigvalsh(transformed).min() > 0
 
+
 def test_rejects_invalid_cross_source_matrix():
     a = cov([1,2,3,4,5])
     with pytest.raises(ValueError, match="spectral norm"):
         build_joint_source_covariance(a,a,np.eye(5))
+
 
 def test_inflation_is_once_and_scales_variance():
     c = cov([1,2,3,4,5])
@@ -32,6 +38,7 @@ def test_inflation_is_once_and_scales_variance():
     assert np.allclose(inflated,c*1.37**2)
     with pytest.raises(ValueError,match="twice"):
         inflate_covariance_once(inflated,1.37,already_inflated=True)
+
 
 def test_normalized_gaussian_likelihood():
     c = cov([1,2,3])
@@ -58,8 +65,10 @@ def test_retrieved_61_cygni_source_covariances_preserve_full_correlations():
     ])
     joint = build_joint_source_covariance(a, b)
     result = transform_joint_covariance(joint)
-    assert result.shape == (6, 6)
+    assert result.shape == (8, 8)
     assert np.linalg.eigvalsh(result).min() > 0
-    # The Gaia A position/PM covariance is retained, not diagonalized away.
-    assert result[0, 2] != 0
-    assert result[1, 3] != 0
+    # Both source parallax/position/proper-motion correlations survive.
+    assert result[0, 4] != 0
+    assert result[1, 5] != 0
+    assert result[2, 4] != 0
+    assert result[3, 6] != 0
