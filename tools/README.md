@@ -109,15 +109,44 @@ References:
 - SIMBAD TAP mirror: https://simbad.cfa.harvard.edu/simbad/sim-tap/
 
 
-## 61 Cygni A/B orbit-input acquisition
+## 61 Cygni A/B orbit-input acquisition and orbit reproduction
 
-Acquire the published relative-astrometry table and the two exact Hipparcos-Gaia Catalog of Accelerations (HGCA) records:
+Acquire the published relative astrometry, both component RV series, and exact HGCA EDR3 source rows:
 
 ```bash
 python tools/fetch-61cyg-orbit-inputs.py
 ```
 
-The adapter preserves the complete VizieR row columns, source row identifiers or retrieval row indices, retrieval URLs, retrieval time, and exact HIP-to-Gaia identity checks. It retrieves the full Table 3 RV data for both components separately, assigning stable instrument IDs while leaving published zero-point offsets unapplied. It does not infer a separation/position-angle correlation or claim that the VizieR HGCA table extract is the official FITS input expected by `orvara`. The orbit fit remains blocked until the official HGCA FITS product, all required RV and relative-astrometry inputs, and covariance assumptions are verified.
+The acquisition preserves complete VizieR columns, source row identifiers or retrieval row indices, retrieval URLs/timestamps, and exact HIP-to-Gaia identity checks. It keeps A and B RV series separate and does not apply published instrument zero points.
+
+Validate the official HGCA EDR3 FITS distribution:
+
+```bash
+python -m pip install "astropy>=6,<8"
+python tools/validate-61cyg-hgca-fits.py HGCA_vEDR3.fits
+```
+
+The corresponding workflow downloads a pinned distribution copy from the `orvara` repository, inspects the HDUs and all table columns, validates HIP 104214/104217 against Gaia DR3 source IDs 1872046609345556480/1872046574983497216, records a SHA-256 hash, and uploads the FITS plus validation report as an artifact. The official binary is not committed to the repository.
+
+Prepare the B-primary `orvara` inputs after placing `HGCA_vEDR3.fits` in the repository root:
+
+```bash
+python tools/prepare_61cyg_orvara_inputs.py
+orvara-config --check build/orvara_61cyg/61cyg_B.ini
+fit_orbit --output-dir build/orvara_61cyg/output build/orvara_61cyg/61cyg_B.ini
+```
+
+The prepared model uses 61 Cyg B as the primary (HIP 104217), A as the resolved Gaia companion, B's 601 RV rows as the likelihood RV series, and the 1,358 relative-astrometry rows with the position angle reversed from B−A to A−B. A's 933 RV rows remain held out for predictive checking. The 2025 Table 6 orbit supplies walker initialization only. B's instrument zero points are marginalized independently and jitter is fit per instrument. The fit-specific HGCA copy applies the published 1.28 parallax-error inflation without modifying the original FITS.
+
+The relative-astrometry table does not provide a rho/PA correlation; the generated input explicitly sets it to zero as a working likelihood assumption. The HGCA provides within-source RA/Dec proper-motion correlations for Gaia, Hipparcos-Gaia, and Hipparcos, but not cross-source A/B covariance or orbit/Gaia posterior covariance. The separate A/B RV series are not concatenated. `orvara`'s `relRVFile` lacks a differential instrument-zero-point parameter for these data, and the pinned upstream likelihood currently overwrites rather than accumulates its relative-RV chi-square. Do not use that input until the issue is corrected and regression-tested.
+
+Once the chain is available, summarize it and compare posterior predictions with the published orbit:
+
+```bash
+python tools/analyze_61cyg_orvara_chain.py
+```
+
+The analysis reports posterior medians and intervals, split-Rhat and autocorrelation diagnostics, the J2016.0 predicted relative position, residuals against the complete relative-astrometry table, and held-out A RV checks. A successful sampler exit alone is not a convergence claim.
 
 Sources:
 - Giovinazzi et al. 2025, CDS J/AJ/170/52: https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52
