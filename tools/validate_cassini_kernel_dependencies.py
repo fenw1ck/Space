@@ -292,11 +292,75 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
     # but only (cmat, clkout) when no pointing is available.
     cmat, clkout, found = unpack_ckgp_result(ck_result)
     if not found:
+        # Compare the selected coverage epoch with the actual DAF segment
+        # bounds, then probe the midpoint of every segment that claims to
+        # cover that epoch. Also request each segment's own reference frame
+        # to distinguish a time/SCLK mismatch from a frame-chain problem.
+        covering_segments = [
+            segment for segment in ck_daf_segments
+            if segment["instrument_id"] == CASSINI_SPACECRAFT_CK_ID
+            and segment["start_et"] is not None
+            and segment["stop_et"] is not None
+            and segment["start_et"] <= sample_et <= segment["stop_et"]
+        ]
+        probes = []
+        for segment in covering_segments[:50]:
+            midpoint_ticks = 0.5 * (
+                segment["start_sclk_ticks"] + segment["stop_sclk_ticks"]
+            )
+            midpoint_et = float(spice.sct2e(CASSINI_SCLK_ID, midpoint_ticks))
+            for reference_frame in dict.fromkeys(
+                [segment["reference_frame_name"], "J2000"]
+            ):
+                try:
+                    probe = unpack_ckgp_result(spice.ckgp(
+                        CASSINI_SPACECRAFT_CK_ID,
+                        midpoint_ticks,
+                        1.0e9,
+                        reference_frame,
+                    ))
+                    probes.append({
+                        "file": segment["file"],
+                        "segment_order_in_file": segment["segment_order_in_file"],
+                        "segment_frame": segment["reference_frame_name"],
+                        "requested_frame": reference_frame,
+                        "midpoint_et": midpoint_et,
+                        "midpoint_sclk_ticks": midpoint_ticks,
+                        "found": probe[2],
+                        "returned_sclk_ticks": probe[1],
+                    })
+                except Exception as exc:
+                    probes.append({
+                        "file": segment["file"],
+                        "segment_order_in_file": segment["segment_order_in_file"],
+                        "segment_frame": segment["reference_frame_name"],
+                        "requested_frame": reference_frame,
+                        "midpoint_et": midpoint_et,
+                        "error": str(exc),
+                    })
+        diagnostic = {
+            "profile": profile_name,
+            "selected_sample_et": sample_et,
+            "selected_sample_sclk_ticks": sclk_ticks,
+            "sclk_roundtrip_et": et_from_sclk,
+            "coverage_interval_count": len(spacecraft_intervals),
+            "coverage_intervals_et": spacecraft_intervals,
+            "daf_segments_for_spacecraft_object": sum(
+                segment["instrument_id"] == CASSINI_SPACECRAFT_CK_ID
+                for segment in ck_daf_segments
+            ),
+            "daf_segments_covering_selected_et": len(covering_segments),
+            "covering_segments": covering_segments[:50],
+            "ckgp_segment_midpoint_probes": probes,
+            "state_vectors_imported": False,
+        }
+        print("CKGP_DIAGNOSTIC=" + json.dumps(diagnostic, sort_keys=True), flush=True)
         raise RuntimeError(
             f"{profile_name}: CKGP found no spacecraft attitude at sample "
             f"ET={sample_et:.6f}, SCLK={sclk_ticks:.6f}; "
             f"spacecraft coverage intervals={len(spacecraft_intervals)}, "
-            f"CK files={len(ck_files)}"
+            f"CK files={len(ck_files)}, "
+            f"DAF segments covering sample={len(covering_segments)}"
         )
     ck_rotation_metrics = matrix_metrics(cmat)
     spacecraft_frame_name = spice.frmnam(CASSINI_SPACECRAFT_CK_ID).strip()
