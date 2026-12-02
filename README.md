@@ -711,3 +711,14 @@ The archive-wide retrieval and DAF inspection completed successfully in [GitHub 
 
 
 **61 Cygni status:** these source audits are diagnostic only. The published 2025 orbit and ten-star propagation remain unchanged. Sampler readiness remains blocked pending a defensible full A/B cross-source covariance model, the Pulkovo annual-mean error/covariance reconstruction, and source-specific epoch uncertainty treatment.
+
+
+The operational R-series files, in their verified historical load order, are:
+1. 170323R_SCPSE_16329_16363.bsp
+2. 170509R_SCPSE_16363_17061.bsp
+3. 170720R_SCPSE_17061_17104.bsp
+4. 170811R_SCPSE_17104_17117.bsp
+5. 171017R_SCPSE_17117_17146.bsp
+6. 171024R_SCPSE_17146_17177.bsp
+7. 171031R_SCPSE_17177_17224.bsp
+8. 171214R_SCPSE_17224_17258.bsp
