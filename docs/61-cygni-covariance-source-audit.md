@@ -150,6 +150,9 @@ These amplitudes are not calibrated for the exceptionally bright G < 6 61 Cygni 
 
 For the Pulkovo 2014–2019 observations, the published decimal-year epoch is recorded to 0.001 year. This implies a numerical rounding half-width of 0.0005 year (0.1826 day); if rounding error is modelled as uniform, its standard uncertainty is 0.000289 year (0.1054 day). This is a quantization-only bound, not a reported physical observation-time uncertainty. The Gaia J2016.0 catalogue reference epoch is a defined reference epoch and should not receive an additional independent timing error. For all other historical observing programs, the original date precision and time convention must be recovered before assigning epoch uncertainty.
 
+At the Gaia J2016.0 epoch, the relative proper-motion vector from the two source solutions has magnitude about 110.3 mas/year. Using this only as a local scale, the Pulkovo epoch-rounding standard uncertainty corresponds to at most about **0.032 mas** of angular displacement. That is much smaller than the roughly 10 mas nightly Pulkovo separation errors. This is not a substitute for source-specific timing metadata, and the Gaia J2016.0 reference epoch itself is defined rather than uncertain.
+
+
 Additional sources:
 - Vasiliev et al. (2021), *Gaia EDR3 view on galactic globular clusters*, MNRAS 505, 5978: https://doi.org/10.1093/mnras/stab1475
 - Maíz Apellániz et al. (2021), *Validation of the accuracy and precision of Gaia EDR3 parallaxes with globular clusters*, A&A 649, A13: https://doi.org/10.1051/0004-6361/202140418
