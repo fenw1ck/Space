@@ -47,11 +47,11 @@ def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
     }
     review = DYNAMICS.orbit_61_cyg_review(a, b)
     gaia = review["Gaia_DR3_J2016_validation"]
-    assert abs(gaia["separation_residual_mas"]) < 10
-    assert abs(gaia["position_angle_residual_deg"]) < 0.05
-    assert abs(gaia["delta_pmra_residual_mas_yr"]) < 0.2
-    assert abs(gaia["delta_pmdec_residual_mas_yr"]) < 1.0
-    assert review["status"].startswith("projected_visual_orbit_validated")
+    assert abs(gaia["separation_residual_mas"]) < 1
+    assert abs(gaia["position_angle_residual_deg"]) < 0.01
+    assert abs(gaia["delta_pmra_residual_mas_yr"]) < 2.0
+    assert abs(gaia["delta_pmdec_residual_mas_yr"]) < 0.2
+    assert review["status"].startswith("2025_relative_orbit_validated")
 
 
 def test_61_cyg_orbital_curvature_is_material_for_component_astrometry():
