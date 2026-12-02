@@ -396,3 +396,34 @@ def test_zero_cross_source_combined_overlap_matches_native_component_blocks():
     joint_overlap = combine_nuisance_sufficient_statistics(joint_pm, hip, hg, relative)
     native_overlap = combine_nuisance_sufficient_statistics(native_pm, hip, hg, relative)
     assert_sufficient_statistics_equivalent(joint_overlap, native_overlap)
+
+
+def test_relative_astrometry_quadratic_matches_pinned_orvara_correlated_residual_sign():
+    from tools.joint_gaia_likelihood import relative_astrometry_nuisance_statistics
+    epochs = np.array([2010.0, 2020.0])
+    model_sep = np.array([8.0, 10.0])
+    model_pa = np.array([0.12, 0.35])
+    observed_sep = np.array([1.05, 1.18])
+    sep_err = np.array([0.02, 0.03])
+    observed_pa = np.array([0.10, 0.31])
+    pa_err = np.array([0.003, 0.004])
+    rho = np.array([0.35, -0.22])
+    stats = relative_astrometry_nuisance_statistics(
+        epochs, model_sep, model_pa, observed_sep, sep_err,
+        observed_pa, pa_err, rho, exclude_duplicate=False,
+    )
+    parallax_arcsec = 0.286
+    dpa = (model_pa - observed_pa + np.pi) % (2*np.pi) - np.pi
+    residual = model_sep*parallax_arcsec - observed_sep
+    direct = np.sum(
+        residual**2/((1-rho**2)*sep_err**2)
+        + dpa**2/((1-rho**2)*pa_err**2)
+        - 2*rho*residual*dpa/((1-rho**2)*sep_err*pa_err)
+    )
+    # The helper's nuisance parallax is in mas and its separation coefficient
+    # is AU/1000, so use 286 mas for the same physical parallax.
+    expanded = (
+        stats["quadratic"] - 2*286.0*stats["rhs"][0]
+        + 286.0**2*stats["information"][0, 0]
+    )
+    assert expanded == pytest.approx(direct, rel=1e-12, abs=1e-12)
