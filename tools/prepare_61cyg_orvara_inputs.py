@@ -21,8 +21,14 @@ def sha256(path: Path) -> str:
 
 
 def convert_position_angle_to_companion_relative_primary(pa_deg: float) -> float:
-    """Table 2 is B relative to A; orvara fit uses A relative to B."""
-    return (float(pa_deg) + 180.0) % 360.0
+    """Return the Table 2 angle unchanged: A relative to primary B.
+
+    The 2016.000 Table 2 measurement (theta=332.5743 deg) agrees with the
+    published Table 6 orbit prediction for A relative to B (332.5716 deg).
+    ORVARA's AstrometryFile convention is the imaged companion relative to
+    the primary. The Table 2 Star field is a target label, not a vector origin.
+    """
+    return float(pa_deg) % 360.0
 
 
 def prepare_inputs(
@@ -188,7 +194,7 @@ check_convergence = True
             "primary_b_rv_instruments": instrument_ids,
             "companion_a_rv_rows_held_out": len(a_rows),
             "relative_astrometry_rows": len(relative_rows),
-            "relative_astrometry_orientation": "A relative to B; source Table 2 B relative to A, PA rotated by 180 degrees",
+            "relative_astrometry_orientation": "A relative to primary B; Table 2 theta is passed through unchanged. The 2016.000 source measurement agrees with the published Table 6 A-relative-to-B orbit. The Table 2 Star field is a target label, not a vector origin.",
             "relative_astrometry_correlation": "Set to zero explicitly as a working assumption; source reports only marginal rho and PA errors",
             "relative_rv_file": None,
             "relative_rv_exclusion_reason": "The published A and B RV series have independently calibrated per-component/instrument zero points. orvara relRVFile has no relative zero-point nuisance parameter; do not difference the two series without a calibrated differential zero point.",
