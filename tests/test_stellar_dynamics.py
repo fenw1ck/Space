@@ -38,12 +38,12 @@ def test_61_cyg_orbit_matches_gaia_dr3_position_and_proper_motion():
     a = {
         "ra": "316.7484792940004", "dec": "38.76386244649797",
         "parallax": "285.99494829578117", "pmra": "4164.2086922846665",
-        "pmdec": "3249.613883848584",
+        "pmdec": "3249.613883848584", "pmra_error": "0.055289943", "pmdec_error": "0.055022996",
     }
     b = {
         "ra": "316.753662752556", "dec": "38.75607277205679",
         "parallax": "286.0053518616485", "pmra": "4105.976428209489",
-        "pmdec": "3155.9416398273515",
+        "pmdec": "3155.9416398273515", "pmra_error": "0.025807729", "pmdec_error": "0.026797226",
     }
     review = DYNAMICS.orbit_61_cyg_review(a, b)
     gaia = review["gaia_dr3_j2016_validation"]
