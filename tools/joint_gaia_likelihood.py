@@ -571,3 +571,151 @@ def orvara_rv_minus2loglike(
         terms = ((yr - mr) / er)**2
         value += float(terms[-1] if preserve_pinned_relative_rv_behavior else np.sum(terms))
     return value
+
+
+def joint_gaia_pm_sufficient_statistics(source_a, source_b, model_coefficients,
+                                        standardized_cross_source=None):
+    """Build the Gaia PM-only block, preserving the 5x5 source covariance.
+
+    This PM-only projection is used for a like-for-like check against native
+    ORVARA's two independent 2x2 Gaia PM blocks. It intentionally omits the
+    position and parallax rows, which are tested as the new joint replacement.
+    """
+    source_cov = build_joint_source_covariance(
+        source_a["covariance_5x5"], source_b["covariance_5x5"],
+        standardized_cross_source,
+    )
+    pm_indices = [3, 4, 8, 9]
+    covariance = source_cov[np.ix_(pm_indices, pm_indices)]
+    observed = np.asarray([
+        source_a["pmra"], source_a["pmdec"],
+        source_b["pmra"], source_b["pmdec"],
+    ], dtype=float)
+    a = np.asarray(model_coefficients["gaia_pm_a_au_per_year"], dtype=float)
+    b = np.asarray(model_coefficients["gaia_pm_b_au_per_year"], dtype=float)
+    if observed.shape != (4,) or a.shape != (2,) or b.shape != (2,):
+        raise ValueError("Gaia PM-only inputs must contain two coordinates per source")
+    design = np.array([
+        [a[0], 1., 0.], [a[1], 0., 1.],
+        [b[0], 1., 0.], [b[1], 0., 1.],
+    ])
+    return gaussian_nuisance_sufficient_statistics(observed, design, covariance)
+
+
+def native_orvara_gaia_pm_reference_statistics(source_a, source_b, model_coefficients,
+                                                covariance_a_pm, covariance_b_pm):
+    """Independent two-block reference matching native ORVARA's Gaia PM form."""
+    a = proper_motion_nuisance_statistics(
+        [source_a["pmra"], source_a["pmdec"]],
+        model_coefficients["gaia_pm_a_au_per_year"], covariance_a_pm,
+    )
+    b = proper_motion_nuisance_statistics(
+        [source_b["pmra"], source_b["pmdec"]],
+        model_coefficients["gaia_pm_b_au_per_year"], covariance_b_pm,
+    )
+    return combine_nuisance_sufficient_statistics(a, b)
+
+
+def assert_sufficient_statistics_equivalent(left, right, rtol=1e-10, atol=1e-10):
+    """Raise with a specific diagnostic if two nuisance blocks disagree."""
+    for key in ("information", "rhs"):
+        if not np.allclose(left[key], right[key], rtol=rtol, atol=atol):
+            raise AssertionError(f"matched nuisance {key} differs")
+    for key in ("quadratic", "logdet_covariance"):
+        if not np.isclose(left[key], right[key], rtol=rtol, atol=atol):
+            raise AssertionError(f"matched nuisance {key} differs")
+    if int(left["n_observations"]) != int(right["n_observations"]):
+        raise AssertionError("matched nuisance observation counts differ")
+    return True
+
+
+def orvara_runtime_joint_likelihood(
+    data, model, params, hgca_row, gaia_audit, relative_astrometry_data,
+    rv_data, relative_rv_data=None, standardized_cross_source=None,
+):
+    """Evaluate the replacement likelihood from live pinned-ORVARA objects.
+
+    Call after ORVARA's calc_EA_RPP, calc_RV, calc_relRV (when present),
+    calc_offsets, and calc_PMs_no_epoch_astrometry. This function does not
+    free or mutate the supplied Data, Model, or Params objects.
+
+    Returns the objective -2 ln L up to constants independent of orbital
+    parameters. Native Gaia PM/parallax terms are not added: the joint
+    eight-observable Gaia block replaces them. Hipparcos PM, HGCA PM, RV,
+    relative RV, and nonduplicate relative astrometry are retained.
+    """
+    ast = np.asarray(relative_astrometry_data, dtype=float)
+    rv = np.asarray(rv_data, dtype=float)
+    if ast.ndim != 2 or ast.shape[1] < 5:
+        raise ValueError("relative astrometry must have at least five columns")
+    if rv.ndim != 2 or rv.shape[1] < 3:
+        raise ValueError("RV data must have epoch, velocity, and uncertainty columns")
+    if len(ast) != int(model.nAst) or len(rv) != int(model.nRV):
+        raise ValueError("runtime model counts do not match the supplied observation arrays")
+    coeff = extract_orvara_joint_model_coefficients(model, ast[:, 0])
+    sources = gaia_audit["sources"]
+    gaia_observed, gaia_covariance = build_joint_gaia_observables_from_audit(
+        sources["A"], sources["B"], standardized_cross_source
+    )
+    rel = {
+        "epochs": ast[:, 0],
+        "model_separation_au": coeff["relative_astrometry_model_separation_au"],
+        "model_position_angle_rad": coeff["relative_astrometry_model_position_angle_rad"],
+        "observed_separation_arcsec": ast[:, 1],
+        "separation_error_arcsec": ast[:, 2],
+        "observed_position_angle_rad": np.deg2rad(ast[:, 3]),
+        "position_angle_error_rad": np.deg2rad(ast[:, 4]),
+        "separation_pa_correlation": ast[:, 5] if ast.shape[1] >= 6 else np.zeros(len(ast)),
+    }
+    astrometry = assemble_orvara_joint_astrometric_statistics(
+        gaia_observed, gaia_covariance, coeff,
+        np.array([data.pmra_H, data.pmdec_H], dtype=float)*1000.0,
+        covariance_from_hgca_row(hgca_row, "hip"),
+        np.array([data.pmra_HG, data.pmdec_HG], dtype=float)*1000.0,
+        covariance_from_hgca_row(hgca_row, "hg"),
+        rel,
+    )
+    marginalized = astrometry["marginalized"]
+    astrometric_minus2 = (
+        marginalized["chi_square"] +
+        marginalized["logdet_nuisance_information"]
+    )
+    model_rv = np.asarray(model.return_RVs(), dtype=float)
+    jitter_log10_variance = np.asarray(params.return_jitters(), dtype=float)
+    jitter_variance = 10.0**jitter_log10_variance
+    relative_kwargs = {}
+    if relative_rv_data is not None:
+        relrv = np.asarray(relative_rv_data, dtype=float)
+        if relrv.ndim != 2 or relrv.shape[1] < 3 or len(relrv) != int(model.n_rel_RV):
+            raise ValueError("relative-RV rows do not match the ORVARA model")
+        relative_kwargs = {
+            "observed_relative_rv": relrv[:, 1],
+            "error_relative_rv": relrv[:, 2],
+            "model_relative_rv": np.asarray(model.return_relRVs(), dtype=float),
+        }
+    elif int(model.n_rel_RV):
+        raise ValueError("ORVARA has relative-RV data but no raw relative-RV rows were supplied")
+    rv_minus2 = orvara_rv_minus2loglike(
+        rv[:, 1], rv[:, 2], model_rv, rv[:, 3].astype(int),
+        jitter_variance, **relative_kwargs,
+    )
+    beta = np.asarray(marginalized["nuisance_mle"], dtype=float)
+    block_chi2 = {}
+    for name, block in astrometry["blocks"].items():
+        m = np.asarray(block["information"], dtype=float)
+        b = np.asarray(block["rhs"], dtype=float)
+        block_chi2[name] = float(
+            block["quadratic"] - 2.0*beta@b + beta@m@beta
+        )
+    return {
+        "minus_2_log_likelihood_up_to_constants": float(astrometric_minus2 + rv_minus2),
+        "astrometric_minus_2_log_likelihood_up_to_constants": float(astrometric_minus2),
+        "rv_minus_2_log_likelihood_up_to_constants": float(rv_minus2),
+        "astrometric_chi_square": float(marginalized["chi_square"]),
+        "logdet_nuisance_information": float(marginalized["logdet_nuisance_information"]),
+        "nuisance_mle": beta,
+        "astrometric_block_chi_square_at_shared_mle": block_chi2,
+        "gaia_position_row_index": coeff["gaia_position_row_index"],
+        "excluded_relative_astrometry_row_index": astrometry["blocks"]["relative_astrometry"]["excluded_row_index"],
+        "nuisance_statistics": astrometry["combined"],
+    }
