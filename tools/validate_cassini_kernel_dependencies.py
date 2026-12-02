@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import sys
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -14,6 +15,8 @@ from urllib.parse import urljoin, urlparse
 
 import numpy as np
 import spiceypy as spice
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.audit_cassini_mission_kernel_archive import (
     BASE,
