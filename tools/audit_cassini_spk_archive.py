@@ -258,7 +258,7 @@ def main() -> None:
                         (left, right),
                         key=lambda x: (verified_r_priority[x["file"]], x["segment_order_in_file"])
                     )
-                    priority = "resolved_project_sequence_from_2016_v08_then_2017_v03"
+                    priority = "resolved_project_sequence_from_2016_R_meta_kernel_then_2017_v03"
                     winner_file = winner["file"]
                     winner_segment = winner["segment_order_in_file"]
                 else:
@@ -339,7 +339,7 @@ def main() -> None:
             "source_directory": urljoin(BASE, "data/spk/"),
             "files": operational_r_downloads,
             "verified_load_order_source": [
-                "cas_2016_v08.tm", "cas_2017_v03.tm"
+                historical_2016_r_mk["file"] if historical_2016_r_mk else None, "cas_2017_v03.tm"
             ],
             "verified_load_order": verified_r_load_order,
             "segment_count": len(operational_r_segments),
@@ -379,8 +379,9 @@ def main() -> None:
                     item["left_segment_order"], item["right_segment_order"])
                 for item in operational_r_internal_overlaps
             ),
-            "operational_r_cross_file_overlaps_remain_unresolved": all(
-                item["priority"] == "unresolved_no_verified_meta_kernel_load_order"
+            "operational_r_cross_file_overlaps_have_verified_priority": all(
+                item["priority"] == "resolved_project_sequence_from_2016_R_meta_kernel_then_2017_v03"
+                and item["higher_priority_file"] is not None
                 for item in operational_r_cross_file_overlaps
             ),
         },
