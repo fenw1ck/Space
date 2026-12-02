@@ -365,7 +365,9 @@ def main():
             "source_id": IDS[label],
             "quality": {k: row.get(k) for k in QUALITY_FIELDS},
             "corrected_flux_excess": cstar(row),
-            "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains unexplained and is not a binary classification.",
+            "assessment": "G<=4 saturation regime; C* sigma gate invalid. Elevated RUWE/excess noise remains an anomaly but is not a binary classification; no IPD multi-peak or BP/RP blending flags support a Gaia blend interpretation.",
+            "bright_source_ruwe_context": "Giovinazzi et al. 2025 Figure 4 reports that sources with G<=4 are much less frequently observed with RUWE<1.4 and warns that RUWE may be artificially inflated for such bright sources.",
+            "bright_source_reference": "https://doi.org/10.3847/1538-3881/add922",
         }
     a, b = rows[IDS["61_cygni_a"]], rows[IDS["61_cygni_b"]]
     aux = snap.get("auxiliary_tables",{}).get("vari_epoch_radial_velocity",{})
