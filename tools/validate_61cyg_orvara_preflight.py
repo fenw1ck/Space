@@ -161,7 +161,7 @@ def validate_geometry(data_dir: Path) -> dict:
             "table2_2016_position_angle_deg": float(source["position_angle_deg_east_of_north"]),
             "table2_direction_inferred_from_published_orbit": "A relative to B",
             "orvara_astrometryfile_direction": "imaged companion relative to primary",
-            "orvara_astrometryfile_source": "t-brandt/orvara pinned commit 764dae85c90c030431ebf5c722ce32e3729b28ba; paper Section 4.2 and Section 6.4",
+            "orvara_astrometryfile_source": "t-brandt/orvara pinned commit 764dae85c90c030431ebf5c722ce32e3729b28ba; calc_offsets constructs the imaged companion relative to the primary. Giovinazzi et al. 2025 Figure 9 caption identifies the 61 Cyg plotted relative orbit as A around B.",
         },
         "published_orbit_prediction_j2016": predicted,
         "relative_astrometry": {
