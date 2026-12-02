@@ -25,6 +25,7 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
     )
 
     config = load_config(str(config_path), require_fit=True, strict=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
     companion = get_gaia_catalog_companion(config)
     if companion_error_scale <= 0 or companion_systematic_floor_mas < 0:
         raise ValueError("Companion error scale must be positive and systematic floor nonnegative")
@@ -34,11 +35,18 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         if not -0.999 < companion_corr_override < 0.999:
             raise ValueError("Companion RA/Dec correlation must be between -0.999 and 0.999")
         companion["corr_pmra_pmdec"] = companion_corr_override
-    data, h1f, h2f, gf = initialize_data(config, companion)
     if rel_astrometry_corr_override is not None:
         if not -0.999 < rel_astrometry_corr_override < 0.999:
             raise ValueError("Relative-astrometry correlation must be between -0.999 and 0.999")
-        data.relsep_pa_corr[:] = rel_astrometry_corr_override
+        astrometry_path = Path(config.get("data_paths", "AstrometryFile"))
+        astrometry = np.loadtxt(astrometry_path, comments="#", ndmin=2)
+        if astrometry.shape[1] < 6:
+            raise ValueError("Relative-astrometry input has no rho/PA correlation column")
+        astrometry[:, 5] = rel_astrometry_corr_override
+        override_path = output_dir / "relative_astrometry_covariance_override.txt"
+        np.savetxt(override_path, astrometry, fmt="%.12g")
+        config.set("data_paths", "AstrometryFile", str(override_path))
+    data, h1f, h2f, gf = initialize_data(config, companion)
     if config.getboolean("mcmc_settings", "use_epoch_astrometry", fallback=False):
         raise NotImplementedError("Optimizer currently supports no-epoch-astrometry mode.")
 
@@ -274,7 +282,6 @@ def optimize(config_path: Path, output_dir: Path, n_starts: int = 12, maxiter: i
         "starts": results,
         "interpretation": "Bounded likelihood optimum, not posterior median or published joint solution. Local-optimum agreement, boundary hits, explicit bounds, and covariance limitations must be considered before interpreting it scientifically.",
     }
-    output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "deterministic-likelihood-optimization.json").write_text(
         json.dumps(report, indent=2, sort_keys=True)+"\n", encoding="utf-8")
     return report
