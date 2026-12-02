@@ -33,13 +33,16 @@ def main():
         name=(row.get("Star") or "").strip()
         if name not in by_star:
             continue
-        jd=float(row["JD"])
-        if JD_MIN<=jd<=JD_MAX:
+        try:
+            jd=float(row["JD"])
+            rv=float(row["RVel"])
+            error=float(row["e_RVel"])
+        except (TypeError,ValueError,KeyError):
+            continue  # VizieR unit/header rows or null measurements
+        if JD_MIN<=jd<=JD_MAX and rv!=-1 and error>0:
             by_star[name].append({
-                "star":name,"jd":jd,
-                "rv_m_s_as_published":float(row["RVel"]),
-                "rv_error_m_s":float(row["e_RVel"]),
-                "instrument":(row["Inst"] or "").strip(),
+                "star":name,"jd":jd,"rv_m_s_as_published":rv,
+                "rv_error_m_s":error,"instrument":(row["Inst"] or "").strip(),
             })
     if not by_star["61 Cyg A"] or not by_star["61 Cyg B"]:
         raise ValueError(f"No Gaia-epoch RV rows for both components: { {k:len(v) for k,v in by_star.items()} }")
