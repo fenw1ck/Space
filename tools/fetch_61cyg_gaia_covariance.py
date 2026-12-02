@@ -12,6 +12,7 @@ import csv
 import io
 import json
 import math
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -70,7 +71,11 @@ def query_gaia() -> tuple[list[dict], str, str]:
                     url, headers={"User-Agent": "fenw1ck-Space/61-Cygni-covariance-audit"}
                 )
                 with urllib.request.urlopen(req, timeout=90) as response:
+                    content_type = response.headers.get_content_type()
                     payload = response.read().decode("utf-8-sig")
+                if content_type not in ("text/csv", "application/csv", "text/plain"):
+                    raise ValueError(f"Unexpected Gaia TAP content type {content_type}; response begins: {payload[:1200]}")
+                csv.field_size_limit(sys.maxsize)
                 rows = list(csv.DictReader(io.StringIO(payload)))
                 if not rows or "source_id" not in rows[0]:
                     raise ValueError("Gaia TAP response did not contain a CSV source_id column")
