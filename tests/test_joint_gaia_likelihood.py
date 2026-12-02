@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 from tools.joint_gaia_likelihood import (
     build_joint_source_covariance, transform_joint_covariance,
-    inflate_covariance_once, gaussian_log_likelihood, scenario_set,
+    inflate_covariance_once, gaussian_log_likelihood,
+    marginalize_linear_nuisance, scenario_set,
 )
 
 
@@ -45,6 +46,27 @@ def test_normalized_gaussian_likelihood():
     value = gaussian_log_likelihood(np.zeros(3),c)
     expected = -0.5*(np.linalg.slogdet(c)[1]+3*np.log(2*np.pi))
     assert value == pytest.approx(expected)
+
+
+def test_linear_nuisance_marginalization_matches_analytic_projection():
+    c = np.diag([1.0, 2.0, 3.0, 4.0])
+    x = np.array([[1.,0.], [1.,1.], [1.,2.], [1.,3.]])
+    beta_true = np.array([2.0, -0.5])
+    residual = x @ beta_true + np.array([0.1,-0.2,0.05,0.15])
+    result = marginalize_linear_nuisance(residual, x, c)
+    beta = result["nuisance_mle"]
+    assert beta == pytest.approx(np.linalg.solve(x.T @ np.linalg.solve(c,x),
+                                                   x.T @ np.linalg.solve(c,residual)))
+    fitted = residual - x @ beta
+    assert result["chi_square"] == pytest.approx(fitted @ np.linalg.solve(c,fitted))
+    assert result["degrees_of_freedom"] == 2
+    assert np.isfinite(result["log_likelihood"])
+
+
+def test_linear_nuisance_rejects_rank_deficient_design():
+    x = np.ones((4,2))
+    with pytest.raises(ValueError, match="positive definite"):
+        marginalize_linear_nuisance(np.ones(4), x, np.eye(4))
 
 
 def test_retrieved_61_cygni_source_covariances_preserve_full_correlations():
