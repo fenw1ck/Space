@@ -348,7 +348,14 @@ def main() -> None:
             "cassini_internal_overlaps": operational_r_internal_overlaps,
             "cassini_cross_file_overlaps": operational_r_cross_file_overlaps,
             "ru_r_cross_family_overlaps": ru_r_cross_family_overlaps,
-            "priority_note": "Within-file overlaps are resolved by later DAF segment order. Cross-file R-series priority is resolved under the explicit project load sequence formed by concatenating the verified 2016 v08 and 2017 v03 annual meta-kernel R-series entries. This is not a single published all-mission meta-kernel. RU/R cross-family overlaps remain unresolved because RU and operational R products are separate reconstruction families and are not loaded together in this baseline.",
+            "priority_note": (
+                "Within-file overlaps are resolved by later DAF segment order. Cross-file R-series "
+                f"priority is resolved under the explicit project sequence formed by concatenating "
+                f"{historical_2016_r_mk['file']} and cas_2017_v03.tm R-series entries in their "
+                "published KERNELS_TO_LOAD order. This is not a single published all-mission "
+                "meta-kernel. RU/R cross-family overlaps remain unresolved because RU and operational "
+                "R products are separate reconstruction families and are not loaded together in this baseline."
+            ),
         },
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
