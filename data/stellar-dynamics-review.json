@@ -760,19 +760,20 @@
       "gaia_dr3_source_id": "5164707970261890560",
       "new_epoch_astrometry": "Thompson et al. 2025, AJ 170, 301, DOI 10.3847/1538-3881/ae0cbd",
       "data_used": [
-        "Hipparcos intermediate astrometry with epochs spanning 1990.036–1992.563",
-        "Hubble Fine Guidance Sensor astrometry",
+        "Hipparcos intermediate astrometry (individual epochs 1990.036–1992.563), re-extracted from the Hipparcos Java Tool and uncertainty-renormalized",
+        "Hubble/FGS astrometric residuals digitized from Figure 7 of Benedict et al. 2006; the raw FGS data were not re-reduced",
         "Hipparcos-Gaia Catalog of Accelerations proper motions",
-        "Gaia DR2 and DR3 proper motions with shared-measurement covariance modeled"
+        "Gaia DR2 and DR3 proper motions with shared-measurement covariance explicitly modeled"
       ],
-      "published_result": "Joint reanalysis of eight RV instruments and four astrometric sources reports a revised planet mass of 0.98 ± 0.09 Jupiter masses and a nearly circular orbit. The paper compares RV-only, astrometry-only, Hipparcos-IAD, HGCA, FGS, and combined models.",
-      "implication": "The earlier 0.78 Jupiter-mass context and reflex-scale estimate in the current project artifact are superseded as the preferred literature context. Recompute from the 2025 posterior and exact stellar/distance parameters before using it in a Gaia residual comparison.",
-      "project_status": "Epoch data and the newer joint orbital analysis identified, but not yet ingested or independently reproduced.",
+      "published_result": "The complete joint model reports mass 0.98 (+0.09/-0.10) M_Jup, period 7.33 ± 0.08 years, semimajor axis 3.53 ± 0.04 AU, and inclination 41 (+6/-5) degrees. The paper's abstract rounds the mass to 1.00 ± 0.10 M_Jup. It reports that all proper-motion data are well fit. An astrometry-only model independently supports the approximately 7.25-year period, subject to selection of the mode consistent with the RV period and debris-disk orientation.",
+      "implication": "The 2025 fit is direct published evidence that the planet model can account for the Hipparcos, FGS, HGCA, and Gaia DR2/DR3 proper-motion constraints. It does not directly refit the Gaia along-scan residuals underlying DR3 RUWE/excess noise, and the FGS input is digitized residuals rather than a raw-data re-reduction. The old 0.78 M_Jup estimate is superseded as the preferred literature context.",
+      "project_status": "The published model has already combined multiple epoch/acceleration constraints, but the project has not ingested the paper's Hipparcos IAD extraction, digitized FGS residuals, Gaia cross-covariance, or posterior products, and has not independently reproduced its Gaia-epoch prediction.",
       "next_action": "Obtain the machine-readable astrometric inputs and posterior products; reproduce the predicted Gaia-epoch reflex motion and compare with Gaia DR3 residual diagnostics.",
       "references": [
         "https://doi.org/10.3847/1538-3881/ae0cbd",
         "https://arxiv.org/abs/2502.20561"
-      ]
+      ],
+      "gaia_caveat": "The authors note that bright/high-proper-motion Gaia DR2-to-DR3 processing changes may cause unknown shifts unrelated to physical motion; Gaia epoch astrometry is identified as the future way to resolve this."
     },
     "tau_ceti": {
       "gaia_dr3_source_id": "2452378776434477184",
