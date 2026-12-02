@@ -311,3 +311,43 @@ def test_joint_astrometric_adapter_combines_gaia_hip_hg_and_excludes_j2016():
     assert result["blocks"]["relative_astrometry"]["n_observations"] == 4
     assert result["combined"]["n_observations"] == 16
     assert np.isfinite(result["marginalized"]["log_likelihood"])
+
+
+def test_zero_cross_source_gaia_pm_normal_equations_match_native_two_block_reference():
+    from tools.joint_gaia_likelihood import (
+        joint_gaia_pm_sufficient_statistics,
+        native_orvara_gaia_pm_reference_statistics,
+        assert_sufficient_statistics_equivalent,
+    )
+    cov_a = np.diag([0.04, 0.05, 0.03, 0.08, 0.09])
+    cov_a[3, 4] = cov_a[4, 3] = 0.018
+    cov_b = np.diag([0.06, 0.07, 0.04, 0.05, 0.06])
+    cov_b[3, 4] = cov_b[4, 3] = -0.012
+    source_a = {"pmra": 12.3, "pmdec": -4.5, "covariance_5x5": cov_a}
+    source_b = {"pmra": -2.1, "pmdec": 8.7, "covariance_5x5": cov_b}
+    coeff = {
+        "gaia_pm_a_au_per_year": np.array([0.013, -0.021]),
+        "gaia_pm_b_au_per_year": np.array([-0.004, 0.009]),
+    }
+    joint = joint_gaia_pm_sufficient_statistics(source_a, source_b, coeff)
+    native = native_orvara_gaia_pm_reference_statistics(
+        source_a, source_b, coeff, cov_a[3:5, 3:5], cov_b[3:5, 3:5]
+    )
+    assert_sufficient_statistics_equivalent(joint, native)
+    assert np.linalg.norm(joint["information"] - native["information"]) < 1e-12
+
+
+def test_joint_gaia_replacement_has_position_and_two_parallax_rows():
+    from tools.joint_gaia_likelihood import (
+        build_orbit_nuisance_design, gaussian_nuisance_sufficient_statistics,
+    )
+    observed = np.array([31_590., 4_200., 285.99, 286.01, 4_164., 3_250., 4_106., 3_156.])
+    design = build_orbit_nuisance_design(
+        31.59, 4.20, 0.013, -0.021, -0.004, 0.009
+    )
+    stats = gaussian_nuisance_sufficient_statistics(observed, design, np.eye(8))
+    assert stats["n_observations"] == 8
+    assert design[:4, 0] == pytest.approx([31.59, 4.20, 1.0, 1.0])
+    assert observed[2:4] == pytest.approx([285.99, 286.01])
+    assert design[0, 1:].tolist() == [0.0, 0.0]
+    assert design[1, 1:].tolist() == [0.0, 0.0]
