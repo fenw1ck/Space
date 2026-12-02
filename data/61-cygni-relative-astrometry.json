@@ -5,7 +5,7 @@
   "publication": "Giovinazzi et al. 2025, AJ 170, 52",
   "source_catalogue_url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/170/52",
   "source_readme_url": "https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/J/AJ/170/52?format=html&tex=true",
-  "retrieved_utc": "2026-12-02T02:44:11.833455+00:00",
+  "retrieved_utc": "2026-12-02T02:45:20.007232+00:00",
   "source_query_url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable2&-out.all=&-out.max=10000",
   "mirror_errors": [],
   "table_description": "CDS Table 2: relative astrometry (rho, theta) with marginal uncertainties.",
