@@ -21,7 +21,7 @@ def fetch(url: str, dest: Path) -> bytes:
     return data
 
 def assignment(text: str, name: str) -> list[str]:
-    match = re.search(r"(?im)^\\s*" + re.escape(name) + r"\\s*=\\s*\\((.*?)\\)", text, re.S)
+    match = re.search(r"(?im)^\s*" + re.escape(name) + r"\s*=\s*\((.*?)\)", text, re.S)
     if not match:
         return []
     return re.findall(r"""['"]([^'"]+)['"]""", match.group(1))
@@ -146,7 +146,7 @@ def main() -> None:
     if not all(report["validation"].values()):
         raise SystemExit("Cassini SPK audit validation failed")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "cassini-spk-segment-inventory.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n")
+    (out / "cassini-spk-segment-inventory.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps({k: report[k] for k in ("meta_kernel_bytes","meta_kernel_sha256","selected_spk_count","segment_count","validation")}, indent=2))
 
 if __name__ == "__main__":
