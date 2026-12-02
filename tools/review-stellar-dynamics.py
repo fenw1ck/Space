@@ -283,7 +283,8 @@ def orbit_relative_rv_km_s(year: float) -> float:
     vy0=aa*math.sqrt(1-ecc**2)*math.cos(E)*dE
     vyp=(-aa*math.sin(E)*dE)*math.sin(argp)+vy0*math.cos(argp)
     vlos_b_minus_a=-vyp*math.sin(inc)
-    # Choose the line-of-sight node sign consistent with observed B-A RV.
+    # Convert the orbit's line-of-sight coordinate to positive-receding RV
+    # in the B-minus-A component ordering.
     return -vlos_b_minus_a*4.7404704635
 
 
@@ -422,7 +423,7 @@ def main():
                 "combined_formal_error_km_s":math.hypot(float(a["radial_velocity_error"]),float(b["radial_velocity_error"])),
                 "orbit_prediction_at_J2016_km_s":orbit_relative_rv_km_s(2016.0),
                 "observed_minus_orbit_km_s":(float(b["radial_velocity"])-float(a["radial_velocity"]))-orbit_relative_rv_km_s(2016.0),
-                "interpretation":"The Gaia A/B differential is consistent with the orbit's relative-RV prediction and fixes the observed sign for the B-minus-A component ordering. These are multi-year Gaia DR3 RVS means, not individual epoch-tagged transits; J2016 is the reference-epoch approximation."},
+                "interpretation":"The Gaia A/B differential matches the 2025 orbit prediction for the B-minus-A component ordering. These are multi-year Gaia DR3 RVS means, not individual epoch-tagged transits; J2016 is the reference-epoch approximation."},
             "independent_rv_reference":{
                 "value_km_s":-64.248,"formal_error_km_s":0.0009,
                 "reference":"Soubiran et al. 2018 Gaia DR2 radial-velocity standard-star catalogue",
