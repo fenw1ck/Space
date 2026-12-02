@@ -119,7 +119,7 @@ def fetch_rows() -> tuple[list[dict], str | None, list[str]]:
             rows = parse_tsv(payload)
             if rows:
                 return rows, url, errors
-            errors.append(f"{url}: response did not contain parseable 61 Cyg A/B rows; prefix={payload[:180]!r}")
+            errors.append(f"{url}: response did not contain parseable 61 Cyg A/B rows; prefix={payload[:3000]!r}")
         except Exception as exc:  # noqa: BLE001 - retain mirror diagnostics
             errors.append(f"{url}: {type(exc).__name__}: {exc}")
     for url in STATIC_URLS:
