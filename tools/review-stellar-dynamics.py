@@ -314,6 +314,7 @@ def _weighted_summary(values: list[float], errors: list[float]) -> dict[str, flo
         "weighted_mean":mean,
         "formal_error":math.sqrt(1/sum(weights)),
         "rms":math.sqrt(sum((v-mean)**2 for v in values)/len(values)),
+        "rms_about_zero":math.sqrt(sum(w*v*v for w,v in zip(weights,values))/sum(weights)),
     }
 
 
@@ -404,8 +405,8 @@ def epoch_spectroscopy_review() -> dict[str, Any]:
         [r["minus_residual_m_s"] for r in b_sign_rows],
         [r["formal_error_m_s"] for r in b_sign_rows],
     )
-    plus_rms=plus_summary["rms"]
-    minus_rms=minus_summary["rms"]
+    plus_rms=plus_summary["rms_about_zero"]
+    minus_rms=minus_summary["rms_about_zero"]
     if plus_rms is not None and minus_rms is not None:
         sign_ratio=plus_rms/minus_rms if minus_rms else 0.0
         sign_assessment="add_RVZP_to_published_RVel" if plus_rms<minus_rms else "subtract_RVZP_from_published_RVel"
