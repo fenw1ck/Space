@@ -99,8 +99,6 @@ def query_gaia() -> tuple[list[dict], str, str]:
                     rows = list(csv.DictReader(io.StringIO(payload)))
                 if not rows or "source_id" not in rows[0]:
                     raise ValueError(f"Gaia TAP response ({content_type}) did not contain source_id rows; begins: {payload[:1200]}")
-                if not rows or "source_id" not in rows[0]:
-                    raise ValueError("Gaia TAP response did not contain a CSV source_id column")
                 return rows, base, query
             except (OSError, urllib.error.URLError, ValueError) as exc:
                 errors.append(f"{base} attempt {attempt + 1}: {type(exc).__name__}: {exc}")
