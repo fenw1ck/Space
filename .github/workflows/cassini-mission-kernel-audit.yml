@@ -1,0 +1,50 @@
+name: Cassini mission-year meta-kernel and DAF audit
+
+on:
+  push:
+    branches: [joint-gaia-likelihood]
+    paths:
+      - tools/audit_cassini_mission_kernel_archive.py
+      - tests/test_cassini_mission_kernel_audit.py
+      - .github/workflows/cassini-mission-kernel-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SPICE metadata interface
+        run: python -m pip install spiceypy
+      - name: Compile and run focused parser tests
+        run: |
+          python -m py_compile tools/audit_cassini_mission_kernel_archive.py
+          python -m unittest discover -s tests -p 'test_cassini_mission_kernel_audit.py'
+      - name: Retrieve all latest mission-year meta-kernels and inspect SPK DAF segments
+        run: python tools/audit_cassini_mission_kernel_archive.py --output build/cassini-mission-kernel-audit
+      - name: Upload byte-preserved source and DAF inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cassini-mission-year-meta-kernel-daf-audit
+          path: |
+            build/cassini-mission-kernel-audit/
+            build/cassini-mission-kernel-audit-${{ github.run_id }}.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish durable archive-wide audit
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cassini-mission-kernel-audit-${{ github.run_id }}
+          name: Cassini mission-kernel audit ${{ github.run_id }}
+          prerelease: true
+          files: build/cassini-mission-kernel-audit-${{ github.run_id }}.tar.gz
+          fail_on_unmatched_files: true
