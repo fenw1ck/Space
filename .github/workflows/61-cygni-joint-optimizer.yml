@@ -37,11 +37,13 @@ jobs:
           repository: t-brandt/orvara
           ref: 764dae85c90c030431ebf5c722ce32e3729b28ba
           path: .orvara-upstream
-      - name: Install project, pinned HTOF, and pinned ORVARA runtime
+      - name: Install project, optimizer dependencies, and pinned ORVARA runtime
         run: |
-          python -m pip install -e ".[dev]"
-          python -m pip install "htof @ git+https://github.com/gmbrandt/HTOF@1.2.1"
-          python -m pip install -e "./.orvara-upstream[test]"
+          python -m pip install -e ".[dev]" scipy
+          # Epoch-level HTOF and ORVARA sampler extras are not used by this deterministic,
+          # no-epoch-astrometry optimizer. Install the same minimal pinned runtime
+          # configuration already exercised by the focused runtime-test workflow.
+          python -m pip install --no-deps "git+https://github.com/t-brandt/orvara.git@764dae85c90c030431ebf5c722ce32e3729b28ba"
       - name: Compile project optimizer and likelihood modules
         run: python -m compileall -q tools
       - name: Run focused joint-likelihood and pinned-runtime regression tests
