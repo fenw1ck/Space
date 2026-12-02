@@ -52,3 +52,13 @@ def test_full_rv_ingestion_keeps_published_zero_points_unapplied():
     source = SCRIPT.read_text(encoding="utf-8")
     assert '"published_instrument_zero_points_applied": False' in source
     assert '"orvara_ready": False' in source
+
+def test_vizier_parser_discards_non_tabular_footer_rows():
+    payload = (
+        "#recno\\tStar\\tYear\\trho\\te_rho\\ttheta\\te_theta\\n"
+        "1\\t61CygniB\\t2016.0\\t31.5\\t0.001\\t150.0\\t0.01\\n"
+        "1721 rows\\n"
+    )
+    rows = FETCH._header_and_rows(payload, FETCH.RELATIVE_REQUIRED)
+    assert len(rows) == 1
+    assert rows[0]["Star"] == "61CygniB"
