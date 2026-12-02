@@ -1,0 +1,50 @@
+name: Cassini LSK FK PCK SCLK CK IK dependency validation
+
+on:
+  push:
+    branches: [joint-gaia-likelihood]
+    paths:
+      - tools/validate_cassini_kernel_dependencies.py
+      - tests/test_cassini_dependency_validation.py
+      - .github/workflows/cassini-dependency-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numerical and SPICE dependencies
+        run: python -m pip install numpy spiceypy
+      - name: Compile and run focused tests
+        run: |
+          python -m py_compile tools/validate_cassini_kernel_dependencies.py
+          python -m unittest discover -s tests -p 'test_cassini_dependency_validation.py'
+      - name: Retrieve ancillary kernels and validate time, frames, SCLK, CK, and IK
+        run: python tools/validate_cassini_kernel_dependencies.py --output build/cassini-dependency-validation
+      - name: Upload dependency kernels, report, and checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cassini-lsk-fk-pck-sclk-ck-ik-validation
+          path: |
+            build/cassini-dependency-validation/
+            build/cassini-dependency-validation-${{ github.run_id }}.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish durable dependency-validation archive
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cassini-dependency-validation-${{ github.run_id }}
+          name: Cassini dependency validation ${{ github.run_id }}
+          prerelease: true
+          files: build/cassini-dependency-validation-${{ github.run_id }}.tar.gz
+          fail_on_unmatched_files: true
