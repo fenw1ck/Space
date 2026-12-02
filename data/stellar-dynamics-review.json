@@ -237,6 +237,7 @@
         "gaia_G_magnitude_A": 4.766713,
         "gaia_G_magnitude_B": 5.4506445,
         "bright_source_astrometry_caveat": "Both components are bright Gaia sources (G=4.77 and 5.45). Kervella et al. 2021 note Gaia EDR3 astrometry degrades rapidly for G≲6 and may bias the inferred 61 Cyg mass ratio; the 24-sigma formal RA proper-motion residual is therefore not a valid stand-alone rejection statistic.",
+        "bright_source_astrometry_caveat_source": "https://doi.org/10.1051/0004-6361/202141344",
         "observed_relative_separation_arcsec": 31.593207353829353,
         "predicted_relative_separation_arcsec": 31.593780816770792,
         "separation_residual_mas": 0.5734629414391179,
@@ -407,8 +408,8 @@
       },
       "status": "external_epoch_spectroscopy_unavailable",
       "retrieval_errors": [
-        "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:31:31 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
-        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:31:32 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
+        "https://vizier.idia.ac.za/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.idia.ac.za\\n#    Date: 2026-12-02T00:32:24 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:\\teq_F'",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FAJ%2F170%2F52%2Ftable3&-out=Star%2CJD%2CRVel%2Ce_RVel%2CInst&-out.max=10000: response did not contain parseable 61 Cyg A/B rows; prefix='#\\n#   VizieR Astronomical Server vizier.cfa.harvard.edu\\n#    Date: 2026-12-02T00:32:25 [V7.6.1]\\n#   In case of problem, please report to:\\tcds-question@unistra.fr\\n#\\n#\\n#Coosys\\tJ2000:'",
         "https://vizier.idia.ac.za/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
         "https://vizier.cfa.harvard.edu/vizier/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found",
         "https://vizier.cfa.harvard.edu/ftp/cats/J/AJ/170/52/table3.dat.gz: HTTPError: HTTP Error 404: Not Found"
