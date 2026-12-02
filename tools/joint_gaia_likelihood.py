@@ -70,6 +70,44 @@ def transform_joint_covariance(source_covariance):
     return _spd(j @ source @ j.T, "observable covariance")
 
 
+def marginalize_linear_nuisance(residual, design, covariance):
+    """Analytically marginalize linear nuisance parameters with flat priors.
+
+    The model is residual = design @ beta + Gaussian noise. Returns the
+    marginalized log likelihood, beta maximum-likelihood estimate, residual
+    chi-square, and log determinant of the nuisance information matrix.
+    The design must have full column rank. The flat-prior normalization is
+    conventional; comparisons require the same parameterization and units.
+    """
+    r = np.asarray(residual, dtype=float)
+    x = np.asarray(design, dtype=float)
+    c = _spd(covariance, "covariance")
+    if r.ndim != 1 or r.shape != (c.shape[0],) or not np.all(np.isfinite(r)):
+        raise ValueError("residual must be finite and match covariance")
+    if x.ndim != 2 or x.shape[0] != len(r) or x.shape[1] == 0 or not np.all(np.isfinite(x)):
+        raise ValueError("design must be a finite 2D matrix with matching rows")
+    if x.shape[1] >= x.shape[0]:
+        raise ValueError("design must have fewer columns than observations")
+    cinv_x = np.linalg.solve(c, x)
+    cinv_r = np.linalg.solve(c, r)
+    information = x.T @ cinv_x
+    information = _spd(information, "nuisance information matrix")
+    beta = np.linalg.solve(information, x.T @ cinv_r)
+    residual_fit = r - x @ beta
+    chi2 = float(residual_fit @ np.linalg.solve(c, residual_fit))
+    logdet_c = float(np.linalg.slogdet(c)[1])
+    logdet_information = float(np.linalg.slogdet(information)[1])
+    dof = len(r) - x.shape[1]
+    log_likelihood = -0.5 * (chi2 + logdet_c + logdet_information + dof*np.log(2*np.pi))
+    return {
+        "log_likelihood": float(log_likelihood),
+        "nuisance_mle": beta,
+        "chi_square": chi2,
+        "logdet_nuisance_information": logdet_information,
+        "degrees_of_freedom": dof,
+    }
+
+
 def inflate_covariance_once(covariance, factor, already_inflated=False):
     """Errors scale by factor; covariance therefore scales by factor squared."""
     c = _spd(covariance, "covariance")
