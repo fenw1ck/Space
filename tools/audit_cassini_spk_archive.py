@@ -164,13 +164,27 @@ def main() -> None:
     operational_r_spacecraft = [x for x in operational_r_segments if x["target"] == -82]
     ru_spacecraft = [x for x in segments if x["target"] == -82]
     operational_r_internal_overlaps = []
+    operational_r_cross_file_overlaps = []
     for i, left in enumerate(operational_r_spacecraft):
         for right in operational_r_spacecraft[i + 1:]:
             start = max(left["start_et_seconds_past_j2000"], right["start_et_seconds_past_j2000"])
             stop = min(left["stop_et_seconds_past_j2000"], right["stop_et_seconds_past_j2000"])
-            if start <= stop:
+            if start <= stop and left["file"] == right["file"]:
+                winner = max((left, right), key=lambda x: x["segment_order_in_file"])
                 operational_r_internal_overlaps.append({
-                    "left": left["file"], "right": right["file"],
+                    "file": left["file"],
+                    "left_segment_order": left["segment_order_in_file"],
+                    "right_segment_order": right["segment_order_in_file"],
+                    "start_et": start, "stop_et": stop,
+                    "higher_priority_segment_order": winner["segment_order_in_file"],
+                    "priority": "resolved_later_segment_in_same_spk_file",
+                })
+            elif start <= stop:
+                operational_r_cross_file_overlaps.append({
+                    "left_file": left["file"],
+                    "left_segment_order": left["segment_order_in_file"],
+                    "right_file": right["file"],
+                    "right_segment_order": right["segment_order_in_file"],
                     "start_et": start, "stop_et": stop,
                     "priority": "unresolved_no_verified_meta_kernel_load_order",
                 })
@@ -238,8 +252,9 @@ def main() -> None:
             "segments": operational_r_segments,
             "cassini_spacecraft_segments": operational_r_spacecraft,
             "cassini_internal_overlaps": operational_r_internal_overlaps,
+            "cassini_cross_file_overlaps": operational_r_cross_file_overlaps,
             "ru_r_cross_family_overlaps": ru_r_cross_family_overlaps,
-            "priority_note": "These operational R-series files are not listed in cas_2017_v05.tm. Directory/filename chronology is recorded but is not asserted as SPICE load order; overlap priority remains unresolved until an authoritative load list is identified.",
+            "priority_note": "Within-file overlaps are resolved by later DAF segment order. Cross-file R-series and RU/R cross-family overlaps remain unresolved because cas_2017_v05.tm does not list the operational R files and no authoritative R-series load order has been established.",
         },
         "priority_rule": "Higher load_order wins across files; higher segment_order_in_file wins within a file, per NAIF SPK priority rules.",
         "validation": {
@@ -259,6 +274,16 @@ def main() -> None:
                 all(key in segment for key in ("target", "center", "frame", "spk_type",
                     "start_et_seconds_past_j2000", "stop_et_seconds_past_j2000"))
                 for segment in operational_r_spacecraft
+            ),
+            "operational_r_within_file_overlaps_have_daf_priority": all(
+                item["priority"] == "resolved_later_segment_in_same_spk_file"
+                and item["higher_priority_segment_order"] == max(
+                    item["left_segment_order"], item["right_segment_order"])
+                for item in operational_r_internal_overlaps
+            ),
+            "operational_r_cross_file_overlaps_remain_unresolved": all(
+                item["priority"] == "unresolved_no_verified_meta_kernel_load_order"
+                for item in operational_r_cross_file_overlaps
             ),
         },
     }
@@ -291,6 +316,8 @@ def main() -> None:
         "cassini_spacecraft_overlaps": len(spacecraft_overlaps),
         "operational_r_spk_count": len(operational_r_downloads),
         "operational_r_spacecraft_segments": len(operational_r_spacecraft),
+        "operational_r_within_file_overlaps": len(operational_r_internal_overlaps),
+        "operational_r_cross_file_overlaps": len(operational_r_cross_file_overlaps),
         "ru_r_cross_family_overlaps": len(ru_r_cross_family_overlaps),
         "archive": str(archive_path),
         "validation": report["validation"],
