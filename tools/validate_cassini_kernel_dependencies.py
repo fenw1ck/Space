@@ -171,25 +171,25 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
 
     time_tests = []
     for utc in (
-        "2000-01-01T11:58:55.816 UTC",
-        "2016-12-31T23:59:60 UTC",
-        "2017-01-01T00:00:00 UTC",
-        "2017-09-15T00:00:00 UTC",
+        "2000-01-01T11:58:55.816",
+        "2016-12-31T23:59:60",
+        "2017-01-01T00:00:00",
+        "2017-09-15T00:00:00",
     ):
         et = float(spice.str2et(utc))
         utc_roundtrip = spice.et2utc(et, "ISOC", 3)
-        et_roundtrip = float(spice.str2et(utc_roundtrip + " UTC"))
+        et_roundtrip = float(spice.str2et(utc_roundtrip))
         time_tests.append({
             "input_utc": utc,
             "et_seconds_past_j2000": et,
             "roundtrip_utc": utc_roundtrip,
             "roundtrip_error_seconds": et_roundtrip - et,
         })
-    leap_et = float(spice.str2et("2016-12-31T23:59:60 UTC"))
-    new_year_et = float(spice.str2et("2017-01-01T00:00:00 UTC"))
+    leap_et = float(spice.str2et("2016-12-31T23:59:60"))
+    new_year_et = float(spice.str2et("2017-01-01T00:00:00"))
     leap_interval = new_year_et - leap_et
 
-    pck_et = float(spice.str2et("2017-09-15T00:00:00 UTC"))
+    pck_et = float(spice.str2et("2017-09-15T00:00:00"))
     saturn_frame_id = int(spice.namfrm("IAU_SATURN"))
     if saturn_frame_id == 0:
         raise RuntimeError(f"{profile_name}: IAU_SATURN frame is not defined")
