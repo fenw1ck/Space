@@ -133,5 +133,16 @@ def test_native_reference_reproduces_pinned_calcL_and_runtime_adapter_excludes_d
     assert replacement["block_observation_counts"]["relative_astrometry"] == 4
     assert replacement["block_observation_counts"]["hipparcos_pm"] == 2
     assert replacement["block_observation_counts"]["hgca_pm"] == 2
+    gaia_diag = replacement["gaia_per_observable_diagnostics"]
+    assert len(gaia_diag["coordinate_order"]) == 8
+    assert gaia_diag["chi_square_from_whitened_contributions"] == pytest.approx(
+        replacement["astrometric_block_diagnostics_at_shared_mle"]["gaia_joint"]["chi_square_at_shared_nuisance_mle"],
+        rel=1e-9, abs=1e-8,
+    )
+    rel_diag = replacement["relative_astrometry_residual_diagnostics"]
+    assert rel_diag["retained_rows"] == 2
+    assert rel_diag["excluded_j2016_row_index"] == 1
+    assert rel_diag["chi_square_sum"] == pytest.approx(rel_diag["chi_square_from_block"])
+    assert len(rel_diag["largest_epoch_contributions"]) == 2
     params.free()
     model.free()
