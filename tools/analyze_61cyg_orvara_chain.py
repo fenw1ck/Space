@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -318,6 +319,10 @@ def main(chain_path: Path | None = None):
         "artifact": "61-cygni-orvara-posterior-comparison",
         "chain_file": chain_path.name,
         "chain_sha256": __import__("hashlib").sha256(chain_path.read_bytes()).hexdigest(),
+        "source_provenance": {
+            "fit_source_sha": os.environ.get("FIT_SOURCE_SHA"),
+            "analysis_source_sha": os.environ.get("ANALYSIS_SOURCE_SHA"),
+        },
         "chain_shape_walkers_by_thinned_steps": [nwalkers, nsteps+burnin_saved],
         "burnin_raw_steps": BURNIN_RAW_STEPS,
         "thin": THIN,

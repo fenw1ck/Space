@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,6 +31,9 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           path: .
       - name: Verify the chain exists and run posterior analysis
+        env:
+          FIT_SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          ANALYSIS_SOURCE_SHA: ${{ github.sha }}
         run: |
           python tools/analyze_61cyg_orvara_chain.py
       - name: Upload posterior comparison report
