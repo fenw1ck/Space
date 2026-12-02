@@ -129,6 +129,17 @@ A run remains **Pending** until the chain is present, provenance and checksums v
 
 **Next chunk:** inspect the pinned ORVARA calcL source and public model accessors line-by-line, derive the exact relative-astrometry residual signs and normalization, then implement the non-Gaia likelihood adapter and a zero-cross-covariance comparison harness. Run the focused tests and native-equivalence test before invoking the deterministic optimizer.
 
+
+### Joint Gaia likelihood adapter progress (2026-12-01)
+
+**Completed in this chunk:** updated this README first to record the shared nuisance-statistics scaffold, the J2016.0 exclusion helper, the outstanding ORVARA adapter, and the fact that tests had not been run. Continued the implementation on the same branch: added Gaia audit-record to eight-observable/covariance construction; extraction of the J2016.0 model position and mission-averaged A/B PM coefficients through ORVARA's public model interface; HGCA Hipparcos/HG PM covariance reconstruction; one-pass assembly of Gaia, Hipparcos PM, HGCA PM, and nonduplicate relative-astrometry sufficient statistics; and a pinned-ORVARA RV likelihood reproduction helper. Added tests for the adapter extraction, covariance conversion, normal-equation assembly, and RV zero-point profiling. Source inspection confirmed the relative-astrometry cross-term signs and the PA convention. Updated docs/joint-gaia-likelihood-status.md with implementation details and the exact limitations.
+
+**Important qualification:** the adapter is still a set of committed primitives, not wired into the deterministic optimizer. No Python tests or ORVARA runtime tests have been executed. A literal full-objective equality test against native calcL at K=0 is not valid without reconciling the likelihood definitions: native ORVARA uses HGCA B Gaia-PM covariance, a separate A companion-PM covariance, one parallax prior, and the J2016 relative-astrometry row; the joint model uses both Gaia source 5x5 covariances, two parallax measurements, the Gaia A-B position, and excludes the duplicated J2016 row. K=0 only removes cross-source covariance. The next validation must compare like-for-like overlapping normal equations under matched covariance inputs, then test the deliberate position/parallax replacement separately. The adapter's RV helper intentionally preserves pinned ORVARA's current behavior in which only the last relative-RV datum contributes; this must be surfaced, not silently altered.
+
+**Validation status:** source-level conventions checked; adapter unit tests added but not run; no runtime equivalence, optimizer, multi-start, or scientific acceptance. MCMC remains paused.
+
+**Next chunk:** connect the adapter to the pinned ORVARA runtime and construct the matched-input native reference calculation. First demonstrate numerical equality for the shared nuisance normal equations and RV terms with K=0 and matched covariance inputs; separately verify the Gaia position/two-parallax replacement and J2016 exclusion. Run focused tests and only then consider invoking the deterministic optimizer.
+
 ## Pending
 
 Pending work is identified and scoped but is not counted as completed. Review this section before starting **Remaining work item 10 (cross-project quality and release review)**. For each pending item, decide whether it is ready to resume, still blocked, or should be reprioritized. Do not silently promote pending work to completed; move it only after its stated acceptance checks pass.
