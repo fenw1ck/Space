@@ -9,7 +9,7 @@ on:
       - ".github/workflows/61-cygni-gaia-covariance.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   covariance-audit:
@@ -22,6 +22,16 @@ jobs:
           python-version: "3.12"
       - name: Retrieve exact Gaia DR3 source covariance matrices
         run: python tools/fetch_61cyg_gaia_covariance.py
+      - name: Commit provenance-preserving Gaia covariance report
+        run: |
+          cp build/gaia_covariance/61-cygni-gaia-dr3-astrometric-covariance.json data/61-cygni-gaia-dr3-astrometric-covariance.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/61-cygni-gaia-dr3-astrometric-covariance.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Gaia DR3 astrometric covariance for 61 Cygni"
+            git push
+          fi
       - name: Upload Gaia covariance audit
         uses: actions/upload-artifact@v4
         with:
