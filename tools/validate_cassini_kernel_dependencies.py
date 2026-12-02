@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""Validate Cassini LSK/FK/PCK/SCLK/CK/IK dependencies without importing states."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import tarfile
+import urllib.request
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import numpy as np
+import spiceypy as spice
+
+from tools.audit_cassini_mission_kernel_archive import (
+    BASE,
+    LATEST_META_KERNELS,
+    MK_DIR,
+    OPERATIONAL_R_META_KERNELS,
+    download,
+    expand_path,
+    kernel_family,
+    parse_meta_kernel,
+)
+
+ANCILLARY_FAMILIES = {"LSK", "text_PCK", "binary_PCK", "FK", "IK", "SCLK", "CK"}
+CASSINI_SCLK_ID = -82
+CASSINI_SPACECRAFT_CK_ID = -82000
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def merge_intervals(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    if not intervals:
+        return []
+    ordered = sorted(intervals)
+    merged = [list(ordered[0])]
+    for start, stop in ordered[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], stop)
+        else:
+            merged.append([start, stop])
+    return [(float(start), float(stop)) for start, stop in merged]
+
+
+def matrix_metrics(matrix: np.ndarray) -> dict:
+    matrix = np.asarray(matrix, dtype=float)
+    return {
+        "determinant": float(np.linalg.det(matrix)),
+        "orthogonality_error_frobenius": float(
+            np.linalg.norm(matrix @ matrix.T - np.eye(3), ord="fro")
+        ),
+        "finite": bool(np.all(np.isfinite(matrix))),
+    }
+
+
+def collect_profile(profile_name: str, meta_kernel_paths: list[str], source_dir: Path):
+    selected: dict[str, dict] = {}
+    meta_reports = []
+    global_order = 0
+
+    for meta_index, relative in enumerate(meta_kernel_paths):
+        url = urljoin(BASE, relative)
+        filename = Path(relative).name
+        local = source_dir / profile_name / filename
+        byte_count, digest = download(url, local)
+        entries, symbols = parse_meta_kernel(local.read_bytes())
+        ordered = []
+        for entry_index, literal in enumerate(entries):
+            expanded = expand_path(literal, symbols)
+            family = kernel_family(expanded)
+            kernel_url = urljoin(BASE, expanded)
+            record = {
+                "profile": profile_name,
+                "meta_kernel": filename,
+                "meta_kernel_index": meta_index,
+                "entry_index": entry_index,
+                "global_load_order": global_order,
+                "literal": literal,
+                "expanded": expanded,
+                "url": kernel_url,
+                "family": family,
+            }
+            ordered.append(record)
+            if family in ANCILLARY_FAMILIES:
+                if kernel_url not in selected:
+                    selected[kernel_url] = {
+                        "url": kernel_url,
+                        "file": Path(urlparse(kernel_url).path).name,
+                        "family": family,
+                        "occurrences": [],
+                    }
+                selected[kernel_url]["occurrences"].append(record)
+            global_order += 1
+
+        meta_reports.append({
+            "file": filename,
+            "url": url,
+            "bytes": byte_count,
+            "sha256": digest,
+            "path_symbols": symbols,
+            "ordered_kernel_count": len(entries),
+            "ordered_kernel_list": ordered,
+        })
+
+    return selected, meta_reports
+
+
+def retrieve_ancillary(selected: dict[str, dict], output: Path) -> list[dict]:
+    downloads = []
+    for url, item in sorted(
+        selected.items(),
+        key=lambda pair: max(x["global_load_order"] for x in pair[1]["occurrences"]),
+    ):
+        local_name = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12] + "_" + item["file"]
+        local = output / "kernels" / local_name
+        print(f"Downloading {item['family']} {item['file']}", flush=True)
+        byte_count, digest = download(url, local)
+        item["local_path"] = str(local)
+        item["bytes"] = byte_count
+        item["sha256"] = digest
+        item["effective_load_order"] = max(
+            x["global_load_order"] for x in item["occurrences"]
+        )
+        downloads.append(item)
+    return downloads
+
+
+def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[dict]) -> dict:
+    spice.kclear()
+    ordered_urls = sorted(
+        selected,
+        key=lambda url: max(x["global_load_order"] for x in selected[url]["occurrences"]),
+    )
+    loaded = []
+    for order, url in enumerate(ordered_urls):
+        item = selected[url]
+        spice.furnsh(item["local_path"])
+        loaded.append({
+            "load_order": order,
+            "file": item["file"],
+            "family": item["family"],
+            "sha256": item["sha256"],
+            "url": url,
+        })
+
+    lsk_files = [x for x in downloads if x["family"] == "LSK"]
+    pck_files = [x for x in downloads if x["family"] in {"text_PCK", "binary_PCK"}]
+    fk_files = [x for x in downloads if x["family"] == "FK"]
+    ik_files = [x for x in downloads if x["family"] == "IK"]
+    sclk_files = [x for x in downloads if x["family"] == "SCLK"]
+    ck_files = [x for x in downloads if x["family"] == "CK"]
+
+    if not lsk_files or not pck_files or not fk_files or not ik_files or not sclk_files or not ck_files:
+        raise RuntimeError(
+            f"{profile_name}: missing required family: "
+            f"LSK={len(lsk_files)}, PCK={len(pck_files)}, FK={len(fk_files)}, "
+            f"IK={len(ik_files)}, SCLK={len(sclk_files)}, CK={len(ck_files)}"
+        )
+
+    time_tests = []
+    for utc in (
+        "2000-01-01T11:58:55.816 UTC",
+        "2016-12-31T23:59:60 UTC",
+        "2017-01-01T00:00:00 UTC",
+        "2017-09-15T00:00:00 UTC",
+    ):
+        et = float(spice.str2et(utc))
+        utc_roundtrip = spice.et2utc(et, "ISOC", 3)
+        et_roundtrip = float(spice.str2et(utc_roundtrip + " UTC"))
+        time_tests.append({
+            "input_utc": utc,
+            "et_seconds_past_j2000": et,
+            "roundtrip_utc": utc_roundtrip,
+            "roundtrip_error_seconds": et_roundtrip - et,
+        })
+    leap_et = float(spice.str2et("2016-12-31T23:59:60 UTC"))
+    new_year_et = float(spice.str2et("2017-01-01T00:00:00 UTC"))
+    leap_interval = new_year_et - leap_et
+
+    pck_et = float(spice.str2et("2017-09-15T00:00:00 UTC"))
+    saturn_frame_id = int(spice.namfrm("IAU_SATURN"))
+    if saturn_frame_id == 0:
+        raise RuntimeError(f"{profile_name}: IAU_SATURN frame is not defined")
+    saturn_rotation = spice.pxform("J2000", "IAU_SATURN", pck_et)
+    _, saturn_radii = spice.bodvrd("SATURN", "RADII", 3)
+
+    ck_objects = set()
+    ck_daf_segments = []
+    ck_coverage = []
+    coverage_by_object: dict[int, list[tuple[float, float]]] = {}
+
+    for ck_item in ck_files:
+        ck_path = ck_item["local_path"]
+        ids = spice.ckobj(ck_path)
+        object_ids = [int(ids[index]) for index in range(spice.card(ids))]
+        for object_id in object_ids:
+            ck_objects.add(object_id)
+            cover = spice.ckcov(ck_path, object_id, False, "SEGMENT", 0.0, "TDB")
+            intervals = [
+                tuple(map(float, spice.wnfetd(cover, index)))
+                for index in range(spice.wncard(cover))
+            ]
+            coverage_by_object.setdefault(object_id, []).extend(intervals)
+            ck_coverage.append({
+                "file": ck_item["file"],
+                "object_id": object_id,
+                "interval_count": len(intervals),
+                "intervals_et": intervals,
+            })
+
+        handle = spice.dafopr(ck_path)
+        try:
+            spice.dafbfs(handle)
+            segment_order = 0
+            while spice.daffna():
+                segment_order += 1
+                summary = spice.dafgs()
+                dc, ic = spice.dafus(summary, 2, 6)
+                object_id = int(ic[0])
+                sclk_id = object_id // 1000
+                et_start = et_stop = None
+                conversion_error = None
+                if sclk_id == CASSINI_SCLK_ID:
+                    try:
+                        et_start = float(spice.sct2e(CASSINI_SCLK_ID, float(dc[0])))
+                        et_stop = float(spice.sct2e(CASSINI_SCLK_ID, float(dc[1])))
+                    except Exception as exc:
+                        conversion_error = str(exc)
+                ck_daf_segments.append({
+                    "file": ck_item["file"],
+                    "segment_order_in_file": segment_order,
+                    "segment_name": spice.dafgn().strip(),
+                    "instrument_id": object_id,
+                    "reference_frame_id": int(ic[1]),
+                    "reference_frame_name": spice.frmnam(int(ic[1])).strip(),
+                    "data_type": int(ic[2]),
+                    "angular_velocity_flag": int(ic[3]),
+                    "start_sclk_ticks": float(dc[0]),
+                    "stop_sclk_ticks": float(dc[1]),
+                    "start_et": et_start,
+                    "stop_et": et_stop,
+                    "sclk_conversion_error": conversion_error,
+                })
+        finally:
+            spice.dafcls(handle)
+
+    merged_coverage = {
+        object_id: merge_intervals(intervals)
+        for object_id, intervals in coverage_by_object.items()
+    }
+    spacecraft_intervals = merged_coverage.get(CASSINI_SPACECRAFT_CK_ID, [])
+    if not spacecraft_intervals:
+        raise RuntimeError(f"{profile_name}: no CK coverage for Cassini spacecraft frame -82000")
+    sample_start, sample_stop = max(
+        spacecraft_intervals, key=lambda interval: interval[1] - interval[0]
+    )
+    sample_et = 0.5 * (sample_start + sample_stop)
+
+    sclk_ticks = float(spice.sce2c(CASSINI_SCLK_ID, sample_et))
+    et_from_sclk = float(spice.sct2e(CASSINI_SCLK_ID, sclk_ticks))
+    cmat, clkout, found = spice.ckgp(
+        CASSINI_SPACECRAFT_CK_ID, sclk_ticks, 1.0e9, "J2000"
+    )
+    if not found:
+        raise RuntimeError(f"{profile_name}: CKGP did not find spacecraft attitude at sample ET")
+    ck_rotation_metrics = matrix_metrics(cmat)
+    spacecraft_frame_name = spice.frmnam(CASSINI_SPACECRAFT_CK_ID).strip()
+    if not spacecraft_frame_name:
+        raise RuntimeError(f"{profile_name}: FK does not name CK frame -82000")
+    spacecraft_frame_rotation = spice.pxform(
+        "J2000", spacecraft_frame_name, sample_et
+    )
+
+    fov_variables = spice.gnpool("INS-*_FOV_SHAPE", 0, 10000)
+    fov_records = []
+    for variable in fov_variables:
+        match = re.match(r"INS(-?\d+)_FOV_SHAPE$", variable)
+        if not match:
+            continue
+        instrument_id = int(match.group(1))
+        shape, frame, boresight, n_bounds, bounds = spice.getfov(instrument_id, 100)
+        frame_id = int(spice.namfrm(frame))
+        fov_records.append({
+            "instrument_id": instrument_id,
+            "shape_variable": variable,
+            "shape": shape,
+            "frame": frame,
+            "frame_id": frame_id,
+            "boresight": np.asarray(boresight, dtype=float).tolist(),
+            "boundary_count": int(n_bounds),
+            "bounds_finite": bool(np.all(np.isfinite(np.asarray(bounds, dtype=float)))),
+        })
+    if not fov_records:
+        raise RuntimeError(f"{profile_name}: no IK FOV definitions were found")
+    resolved_fovs = [item for item in fov_records if item["frame_id"] != 0]
+    if not resolved_fovs:
+        raise RuntimeError(f"{profile_name}: no IK FOV frame resolves through the FK")
+
+    fov_transform_test = None
+    for item in resolved_fovs:
+        try:
+            rotation = spice.pxform(item["frame"], "J2000", sample_et)
+            fov_transform_test = {
+                "instrument_id": item["instrument_id"],
+                "frame": item["frame"],
+                "sample_et": sample_et,
+                "rotation_metrics": matrix_metrics(rotation),
+            }
+            break
+        except Exception:
+            continue
+    if fov_transform_test is None:
+        raise RuntimeError(f"{profile_name}: no IK/FK FOV frame transforms at sample CK time")
+
+    result = {
+        "profile": profile_name,
+        "loaded_kernel_count": len(loaded),
+        "loaded_kernel_order": loaded,
+        "kernel_family_counts": {
+            "LSK": len(lsk_files),
+            "PCK": len(pck_files),
+            "FK": len(fk_files),
+            "IK": len(ik_files),
+            "SCLK": len(sclk_files),
+            "CK": len(ck_files),
+        },
+        "time_conversion": {
+            "tests": time_tests,
+            "leap_second_to_new_year_interval_seconds": leap_interval,
+            "leap_second_interval_error_seconds": leap_interval - 1.0,
+        },
+        "pck_frame_validation": {
+            "frame": "IAU_SATURN",
+            "frame_id": saturn_frame_id,
+            "sample_et": pck_et,
+            "rotation_metrics": matrix_metrics(saturn_rotation),
+            "saturn_radii_km": np.asarray(saturn_radii, dtype=float).tolist(),
+        },
+        "ck_inventory": {
+            "ck_file_count": len(ck_files),
+            "object_ids": sorted(ck_objects),
+            "daf_segment_count": len(ck_daf_segments),
+            "daf_segments": ck_daf_segments,
+            "coverage_records": ck_coverage,
+            "merged_coverage_by_object": {
+                str(key): value for key, value in merged_coverage.items()
+            },
+            "cassini_spacecraft_ck_id": CASSINI_SPACECRAFT_CK_ID,
+            "cassini_spacecraft_coverage_interval_count": len(spacecraft_intervals),
+            "cassini_spacecraft_coverage_et": spacecraft_intervals,
+        },
+        "sclk_ck_validation": {
+            "sclk_id": CASSINI_SCLK_ID,
+            "sample_et": sample_et,
+            "sample_sclk_ticks": sclk_ticks,
+            "sclk_roundtrip_error_seconds": et_from_sclk - sample_et,
+            "ckgp_found": bool(found),
+            "ckgp_output_sclk_ticks": float(clkout),
+            "ckgp_rotation_metrics": ck_rotation_metrics,
+            "spacecraft_frame_name": spacecraft_frame_name,
+            "spacecraft_frame_rotation_metrics": matrix_metrics(spacecraft_frame_rotation),
+        },
+        "ik_validation": {
+            "fov_definition_count": len(fov_records),
+            "resolved_fov_frame_count": len(resolved_fovs),
+            "fov_definitions": fov_records,
+            "representative_fov_frame_transform": fov_transform_test,
+        },
+        "state_vectors_imported": False,
+    }
+    validations = {
+        "time_roundtrips_within_1ms": all(
+            abs(item["roundtrip_error_seconds"]) < 0.001 for item in time_tests
+        ),
+        "leap_second_interval_is_one_second": abs(leap_interval - 1.0) < 1e-6,
+        "saturn_pck_frame_is_orthonormal": (
+            matrix_metrics(saturn_rotation)["orthogonality_error_frobenius"] < 1e-10
+            and abs(matrix_metrics(saturn_rotation)["determinant"] - 1.0) < 1e-10
+        ),
+        "saturn_radii_are_positive": bool(np.all(np.asarray(saturn_radii) > 0)),
+        "cassini_spacecraft_ck_coverage_exists": bool(spacecraft_intervals),
+        "sclk_roundtrip_within_10ms": abs(et_from_sclk - sample_et) < 0.01,
+        "ckgp_returns_spacecraft_attitude": bool(found),
+        "ckgp_rotation_is_orthonormal": (
+            ck_rotation_metrics["orthogonality_error_frobenius"] < 1e-10
+            and abs(ck_rotation_metrics["determinant"] - 1.0) < 1e-10
+        ),
+        "cassini_fk_frame_resolves": spice.namfrm(spacecraft_frame_name) == CASSINI_SPACECRAFT_CK_ID,
+        "ik_fov_definitions_found": len(fov_records) > 0,
+        "ik_fov_frames_resolve": len(resolved_fovs) == len(fov_records),
+        "ik_fk_ck_frame_transform_succeeds": fov_transform_test is not None,
+    }
+    result["validation"] = validations
+    if not all(validations.values()):
+        raise RuntimeError(f"{profile_name} dependency validation failed: {validations}")
+    return result
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=Path("build/cassini-dependency-validation"))
+    args = parser.parse_args()
+    output = args.output
+    source_dir = output / "source" / "meta-kernels"
+
+    latest_paths = [f"{MK_DIR}cas_{year}_v{version:02d}.tm"
+                    for year, version in LATEST_META_KERNELS]
+    profiles = {
+        "latest_annual_meta_kernels": latest_paths,
+        "operational_R_sources": OPERATIONAL_R_META_KERNELS,
+    }
+
+    selected_by_profile = {}
+    meta_reports = {}
+    all_selected: dict[str, dict] = {}
+    for profile_name, paths in profiles.items():
+        selected, reports = collect_profile(profile_name, paths, source_dir)
+        selected_by_profile[profile_name] = selected
+        meta_reports[profile_name] = reports
+        for url, item in selected.items():
+            if url not in all_selected:
+                all_selected[url] = {
+                    "url": url,
+                    "file": item["file"],
+                    "family": item["family"],
+                    "occurrences": [],
+                }
+            all_selected[url]["occurrences"].extend(item["occurrences"])
+
+    downloads = retrieve_ancillary(all_selected, output)
+    download_by_url = {item["url"]: item for item in downloads}
+    profile_results = {}
+    for profile_name, selected in selected_by_profile.items():
+        profile_downloads = [download_by_url[url] for url in selected]
+        profile_results[profile_name] = load_profile(
+            profile_name, selected, profile_downloads
+        )
+
+    report = {
+        "archive_root": BASE,
+        "meta_kernels": meta_reports,
+        "unique_ancillary_kernel_count": len(downloads),
+        "ancillary_kernel_downloads": downloads,
+        "profiles": profile_results,
+        "state_vectors_imported": False,
+        "next_gate": (
+            "Only after these dependency checks pass should a small, explicitly selected "
+            "set of numerical states be queried and compared with an independent SPICE path."
+        ),
+    }
+
+    output.mkdir(parents=True, exist_ok=True)
+    report_path = output / "cassini-kernel-dependency-validation.json"
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    checksum_paths = [
+        *[Path(item["local_path"]) for item in downloads],
+        *[Path(meta["local_path"]) for group in meta_reports.values() for meta in group],
+        report_path,
+    ]
+    (output / "SHA256SUMS").write_text("".join(
+        f"{sha256(path)}  {path.relative_to(output)}\n"
+        for path in checksum_paths
+    ))
+    run_id = os.environ.get("GITHUB_RUN_ID", "local")
+    archive_path = output.parent / f"cassini-dependency-validation-{run_id}.tar.gz"
+    with tarfile.open(archive_path, "w:gz") as archive:
+        archive.add(output, arcname=output.name)
+
+    summary = {
+        "unique_ancillary_kernels": len(downloads),
+        "profiles": {
+            name: {
+                "kernel_family_counts": result["kernel_family_counts"],
+                "ck_files": result["ck_inventory"]["ck_file_count"],
+                "ck_segments": result["ck_inventory"]["daf_segment_count"],
+                "ck_object_ids": result["ck_inventory"]["object_ids"],
+                "spacecraft_coverage_intervals": result["ck_inventory"]["cassini_spacecraft_coverage_interval_count"],
+                "ik_fov_count": result["ik_validation"]["fov_definition_count"],
+                "validation": result["validation"],
+            }
+            for name, result in profile_results.items()
+        },
+        "archive": str(archive_path),
+        "state_vectors_imported": False,
+    }
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()
