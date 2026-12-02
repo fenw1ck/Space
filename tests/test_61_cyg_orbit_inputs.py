@@ -1,0 +1,40 @@
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools" / "fetch-61cyg-orbit-inputs.py"
+SPEC = importlib.util.spec_from_file_location("fetch_61cyg_orbit_inputs", SCRIPT)
+FETCH = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(FETCH)
+
+
+def test_vizier_tsv_parser_reads_comment_prefixed_header_and_preserves_columns():
+    payload = (
+        "# VizieR response metadata\n"
+        "#recno\tStar\tYear\trho\te_rho\ttheta\te_theta\tflag\n"
+        "101\t61 Cyg AB\t2016.0\t31.5\t0.001\t150.0\t0.01\tA\n"
+        "102\tOther star\t2016.0\t1.5\t0.001\t20.0\t0.01\tB\n"
+    )
+    rows = FETCH._header_and_rows(payload, FETCH.RELATIVE_REQUIRED)
+    assert len(rows) == 2
+    assert rows[0]["recno"] == "101"
+    assert rows[0]["flag"] == "A"
+
+
+def test_relative_astrometry_filter_is_limited_to_61_cyg_labels():
+    assert FETCH._is_61_cyg_label("61 Cyg AB")
+    assert FETCH._is_61_cyg_label("61Cyg")
+    assert not FETCH._is_61_cyg_label("HD 201091")
+    assert not FETCH._is_61_cyg_label("other star")
+
+
+def test_hgca_exact_identity_map_is_fixed_to_both_components():
+    assert FETCH.HGCA_IDENTITIES == {
+        "104214": "1872046609345556480",
+        "104217": "1872046574983497216",
+    }
+
+
+def test_hgca_rows_are_not_declared_orvara_ready_without_official_fits():
+    assert "full_joint_covariance_confirmed" not in FETCH.acquire_hgca.__code__.co_consts
+    assert FETCH.HGCA_CATALOGUE == "J/ApJS/254/42/catalog"
