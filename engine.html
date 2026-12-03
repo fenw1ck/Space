@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e1b">
+  <title>Solar System (engine preview) — Space</title>
+  <link rel="stylesheet" href="./engine/app/engine.css?v=step2">
+  <script type="importmap">{"imports": {"three": "./vendor/three/three.module.js"}}</script>
+  <script type="module" src="./engine/app/solar-app.js?v=step2"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="wordmark" href="./">SPACE <span>/ ENGINE PREVIEW</span></a>
+    <a href="./" class="muted-link">Back to the current viewer</a>
+  </header>
+  <main class="layout">
+    <section class="stage" aria-label="Solar System view">
+      <div class="view-tabs" role="group" aria-label="Reference frame">
+        <button type="button" data-view="ssb" aria-pressed="true">Barycentric</button>
+        <button type="button" data-view="heliocentric" aria-pressed="false">Heliocentric</button>
+        <button type="button" data-view="planet" aria-pressed="false">Planet-centred</button>
+        <select id="parent" aria-label="Planetary system" hidden></select>
+      </div>
+      <div class="frame-line"><strong id="view-title">Loading…</strong> <span id="frame-label"></span></div>
+      <div class="canvas-box" id="canvas-box" tabindex="0" aria-describedby="controls-help">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div id="labels" class="labels"></div>
+        <div id="status" class="status" role="status">Loading data…</div>
+        <div class="scale-panel" id="scale-panel" aria-live="polite">
+          <div class="scale-bar"><span id="scale-rule"></span><output id="scale-label">—</output></div>
+          <ul>
+            <li id="scale-markers">Bodies are fixed-size markers, not to scale.</li>
+            <li id="scale-projection">Perspective projection.</li>
+            <li id="scale-orientation">Camera level with the ecliptic; axes are ICRF.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="help" id="controls-help">Drag or use the arrow keys to rotate. Scroll, pinch, or press + and − to zoom. Click a name to select it. Space plays and pauses.</p>
+      <div class="time">
+        <div class="time-row">
+          <label for="utc">Date and time (UTC)</label>
+          <input id="utc" type="datetime-local" step="60" disabled>
+          <span class="readout" id="tdb-readout">—</span>
+        </div>
+        <div class="time-row">
+          <button type="button" id="back" aria-label="Step back one sample interval" disabled>−1</button>
+          <button type="button" id="play" disabled>Play</button>
+          <button type="button" id="forward" aria-label="Step forward one sample interval" disabled>+1</button>
+          <input id="timeline" type="range" min="0" max="10000" value="0" aria-label="Time within the data coverage" disabled>
+          <label class="speed">Speed
+            <select id="speed" disabled>
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+              <option value="2">2×</option><option value="5">5×</option><option value="10">10×</option>
+            </select>
+          </label>
+        </div>
+        <div class="time-row range"><span id="range-start">—</span><span id="coverage-note"></span><span id="range-end">—</span></div>
+        <p class="note">At 1×, playback advances one source sampling interval per second. Time runs only inside the data's coverage.</p>
+      </div>
+    </section>
+    <aside class="side">
+      <section>
+        <h2 class="eyebrow">View</h2>
+        <label class="field">Centre the camera on
+          <select id="focus" disabled></select>
+        </label>
+        <label class="field">Zoom <output id="zoom-value">1.0×</output>
+          <input id="zoom" type="range" min="-1" max="12" step="0.01" value="0" disabled>
+        </label>
+        <label class="field check"><input type="checkbox" id="ortho"> Orthographic projection</label>
+      </section>
+      <section>
+        <h2 class="eyebrow">Selected object</h2>
+        <div id="details" class="details"><p>Select a body to see its position, how it was obtained, and its sources.</p></div>
+        <ul id="body-list" class="body-list" aria-label="Objects in this view"></ul>
+      </section>
+      <section>
+        <h2 class="eyebrow">All positions</h2>
+        <details>
+          <summary>Table of positions at the current time</summary>
+          <table id="table"><caption>Positions in the current frame (AU)</caption><thead><tr><th scope="col">Body</th><th scope="col">x</th><th scope="col">y</th><th scope="col">z</th><th scope="col">Method</th></tr></thead><tbody></tbody></table>
+        </details>
+      </section>
+      <section>
+        <h2 class="eyebrow">Model and provenance</h2>
+        <p id="provenance" class="note">Loading…</p>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

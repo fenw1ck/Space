@@ -236,3 +236,20 @@ Item numbers and "Remaining work item" references below use the roadmap numberin
     - Added `data/manifest.json` (`tools/build-browser-manifest.py`, standard library only) and `data/time/leap-seconds.json` (`tools/build-leap-seconds.py`, IERS file from astropy-iers-data, valid until 2027-06-28). The trajectory and stellar artifact workflows now refresh the manifest; CI fails if it is stale.
     - Validation passed: 22 Node tests (`tests/js/`), including interpolation parity with `space_model.trajectory` on 30 samples, time scales against astropy 7.2.4 / ERFA to Julian Date resolution (about 40 microseconds; TDB−TT series within 30 microseconds), and the barycentric-to-heliocentric transform reproducing the artifact's heliocentric states to 1e-12 AU. Full Python suite: 80 passed. A headless Chromium check loaded three.js, the engine and all three manifest artifacts with hash checks.
     - Known limitations: nothing is rendered yet and the current viewer is unchanged. A JD in one 64-bit number resolves about 40 microseconds. The leap second itself has no distinct UTC JD. If two artifact workflows race, the manifest can be stale until the next run; CI reports it.
+
+21. **Engine build step 2: the Solar System on the engine, 2026-12-03**
+    - Added `engine.html` (also reached with `?engine=1` on the main page), `engine/app/solar-app.js`, `engine/layers/solar-system.js` and `engine/scale.js`. Rendering uses the vendored three.js `WebGLRenderer` with a logarithmic depth buffer; positions stay 64-bit and are made relative to the camera's focus before reaching the GPU.
+    - Added independent accuracy checks: `tools/fetch-horizons-reference-checks.py` (run by `.github/workflows/horizons-reference-checks.yml`, because this build environment cannot reach JPL) fetched 1,224 Horizons states between artifact samples; `tools/compare-viewer-accuracy.mjs` measures both viewers against them. Report: [docs/engine-accuracy.md](engine-accuracy.md). Body positions are identical in both viewers; the engine's drawn orbits are closer to Horizons in 38 of 40 cases (not Pluto); position error is limited by the artifact's sampling (Mercury up to 9.0 million km at 30-day sampling).
+    - Parity checklist against the current viewer:
+      - Three frames (barycentric, heliocentric, planet-centred): done.
+      - Planetary-system selection (7 systems): done.
+      - Timeline, date entry, play, step and speed: done. Date entry is now in UTC with TDB shown beside it (the current viewer takes a TDB calendar day).
+      - Magnification: replaced by zoom over a wider range plus centring the camera on any body.
+      - Rotate by dragging: done, plus arrow keys and pinch zoom.
+      - Object details: done, plus frame name, interpolation method and bracketing epochs, measured accuracy, and source links with retrieval dates.
+      - Source summary: done.
+      - Sun and barycentre inset: replaced by centring on the Sun and zooming, which shows the same motion at true scale.
+      - Colour legend: not yet added. Clicking a marker directly: not yet; names and the object list are clickable.
+    - Validation passed: 29 Node tests (including engine markers equal to `app.js` at 1,800 random times, and the stored accuracy report reproduced from a fresh run), 80 Python tests, and a headless Chromium run of the page at desktop and phone width with no console errors and no horizontal scroll.
+    - Known limitations: bodies are fixed-size markers (no radius data is loaded yet); the scale panel states this. Heliocentric reference states are derived from the barycentric query (body minus Sun at the same epoch). Accuracy is limited by the artifact's sampling until it is rebuilt with denser samples.
+

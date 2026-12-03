@@ -26,7 +26,7 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           node --check app.js
-          for f in engine/*.js; do node --check "$f"; done
+          for f in engine/*.js engine/*/*.js tools/*.mjs; do node --check "$f"; done
       - name: Check the browser artifact manifest is current
         run: python tools/build-browser-manifest.py --check
       - name: Run engine tests

@@ -186,7 +186,7 @@ Today's viewer (`index.html`, `app.js`, `styles.css`) has two working parts: the
 4. **Content and tiers.** Topic schema, content compiler, tier switch, source registry and References tab, first applied to the existing Solar System and star panels.
 5. **Switch over.** Make the engine the default, keep the old viewer reachable for one release, then remove it.
 
-The first engine build task is step 1. Step 1 is complete (2026-12-03): see [engine/README.md](../engine/README.md).
+The first engine build task is step 1. Steps 1 and 2 are complete (2026-12-03): see [engine/README.md](../engine/README.md) and the accuracy check in [engine-accuracy.md](engine-accuracy.md).
 
 ## Risks and open points
 

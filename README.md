@@ -8,18 +8,18 @@ Live site: https://fenw1ck.github.io/Space/
 
 > **For Claude:** read this block first. It is the single source for what to work on now. When a chunk of work ends, replace this block with the next task (see the handoff rule under Project rules).
 
-**Task: Engine build step 2, the Solar System on the engine (roadmap item 2).**
+**Task: Engine build step 3, the nearby stars on the engine (roadmap item 2).**
 
-The engine design is approved ([docs/engine-design.md](docs/engine-design.md)) and step 1, the foundation, is in [`engine/`](engine/README.md): time scales, frame registry, manifest loading with hash checks, the layer interface, and tests. Now build the first visible part:
+Steps 1 and 2 are done: the engine foundation is in [`engine/`](engine/README.md), and the Solar System runs on it at [`engine.html`](engine.html) (also `?engine=1`), measured against JPL Horizons in [docs/engine-accuracy.md](docs/engine-accuracy.md). Now move the ten-star view onto the engine:
 
-- A page or mode reached with `?engine=1` that renders with the vendored three.js (`WebGLRenderer`, logarithmic depth) through camera-relative positions. The current viewer stays the default.
-- A Solar System layer built on `trajectory-playback.json` through the manifest, using the frame registry for the barycentric, heliocentric and planet-centred views (origin shifts with stated method and accuracy).
-- The engine clock in TDB, with UTC shown to the learner and each view's coverage shown on the timeline.
-- The scale panel: scale bar, true or enlarged body sizes with the factor, and the projection.
-- The HTML mirror: object list, selected-object details with frame, epoch, method and sources, and keyboard controls.
-- A parity checklist against the current viewer: three frames, parent selection, timeline, play and step, magnification, object details, source summary.
+- A stars layer built on `stellar-playback.json` through the manifest, propagating positions with the artifact's stated rectilinear model, with the Gaia frame and the TCB to TDB conversion handled through the time module.
+- Uncertainty shown from the 1,024 correlated posterior samples per star, with the distance method and parallax zero-point status in the details.
+- A scale transition from the Solar System view to the parsec scale, with the scale panel changing units visibly.
+- Parity with the current nearby-stars viewer: ten stars, epoch control, uncertainty ellipses or clouds, method text and sources.
 
-Done when `?engine=1` reaches parity with the current Solar System viewer, the parity checklist is recorded in `docs/research-notes.md`, and this block names step 3 (stars on the engine).
+Also open, from the accuracy report: the Solar System data is sampled too sparsely for Mercury, Venus, Earth, Mars and Miranda. A denser rebuild of `trajectory-playback.json` (re-checked with `tools/compare-viewer-accuracy.mjs`) is waiting on the owner's decision.
+
+Done when the stars view on the engine reaches parity, the parity checklist is recorded in `docs/research-notes.md`, and this block names step 4 (content tiers and the References tab).
 
 ## Audience
 
@@ -38,7 +38,7 @@ Failed and superseded theories are covered directly: what each one predicted, wh
 Ordered by dependency. Engine work comes first, as soon as research shows which design makes the most sense; content areas then build on it.
 
 1. **Engine design research.** *(Done 2026-12-03: [docs/engine-design.md](docs/engine-design.md) approved.)*
-2. **Engine build.** Time and frames, artifact loading, scale transitions, renderer, and the three-tier content model, first proven on the existing Solar System and ten-star layers. *(In progress: step 1 of 5, the foundation, done 2026-12-03; step 2 is the next task.)*
+2. **Engine build.** Time and frames, artifact loading, scale transitions, renderer, and the three-tier content model, first proven on the existing Solar System and ten-star layers. *(In progress: steps 1 and 2 of 5 done 2026-12-03, the foundation and the Solar System view; step 3 is the next task.)*
 3. **References.** A shared source registry and a References tab that every claim links into.
 4. **How we know.** Evidence and assumptions for each major claim, with check-it-yourself views and consistent evidence-status and uncertainty labels.
 5. **Archived ideas.** Flat earth, geocentric and other superseded models: what they predicted and what overturned them.
@@ -78,7 +78,8 @@ Detailed astrometry research that had been holding up the roadmap. It can resume
 
 - `index.html`, `app.js`, `styles.css`: the current browser viewer (Solar System and nearby stars).
 - `engine/`: the new browser engine ([engine/README.md](engine/README.md)); `vendor/three/`: pinned three.js r186.
-- `docs/engine-design.md`: the approved engine design.
+- `engine.html`: the Solar System on the new engine (preview).
+- `docs/engine-design.md`: the approved engine design; `docs/engine-accuracy.md`: both viewers measured against JPL Horizons.
 - `model/`: renderer-independent astronomical data model and JSON schemas ([model/README.md](model/README.md)).
 - `src/space_model/`: Python ingestion, dynamics, and validation package.
 - `tools/`: data-building and research scripts ([tools/README.md](tools/README.md)).

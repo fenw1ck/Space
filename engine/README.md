@@ -1,6 +1,6 @@
 # Engine
 
-The browser engine described in [docs/engine-design.md](../docs/engine-design.md). Plain ES modules, no build step. This directory holds the foundation (migration step 1): nothing here draws to the screen yet, and the current viewer (`index.html`, `app.js`) is unchanged.
+The browser engine described in [docs/engine-design.md](../docs/engine-design.md). Plain ES modules, no build step. Steps 1 (foundation) and 2 (the Solar System, at `engine.html`) are built. The current viewer (`index.html`, `app.js`) is unchanged and remains the default; `?engine=1` on the main page opens the engine view.
 
 | Module | Purpose |
 |---|---|
@@ -11,7 +11,10 @@ The browser engine described in [docs/engine-design.md](../docs/engine-design.md
 | `precision.js` | Camera-relative conversion from 64-bit positions to 32-bit GPU positions, and `float32Spacing` for the scale panel. |
 | `manifest.js` | Loads `data/manifest.json` and artifacts, checking each artifact's byte size and SHA-256 before use. |
 | `layer.js` | The layer plug-in interface and the check that every sampled position names its object, frame, unit and method. |
-| `index.js` | Re-exports all of the above. |
+| `scale.js` | Scale-bar lengths and world size per pixel, for the scale panel. |
+| `layers/solar-system.js` | Solar System layer: views, sampling with coverage, interpolated paths, and the frame registry with the barycentric to heliocentric shift. |
+| `app/solar-app.js`, `app/engine.css` | The Solar System page (`engine.html`): three.js rendering relative to the camera focus, scale panel, UTC/TDB time controls, object details with measured accuracy, and a table of positions. |
+| `index.js` | Re-exports the foundation modules. |
 
 ## Accuracy
 
@@ -25,6 +28,8 @@ The browser engine described in [docs/engine-design.md](../docs/engine-design.md
 - `data/manifest.json`: `python tools/build-browser-manifest.py` (standard library only). Artifact-building workflows refresh it, and CI fails if it is stale.
 - `data/time/leap-seconds.json`: `python tools/build-leap-seconds.py`, from the IERS file bundled in `astropy-iers-data`. Rebuild when IERS issues a new Bulletin C.
 - `tests/fixtures/engine/`: `python tools/build-engine-fixtures.py`. Interpolation fixtures come from the Python reference implementation; time fixtures come from astropy.
+- `data/validation/horizons-reference-checks.json`: `python tools/fetch-horizons-reference-checks.py`, run by the `horizons-reference-checks` workflow (needs access to JPL).
+- `data/validation/viewer-accuracy.json`: `node tools/compare-viewer-accuracy.mjs --json data/validation/viewer-accuracy.json`; then rebuild the manifest. A Node test fails if it is stale.
 
 ## Tests
 

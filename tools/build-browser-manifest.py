@@ -97,10 +97,20 @@ def leap_entry(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def accuracy_entry(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "kind": "validation_report",
+        "schema_version": "1.0.0",
+        "reference_frame_ids": [],
+        "coverage": {"note": f"Display accuracy of the trajectory artifact against {data['reference']}."},
+    }
+
+
 ARTIFACTS = (
     ("trajectory-playback", "data/trajectory-playback.json", trajectory_entry),
     ("stellar-playback", "data/stellar-playback.json", stellar_entry),
     ("utc-leap-seconds", "data/time/leap-seconds.json", leap_entry),
+    ("viewer-accuracy", "data/validation/viewer-accuracy.json", accuracy_entry),
 )
 
 

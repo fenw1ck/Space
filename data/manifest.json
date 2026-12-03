@@ -110,6 +110,18 @@
     "time_standard": "UTC",
     "valid_until_utc": "2027-06-28"
    }
+  },
+  {
+   "id": "viewer-accuracy",
+   "path": "validation/viewer-accuracy.json",
+   "sha256": "6174987db757e1a86790687516ee319c11c90608db67834224584da8a0bfcce9",
+   "bytes": 25465,
+   "kind": "validation_report",
+   "schema_version": "1.0.0",
+   "reference_frame_ids": [],
+   "coverage": {
+    "note": "Display accuracy of the trajectory artifact against data/validation/horizons-reference-checks.json."
+   }
   }
  ],
  "reference_frames": [
