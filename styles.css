@@ -208,3 +208,20 @@ input[type="date"], select { color:var(--text); background:#0a1423; border:1px s
   .site-header { height:auto; min-height:55px; flex-wrap:wrap; padding-top:10px; padding-bottom:10px; }
   .site-nav { order:3; width:100%; justify-content:flex-start; margin:0; gap:16px; }
 }
+
+/* Confidence scale and revised roadmap layout. */
+.roadmap-card { margin-top: 12px; }
+.roadmap-card .roadmap-intro, .roadmap-card .roadmap-panel p { font-size: 12px; }
+.roadmap-card .roadmap-tab { font-size: 11px; }
+.roadmap-card .roadmap-panel h4 { font-size: 15px; }
+.roadmap-panel .roadmap-status.live { color: #8fe0b0; }
+.roadmap-panel .roadmap-status.next { color: #f3c97a; }
+.confidence-list { list-style: none; padding-left: 0 !important; }
+.confidence-list li { display: flex; gap: 9px; align-items: baseline; }
+.confidence-badge { flex: 0 0 auto; min-width: 104px; padding: 2px 7px; border: 1px solid; border-radius: 999px; font-size: 10px; font-weight: 650; text-align: center; }
+.confidence-badge.known { color: #8fe0b0; border-color: #3f7d5c; background: rgba(63,125,92,.16); }
+.confidence-badge.confident { color: #8fc4f0; border-color: #3f6688; background: rgba(63,102,136,.18); }
+.confidence-badge.ruled-out { color: #f29a9a; border-color: #874545; background: rgba(135,69,69,.18); }
+.confidence-badge.knowable { color: #f3c97a; border-color: #84693a; background: rgba(132,105,58,.18); }
+.confidence-badge.unknowable { color: #c5b3ec; border-color: #625191; background: rgba(98,81,145,.18); }
+@media (max-width: 760px) { .confidence-list li { flex-direction: column; gap: 4px; } }
