@@ -410,6 +410,66 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
                         "midpoint_et": midpoint_et,
                         "error": str(exc),
                     })
+        # Re-run a few coverage-derived queries with exactly one CK loaded.
+        # If these succeed in isolation but fail with the full CK set loaded,
+        # the cause is CK load priority/overlap rather than bad SCLK epochs.
+        ck_path_by_name = {Path(item["local_path"]).name.split("_", 1)[-1]: item["local_path"]
+                           for item in ck_files}
+        ck_path_by_basename = {item["file"]: item["local_path"] for item in ck_files}
+        lsk_paths = [item["local_path"] for item in lsk_files]
+        sclk_paths = [item["local_path"] for item in sclk_files]
+        fk_paths = [item["local_path"] for item in fk_files]
+        isolated_tests = []
+        tested_files = set()
+        for candidate_ticks, candidate_tolerance in query_candidates[:20]:
+            matching_records = [
+                record for record in ck_coverage
+                if record["object_id"] == CASSINI_SPACECRAFT_CK_ID
+                and any(
+                    start <= candidate_ticks <= stop
+                    for start, stop in record["intervals_sclk_ticks"]
+                )
+            ]
+            for record in matching_records:
+                ck_file = record["file"]
+                if ck_file in tested_files:
+                    continue
+                tested_files.add(ck_file)
+                ck_path = ck_path_by_basename.get(ck_file)
+                if ck_path is None:
+                    continue
+                try:
+                    spice.kclear()
+                    for kernel_path in [*lsk_paths, *sclk_paths, *fk_paths, ck_path]:
+                        spice.furnsh(kernel_path)
+                    isolated_result = unpack_ckgp_result(spice.ckgp(
+                        CASSINI_SPACECRAFT_CK_ID,
+                        candidate_ticks,
+                        candidate_tolerance,
+                        "J2000",
+                    ))
+                    isolated_tests.append({
+                        "file": ck_file,
+                        "sclk_ticks": candidate_ticks,
+                        "tolerance_ticks": candidate_tolerance,
+                        "found": isolated_result[2],
+                        "returned_sclk_ticks": isolated_result[1],
+                    })
+                except Exception as exc:
+                    isolated_tests.append({
+                        "file": ck_file,
+                        "sclk_ticks": candidate_ticks,
+                        "tolerance_ticks": candidate_tolerance,
+                        "error": str(exc),
+                    })
+                if len(isolated_tests) >= 5 or any(
+                    test.get("found") for test in isolated_tests
+                ):
+                    break
+            if len(isolated_tests) >= 5 or any(
+                test.get("found") for test in isolated_tests
+            ):
+                break
         diagnostic = {
             "profile": profile_name,
             "selected_sample_et": sample_et,
@@ -426,6 +486,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "covering_segments": covering_segments[:50],
             "ckgp_segment_midpoint_probes": probes,
             "ckgp_query_attempts": ckgp_attempts,
+            "isolated_ckgp_tests": isolated_tests,
             "state_vectors_imported": False,
         }
         print("CKGP_DIAGNOSTIC=" + json.dumps(diagnostic, sort_keys=True), flush=True)
@@ -435,7 +496,9 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             f"spacecraft coverage intervals={len(spacecraft_intervals)}, "
             f"CK files={len(ck_files)}, "
             f"DAF segments covering sample={len(covering_segments)}, "
-            f"query candidates tried={len(ckgp_attempts)}"
+            f"query candidates tried={len(ckgp_attempts)}, "
+            f"isolated CK tests={len(isolated_tests)}, "
+            f"isolated successes={sum(bool(test.get('found')) for test in isolated_tests)}"
         )
     ck_rotation_metrics = matrix_metrics(cmat)
     spacecraft_frame_name = spice.frmnam(CASSINI_SPACECRAFT_CK_ID).strip()
