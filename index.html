@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the motion of the Sun, planets, and moons using reproducible NASA/JPL Horizons ephemeris data.">
+  <meta name="description" content="An evidence-led, interactive model of space for curious people: real Solar System motion today, with planned areas on how we know, Hubble and Webb, constellations, and archived ideas.">
   <meta name="theme-color" content="#080e1b">
   <title>Solar System Motion — Space</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js?v=stellar-epoch-uncertainty" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=roadmap-2026-12">
+  <script src="./app.js?v=roadmap-2026-12" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -30,73 +30,106 @@
     <section class="project-overview" id="project-goals" aria-label="Project goals and development roadmap">
       <div class="overview-heading">
         <p class="eyebrow">THE PROJECT</p>
-        <h2>Explore the universe through evidence, not illustration alone.</h2>
-        <p>This project is being built as an interactive, source-traceable learning environment. Its models are designed to show what is measured, how motion is calculated, where uncertainty matters, and what remains unknown.</p>
+        <h2>An entry point to what science actually knows about space, and how it knows it.</h2>
+        <p>Space is being built for anyone curious about the current state of astronomy. Every view is built from real measurements, shows how sure we are, and links to the evidence. Below is what the project is working toward and what is planned next.</p>
       </div>
       <div class="overview-grid">
         <article class="overview-card goals-card">
           <p class="eyebrow">GOALS</p>
           <h3>What the project is working toward</h3>
           <ul>
-            <li><strong>Explore motion across scales.</strong> Move from the Solar System and nearby stars toward spacecraft, stellar populations, the Milky Way, and larger cosmic structures.</li>
-            <li><strong>Make the evidence inspectable.</strong> Connect scientific claims to observations, methods, assumptions, uncertainty, and authoritative sources.</li>
-            <li><strong>Teach how our understanding changed.</strong> Explain historical models, the origins and evolution of the universe, and phenomena such as black holes, neutron stars, supernovae, and exoplanets.</li>
-            <li><strong>Represent space honestly.</strong> Preserve coordinate frames, epochs, scale, provenance, and the distinction between observation, inference, and theory.</li>
+            <li><strong>See real motion.</strong> Watch the Sun, planets, moons, spacecraft, and nearby stars move using real tracking data, not artist's impressions.</li>
+            <li><strong>Make the abstract concrete.</strong> Show how parallax measures distance and how the color and spectrum of light reveal a star's temperature, size, and ingredients.</li>
+            <li><strong>Follow our instruments.</strong> Trace the paths of Hubble, James Webb, and other missions, what part of the universe each can record, and what they found.</li>
+            <li><strong>Be honest about certainty.</strong> Label each claim by how well it is supported, and keep ideas that were tested and rejected on the record with the evidence that retired them.</li>
           </ul>
         </article>
-        <article class="overview-card construction-card" id="development-roadmap">
-          <p class="eyebrow">UNDER CONSTRUCTION</p>
-          <h3>Explore the development roadmap</h3>
-          <p class="roadmap-intro">These six tabs are the planned learning areas described in README work items 3–8. They describe future website sections, not features that are already available. The other README items cover prerequisite research and cross-project development work, rather than additional learning-area tabs.</p>
-          <div class="roadmap-tabs" role="tablist" aria-label="Planned project areas">
-            <button class="roadmap-tab" id="roadmap-tab-3" role="tab" aria-selected="false" aria-controls="roadmap-panel-3" tabindex="-1" data-roadmap-tab="3">Spacecraft</button>
-            <button class="roadmap-tab" id="roadmap-tab-4" role="tab" aria-selected="false" aria-controls="roadmap-panel-4" tabindex="-1" data-roadmap-tab="4">Constellations</button>
-            <button class="roadmap-tab" id="roadmap-tab-5" role="tab" aria-selected="false" aria-controls="roadmap-panel-5" tabindex="-1" data-roadmap-tab="5">Evidence</button>
-            <button class="roadmap-tab" id="roadmap-tab-6" role="tab" aria-selected="false" aria-controls="roadmap-panel-6" tabindex="-1" data-roadmap-tab="6">History</button>
-            <button class="roadmap-tab" id="roadmap-tab-7" role="tab" aria-selected="false" aria-controls="roadmap-panel-7" tabindex="-1" data-roadmap-tab="7">Origins</button>
-            <button class="roadmap-tab" id="roadmap-tab-8" role="tab" aria-selected="false" aria-controls="roadmap-panel-8" tabindex="-1" data-roadmap-tab="8">Phenomena</button>
-          </div>
-          <div class="roadmap-panels">
-            <section class="roadmap-panel" id="roadmap-panel-3" role="tabpanel" aria-labelledby="roadmap-tab-3" data-roadmap-panel="3" hidden>
-              <p class="roadmap-status">Planned</p>
-              <h4>Add real spacecraft trajectories and mission imagery</h4>
-              <p>Select a mission with authoritative navigation or reconstructed trajectory data. Distinguish planned, reconstructed, and observed paths, then connect trajectory segments to real mission images and instrument metadata.</p>
-              <p><strong>Inspectable records:</strong> mission, instrument, wavelength or bandpass, observation date, processing context, attribution, license, and source links. Generated imagery will not be substituted for observations.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-4" role="tabpanel" aria-labelledby="roadmap-tab-4" data-roadmap-panel="4" hidden>
-              <p class="roadmap-status">Planned learning area</p>
-              <h4>Build an observer- and epoch-aware Constellations area</h4>
-              <p>Show named patterns as cultural or apparent-sky groupings, not as physical or gravitational systems. Include sourced star membership and documented line conventions.</p>
-              <p><strong>Distinctions to teach:</strong> IAU constellation regions, culturally specific patterns, asterisms, and physical star clusters. Linked sky-projection and 3D depth views will use the Pleiades as a cluster-versus-constellation example.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-5" role="tabpanel" aria-labelledby="roadmap-tab-5" data-roadmap-panel="5" hidden>
-              <p class="roadmap-status">Planned learning area</p>
-              <h4>Make evidence and assumptions traceable</h4>
-              <p>Connect each major claim to its observations, measurement methods, inference, assumptions, uncertainty, alternatives, tests, and primary or authoritative sources.</p>
-              <p><strong>Goal:</strong> distinguish direct observations from model-dependent estimates and theoretical predictions, with consistent evidence-status and confidence labels.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-6" role="tabpanel" aria-labelledby="roadmap-tab-6" data-roadmap-panel="6" hidden>
-              <p class="roadmap-status">Planned learning area</p>
-              <h4>Explain historical and superseded models in context</h4>
-              <p>Explore geocentric and heliocentric models, the observations that challenged earlier explanations, and the conceptual developments that changed scientific understanding.</p>
-              <p><strong>Scientific standard:</strong> explain unsupported modern claims accurately without presenting them as equivalent to well-supported scientific models.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-7" role="tabpanel" aria-labelledby="roadmap-tab-7" data-roadmap-panel="7" hidden>
-              <p class="roadmap-status">Planned learning area</p>
-              <h4>Explore the origins and evolution of the universe</h4>
-              <p>Cover cosmic expansion, the cosmic microwave background, primordial nucleosynthesis, structure formation, dark matter, and dark energy.</p>
-              <p><strong>Goal:</strong> explain the observations supporting each part of the standard cosmological model and identify what remains unresolved. Avoid describing the Big Bang as an explosion from a central point into pre-existing space.</p>
-            </section>
-            <section class="roadmap-panel" id="roadmap-panel-8" role="tabpanel" aria-labelledby="roadmap-tab-8" data-roadmap-panel="8" hidden>
-              <p class="roadmap-status">Planned learning area</p>
-              <h4>Build evidence-led modules on astronomical phenomena</h4>
-              <p>Develop modules covering black holes, neutron stars, pulsars, supernovae, gravitational waves, nebulae, stellar evolution, galaxies, active galactic nuclei, and exoplanets.</p>
-              <p><strong>For each topic:</strong> separate direct detections, inferences, theoretical predictions, and open questions.</p>
-            </section>
-          </div>
+        <article class="overview-card confidence-card" id="confidence-scale">
+          <p class="eyebrow">HOW SURE ARE WE?</p>
+          <h3>A confidence scale used across the site</h3>
+          <ul class="confidence-list">
+            <li><span class="confidence-badge known">Known</span> Measured directly and repeatedly, such as the distance to the Moon.</li>
+            <li><span class="confidence-badge confident">Confident</span> Strongly supported by several independent lines of indirect evidence, such as the age of the universe.</li>
+            <li><span class="confidence-badge ruled-out">Ruled out</span> Tested and contradicted by evidence, such as a flat Earth.</li>
+            <li><span class="confidence-badge knowable">Open, but knowable</span> Not yet answered, but future observations could settle it, such as the nature of dark matter.</li>
+            <li><span class="confidence-badge unknowable">Unknowable in principle</span> Beyond what any observation can reach, such as what lies outside the observable universe.</li>
+          </ul>
         </article>
       </div>
-      <p class="overview-note">These are active goals and planned areas, not claims that every module is already available. Scientific layers are built and validated as reusable data artifacts; changing playback speed, zoom, or view settings changes their presentation, not the underlying model.</p>
+      <article class="overview-card construction-card roadmap-card" id="development-roadmap">
+        <p class="eyebrow">UNDER CONSTRUCTION</p>
+        <h3>Explore the development roadmap</h3>
+        <p class="roadmap-intro">Areas are listed in the order they will be built: each one relies on the ones before it. Only areas marked Live are available today.</p>
+        <div class="roadmap-tabs" role="tablist" aria-label="Planned project areas">
+          <button class="roadmap-tab" id="roadmap-tab-solar" role="tab" aria-selected="false" aria-controls="roadmap-panel-solar" tabindex="-1" data-roadmap-tab="solar">1 · Solar System</button>
+          <button class="roadmap-tab" id="roadmap-tab-how" role="tab" aria-selected="false" aria-controls="roadmap-panel-how" tabindex="-1" data-roadmap-tab="how">2 · How we know</button>
+          <button class="roadmap-tab" id="roadmap-tab-telescopes" role="tab" aria-selected="false" aria-controls="roadmap-panel-telescopes" tabindex="-1" data-roadmap-tab="telescopes">3 · Hubble and Webb</button>
+          <button class="roadmap-tab" id="roadmap-tab-constellations" role="tab" aria-selected="false" aria-controls="roadmap-panel-constellations" tabindex="-1" data-roadmap-tab="constellations">4 · Constellations</button>
+          <button class="roadmap-tab" id="roadmap-tab-archived" role="tab" aria-selected="false" aria-controls="roadmap-panel-archived" tabindex="-1" data-roadmap-tab="archived">5 · Archived ideas</button>
+          <button class="roadmap-tab" id="roadmap-tab-missions" role="tab" aria-selected="false" aria-controls="roadmap-panel-missions" tabindex="-1" data-roadmap-tab="missions">6 · Missions</button>
+          <button class="roadmap-tab" id="roadmap-tab-origins" role="tab" aria-selected="false" aria-controls="roadmap-panel-origins" tabindex="-1" data-roadmap-tab="origins">7 · Origins</button>
+          <button class="roadmap-tab" id="roadmap-tab-phenomena" role="tab" aria-selected="false" aria-controls="roadmap-panel-phenomena" tabindex="-1" data-roadmap-tab="phenomena">8 · Phenomena</button>
+          <button class="roadmap-tab" id="roadmap-tab-scales" role="tab" aria-selected="false" aria-controls="roadmap-panel-scales" tabindex="-1" data-roadmap-tab="scales">9 · Larger scales</button>
+        </div>
+        <div class="roadmap-panels">
+          <section class="roadmap-panel" id="roadmap-panel-solar" role="tabpanel" aria-labelledby="roadmap-tab-solar" data-roadmap-panel="solar" hidden>
+            <p class="roadmap-status live">Live · being refined</p>
+            <h4>Solar System motion</h4>
+            <p>The explorer below shows the Sun, planets, and major moons from NASA JPL Horizons tracking data, in three frames of reference. It includes the Sun's own wobble around the Solar System's center of mass.</p>
+            <p><strong>Next:</strong> plain-language captions, a clearer view of the inner planets, full faint orbits behind each path, and a cleaner nearby-stars view with the Sun marked.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-how" role="tabpanel" aria-labelledby="roadmap-tab-how" data-roadmap-panel="how" hidden>
+            <p class="roadmap-status next">Next</p>
+            <h4>How we know what we know</h4>
+            <p><strong>Parallax, made concrete:</strong> hold up a thumb and blink each eye, then swap your eyes for Earth on opposite sides of its orbit to see how nearby stars shift against distant ones, and how that shift becomes a distance.</p>
+            <p><strong>Reading light:</strong> a star's color tells its temperature, dark lines in its spectrum tell what it is made of, and brightness plus distance tells its size. Each step will be interactive and linked to real spectra.</p>
+            <p>Every distance and size elsewhere on the site will link back here, with its confidence label.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-telescopes" role="tabpanel" aria-labelledby="roadmap-tab-telescopes" data-roadmap-panel="telescopes" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Hubble and James Webb: where they are and what they can see</h4>
+            <p>Show Hubble's low orbit around Earth and Webb's orbit around the Sun–Earth L2 point, about 1.5 million km away, from tracking data.</p>
+            <p><strong>The zone each can record:</strong> the wavelengths of light each telescope detects, how far back in time that lets it see, and how small a patch of sky one image covers. Linked to real images with mission, instrument, filter, date, and credit. No generated imagery is substituted for observations.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-constellations" role="tabpanel" aria-labelledby="roadmap-tab-constellations" data-roadmap-panel="constellations" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Constellations: patterns from here, structures in 3D</h4>
+            <p>Learn the constellations as they appear from Earth, then rotate into a 3D star map built from Gaia measurements to see which groupings are real.</p>
+            <p><strong>Example:</strong> the Pleiades is a true cluster of stars born together, while the stars of Orion only line up from our point of view and lie at very different distances. Cultural star patterns, official IAU regions, and asterisms are each labelled for what they are.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-archived" role="tabpanel" aria-labelledby="roadmap-tab-archived" data-roadmap-panel="archived" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Archived ideas and why they were retired</h4>
+            <p>Ideas such as a flat Earth, an Earth-centered universe, and a steady-state universe, each with the observations that tested it, what those observations showed, and simple checks you can make yourself.</p>
+            <p><strong>Standard:</strong> historical models are explained fairly in their own time; ideas contradicted by evidence are labelled Ruled out, not presented as an equal alternative.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-missions" role="tabpanel" aria-labelledby="roadmap-tab-missions" data-roadmap-panel="missions" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Spacecraft journeys and what they learned</h4>
+            <p>Trajectories of missions such as Voyager, New Horizons, and Cassini from navigation data, marked as planned, reconstructed, or observed.</p>
+            <p><strong>For each mission:</strong> its real images with instrument and source, and the discoveries it made, each with a confidence label.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-origins" role="tabpanel" aria-labelledby="roadmap-tab-origins" data-roadmap-panel="origins" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Origins and evolution of the universe</h4>
+            <p>Cosmic expansion, the cosmic microwave background, the first elements, the growth of structure, dark matter, and dark energy, with the observations behind each and what is still unresolved.</p>
+            <p><strong>Note:</strong> the Big Bang is explained as the expansion of space everywhere, not an explosion from a central point.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-phenomena" role="tabpanel" aria-labelledby="roadmap-tab-phenomena" data-roadmap-panel="phenomena" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Black holes, stars, and other phenomena</h4>
+            <p>Black holes, neutron stars, pulsars, supernovae, gravitational waves, nebulae, the life cycles of stars, galaxies, and exoplanets, built topic by topic.</p>
+            <p><strong>For each topic:</strong> what has been detected directly, what is inferred, what is predicted by theory, and what remains open.</p>
+          </section>
+          <section class="roadmap-panel" id="roadmap-panel-scales" role="tabpanel" aria-labelledby="roadmap-tab-scales" data-roadmap-panel="scales" hidden>
+            <p class="roadmap-status">Planned</p>
+            <h4>Larger scales: clusters, the Milky Way, and beyond</h4>
+            <p>Expand the map step by step from the nearest stars to star clusters, our galaxy, and larger structures, as validated data becomes available.</p>
+            <p><strong>Honest scale:</strong> every change of scale or projection is stated, and schematic views are never presented as photographs.</p>
+          </section>
+        </div>
+      </article>
+      <p class="overview-note">These are goals and planned areas, not features that already exist. Scientific data is built and checked once as versioned files; changing playback speed, zoom, or view settings changes only how it is shown.</p>
     </section>
 
     <section class="workspace" id="explorer" aria-label="Solar System trajectory explorer">
