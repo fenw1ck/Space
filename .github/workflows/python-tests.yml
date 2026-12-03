@@ -20,5 +20,14 @@ jobs:
         run: pytest
       - name: Validate structural example
         run: space-data validate model/examples/solar-system-structure.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Check browser JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          for f in engine/*.js; do node --check "$f"; done
+      - name: Check the browser artifact manifest is current
+        run: python tools/build-browser-manifest.py --check
+      - name: Run engine tests
+        run: node --test tests/js/*.test.mjs

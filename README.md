@@ -8,19 +8,18 @@ Live site: https://fenw1ck.github.io/Space/
 
 > **For Claude:** read this block first. It is the single source for what to work on now. When a chunk of work ends, replace this block with the next task (see the handoff rule under Project rules).
 
-**Task: Research and propose the engine design (roadmap item 1).**
+**Task: Engine build step 2, the Solar System on the engine (roadmap item 2).**
 
-Write `docs/engine-design.md`: one recommended design for the core engine, with the alternatives considered and their trade-offs. The project owner approves it before any engine code is written. Cover:
+The engine design is approved ([docs/engine-design.md](docs/engine-design.md)) and step 1, the foundation, is in [`engine/`](engine/README.md): time scales, frame registry, manifest loading with hash checks, the layer interface, and tests. Now build the first visible part:
 
-- **Rendering:** a library such as three.js versus a custom WebGL/WebGPU renderer, judged on precision, performance, accessibility, mobile support and maintenance.
-- **Scale and precision:** how to move from planetary surfaces to galaxy scales without floating-point jitter (for example floating origin, camera-relative rendering, logarithmic depth) and how to disclose scale changes honestly.
-- **Time and reference frames:** epochs, time scales (TT, TDB, UTC) and frame transforms (ICRF, barycentric, heliocentric, planet-centred) that respect the existing `model/` schema.
-- **Data loading:** reusing the prebuilt, validated artifacts in `data/` without rebuilding them in the browser, and how new layers plug in.
-- **Learning content:** a content model in which every topic and object carries the three tiers (Overview, Deep dive, Hard science), switchable in place, with links to the shared source registry behind the References tab.
-- **Check it yourself views:** what the engine must support so a skeptical learner can test a claim directly, such as a ship disappearing hull-first over a curved horizon, lunar eclipse shadows, or the parallax behind a star's distance.
-- **Migration:** how today's `index.html`/`app.js` viewer moves onto the engine without losing working features.
+- A page or mode reached with `?engine=1` that renders with the vendored three.js (`WebGLRenderer`, logarithmic depth) through camera-relative positions. The current viewer stays the default.
+- A Solar System layer built on `trajectory-playback.json` through the manifest, using the frame registry for the barycentric, heliocentric and planet-centred views (origin shifts with stated method and accuracy).
+- The engine clock in TDB, with UTC shown to the learner and each view's coverage shown on the timeline.
+- The scale panel: scale bar, true or enlarged body sizes with the factor, and the projection.
+- The HTML mirror: object list, selected-object details with frame, epoch, method and sources, and keyboard controls.
+- A parity checklist against the current viewer: three frames, parent selection, timeline, play and step, magnification, object details, source summary.
 
-Done when `docs/engine-design.md` is merged, the owner has approved a design, and this block names the first engine build task.
+Done when `?engine=1` reaches parity with the current Solar System viewer, the parity checklist is recorded in `docs/research-notes.md`, and this block names step 3 (stars on the engine).
 
 ## Audience
 
@@ -38,8 +37,8 @@ Failed and superseded theories are covered directly: what each one predicted, wh
 
 Ordered by dependency. Engine work comes first, as soon as research shows which design makes the most sense; content areas then build on it.
 
-1. **Engine design research.** Pick the engine design and get it approved. *(Next task.)*
-2. **Engine build.** Time and frames, artifact loading, scale transitions, renderer, and the three-tier content model, first proven on the existing Solar System and ten-star layers.
+1. **Engine design research.** *(Done 2026-12-03: [docs/engine-design.md](docs/engine-design.md) approved.)*
+2. **Engine build.** Time and frames, artifact loading, scale transitions, renderer, and the three-tier content model, first proven on the existing Solar System and ten-star layers. *(In progress: step 1 of 5, the foundation, done 2026-12-03; step 2 is the next task.)*
 3. **References.** A shared source registry and a References tab that every claim links into.
 4. **How we know.** Evidence and assumptions for each major claim, with check-it-yourself views and consistent evidence-status and uncertainty labels.
 5. **Archived ideas.** Flat earth, geocentric and other superseded models: what they predicted and what overturned them.
@@ -78,10 +77,12 @@ Detailed astrometry research that had been holding up the roadmap. It can resume
 ## Project layout
 
 - `index.html`, `app.js`, `styles.css`: the current browser viewer (Solar System and nearby stars).
+- `engine/`: the new browser engine ([engine/README.md](engine/README.md)); `vendor/three/`: pinned three.js r186.
+- `docs/engine-design.md`: the approved engine design.
 - `model/`: renderer-independent astronomical data model and JSON schemas ([model/README.md](model/README.md)).
 - `src/space_model/`: Python ingestion, dynamics, and validation package.
 - `tools/`: data-building and research scripts ([tools/README.md](tools/README.md)).
 - `data/`: prebuilt, validated scientific artifacts ([data/README.md](data/README.md)).
-- `tests/`: Python test suite.
+- `tests/`: Python test suite; `tests/js/`: engine tests (`node --test tests/js/*.test.mjs`).
 - `.github/workflows/`: data imports, artifact builds, tests, and deployment.
 - `docs/research-notes.md`: research notes, reproducibility policy, parked research, and the full completed-work history.

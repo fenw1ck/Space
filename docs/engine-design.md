@@ -1,6 +1,6 @@
 # Engine design
 
-Status: **proposed, awaiting owner approval.** No engine code is written until this is approved.
+Status: **approved by the owner on 2026-12-03.**
 Date: 2026-12-03.
 Roadmap item: 1 (engine design research).
 
@@ -186,7 +186,7 @@ Today's viewer (`index.html`, `app.js`, `styles.css`) has two working parts: the
 4. **Content and tiers.** Topic schema, content compiler, tier switch, source registry and References tab, first applied to the existing Solar System and star panels.
 5. **Switch over.** Make the engine the default, keep the old viewer reachable for one release, then remove it.
 
-The first engine build task is step 1.
+The first engine build task is step 1. Step 1 is complete (2026-12-03): see [engine/README.md](../engine/README.md).
 
 ## Risks and open points
 

@@ -135,11 +135,13 @@ jobs:
           assert report["coverage"]["stars_with_missing_gaia_radial_velocity"] == 5
           print("Validated independent Hipparcos, spectroscopy, missing-RV and quality-diagnostic coverage.")
           PY
+      - name: Refresh the browser artifact manifest
+        run: python tools/build-browser-manifest.py
       - name: Commit browser stellar artifact and validation report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git add data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json data/stellar-dynamics-review.json data/61-cygni-rv-epoch.json
+          git add data/manifest.json data/stellar-playback.json data/stellar-validation.json data/stellar-nss-crossmatch.json data/stellar-nss-review.json data/stellar-dynamics-review.json data/61-cygni-rv-epoch.json
           if git diff --cached --quiet; then
             echo "Stellar browser artifact is already current."
             exit 0
