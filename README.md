@@ -2,7 +2,7 @@
 
 **Status:** In progress
 
-An evidence-led, interactive model of the known universe for anyone curious about the current state of space science. Every view is built from real measurements, says how sure we are, and links to the evidence.
+Space is the whole project: modern knowledge about space, gathered in one place, with how we know it and how sure we are. The website is the part built so far, an evidence-led interactive model for anyone curious; it shows only pieces of that whole and always will.
 **Live site:** https://fenw1ck.github.io/Space/
 
 ## Overview
@@ -62,19 +62,80 @@ Wanted, but not a priority yet.
 - A longer Solar System date range (for example 1950–2100) so missions like Voyager can share the view.
 
 ### Files
+What each part of the repository holds. Links open the folder or file on GitHub.
+
+**The website** (static, no build step; served by GitHub Pages from `main`)
+
 | File | What it is |
 |---|---|
-| `index.html`, `app.js`, `styles.css` | The site (static, no build step) |
-| `README.md` | This file: overview, rules, road map, completed, references |
-| `NOW.md` | The quick read: goal, rules, the top three Road Map items |
-| `CLAUDE.md` | Points Claude to `NOW.md` |
-| `data/trajectory-playback.json` | Solar System paths the browser loads |
-| `data/stellar-playback.json` | Nearby-star states the browser loads |
-| `data/` | Versioned scientific data (see `data/README.md`) |
-| `src/space_model/` | Python package and `space-data` CLI: schemas, validation, source adapters |
-| `tools/` | Build and review scripts (see `tools/README.md`) |
-| `model/` | Data schemas (see `model/README.md`) |
-| `tests/` | Python tests: `python -m pytest` |
+| [`index.html`](index.html) | The page: Solar System explorer, nearby-stars view, goals, confidence scale and roadmap tabs |
+| [`app.js`](app.js) | All browser behaviour: loads the two playback files, draws the views, playback, selection, roadmap tabs |
+| [`styles.css`](styles.css) | All styling, including the phone layout |
+
+**Project notes**
+
+| File | What it is |
+|---|---|
+| [`README.md`](README.md) | This file: overview, rules, road map, completed, references |
+| [`NOW.md`](NOW.md) | The quick read: goal, rules, the top three Road Map items |
+| [`CLAUDE.md`](CLAUDE.md) | Points Claude to `NOW.md` |
+
+**[`src/space_model/`](src/space_model)**: the Python package that fetches, checks and combines scientific data. Installed with `pip install -e .`, which also adds the `space-data` command.
+
+| File | What it does |
+|---|---|
+| `cli.py` | The `space-data` command: validate, import and merge data bundles |
+| `validation.py` | Checks a bundle against the schemas in `model/` and checks that its records agree with each other |
+| `ingest.py` | Merges new data into existing bundles without overwriting older measurements |
+| `dynamics.py` | Works out Sun-centred and planet-centred positions from the Solar System barycentre positions |
+| `trajectory.py` | Interpolates smoothly between sampled positions, only inside the sampled time range |
+| `sources/jpl_horizons.py` | Fetches positions and velocities of Solar System bodies from NASA JPL Horizons |
+| `sources/jpl_sbdb.py` | Fetches asteroid and comet records from the JPL Small-Body Database |
+| `sources/gaia_dr3.py` | Looks up stars in SIMBAD, then fetches their positions, distances and motions from ESA Gaia DR3 |
+
+**[`tools/`](tools)**: one-off scripts that build or review the data files the site uses. Usage is in [`tools/README.md`](tools/README.md).
+
+| Script | What it does |
+|---|---|
+| `build-web-trajectories.py` | Shrinks the full Horizons data into `data/trajectory-playback.json` for the browser |
+| `build-stellar-playback.py` | Builds `data/stellar-playback.json`: each star's position, motion and uncertainty over time |
+| `validate-stellar-references.py` | Checks the star data against independent catalogues (Hipparcos, spectroscopy) |
+| `fetch-gaia-nss.py` | Fetches Gaia's double-star and orbit tables for the ten stars |
+| `review-stellar-nss.py` | Reviews those tables (no orbits were found for these stars) |
+| `fetch-61cyg-rv.py` | Fetches published 61 Cygni radial velocities used by the review below |
+| `review-stellar-dynamics.py` | Records why the stars are drawn moving in straight lines and what that leaves out |
+
+**[`data/`](data)**: the versioned scientific data. The browser reads only the two playback files. Rules for adding data are in [`data/README.md`](data/README.md).
+
+| File | What it holds |
+|---|---|
+| `trajectory-playback.json` | Solar System paths the browser loads |
+| `stellar-playback.json` | Nearby-star positions and uncertainties the browser loads |
+| `catalog.json` | Full Solar System bundle from JPL Horizons, with sources |
+| `barycentric-cycle.json` | Longer-baseline monthly positions around the Solar System barycentre |
+| `moon-dynamics-hourly.json` | Hourly moon positions for the Earth, Mars, Jupiter and Saturn systems |
+| `stellar-catalog.json` | The ten stars' Gaia DR3 measurements, with sources |
+| `stellar-validation.json`, `stellar-reference-checks.json` | Results of the independent star checks |
+| `stellar-nss-crossmatch.json`, `stellar-nss-review.json`, `stellar-dynamics-review.json`, `61-cygni-rv-epoch.json` | Gaia double-star check and the motion review |
+
+**[`model/`](model)**: the shape every data record must follow. See [`model/README.md`](model/README.md).
+
+| Folder | What it holds |
+|---|---|
+| `schema/` | JSON schemas for objects, measurements, relationships, sources and reference frames |
+| `examples/` | A small worked example of the Solar System's structure |
+
+**[`tests/`](tests)**: automatic checks, run with `python -m pytest`. They cover the data model and validation (`test_model.py`, `test_scientific_validation.py`), each data source (`test_jpl_horizons.py`, `test_jpl_sbdb.py`, `test_sbdb_epoch_identity.py`, `test_gaia_dr3.py`), the Solar System calculations (`test_dynamics.py`, `test_web_trajectories.py`) and the star data (`test_stellar_playback.py`, `test_stellar_nss.py`, `test_stellar_dynamics.py`, `test_61_cyg_rv_ingestion.py`).
+
+**[`.github/workflows/`](.github/workflows)**: jobs GitHub runs automatically or on request.
+
+| Workflow | What it does |
+|---|---|
+| `python-tests.yml` | Runs the tests on every push and pull request |
+| `horizons-import.yml`, `barycentric-cycle-import.yml`, `moon-dynamics-import.yml` | Re-fetch Solar System data from JPL Horizons |
+| `browser-data.yml` | Rebuilds `trajectory-playback.json` when the Solar System data changes |
+| `stellar-catalog.yml` | Re-fetches the ten stars from Gaia DR3 |
+| `stellar-browser-data.yml` | Rebuilds `stellar-playback.json` and the star checks when the star data changes |
 
 ## Road Map
 New tasks go here before work starts (Rule 1). Top to bottom is the order of work; each step ships something a visitor can see. The site's **Development roadmap** tabs show the same order.

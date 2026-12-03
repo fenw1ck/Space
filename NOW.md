@@ -4,9 +4,13 @@ The quick read: a one-screen summary of README.md (goal, this project's own rule
 
 Updated: 3 Dec 2026
 
+## When the owner says "Space"
+
+Read this file and name the next step from Next up below (Rule 2).
+
 ## Goal
 
-An evidence-led, interactive model of the known universe for curious laypeople: real motion, how we know what we know, and how sure we are. Live at https://fenw1ck.github.io/Space/.
+Space is the whole project: modern knowledge about space in one place. The site (https://fenw1ck.github.io/Space/) is the part built so far, an evidence-led interactive model for curious laypeople: real motion, how we know what we know, and how sure we are.
 
 ## Rules
 
@@ -28,5 +32,5 @@ Pending: none.
 
 ## Where the rest lives
 
-- README.md: the full rules, the whole Road Map, everything Completed, References.
+- README.md: the full rules, the whole Road Map, everything Completed, References, and what is in each folder (Files).
 - tools/README.md, data/README.md, model/README.md: how the data pipeline is built.
