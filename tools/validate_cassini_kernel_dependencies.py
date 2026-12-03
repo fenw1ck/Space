@@ -470,6 +470,54 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
                 test.get("found") for test in isolated_tests
             ):
                 break
+        # Probe the first isolated CK at its actual coverage boundaries and
+        # midpoint. Also compare CKCOV's encoded SCLK values with values
+        # independently regenerated from ET, and test a one-second tolerance.
+        detailed_probes = []
+        if ck_files and ck_coverage:
+            first_record = next(
+                (record for record in ck_coverage
+                 if record["object_id"] == CASSINI_SPACECRAFT_CK_ID
+                 and record["intervals_sclk_ticks"]),
+                None,
+            )
+            if first_record is not None:
+                ck_path = ck_path_by_basename.get(first_record["file"])
+                if ck_path is not None:
+                    try:
+                        spice.kclear()
+                        for kernel_path in [*lsk_paths, *sclk_paths, *fk_paths, ck_path]:
+                            spice.furnsh(kernel_path)
+                        one_second_ticks = float(spice.sctiks(CASSINI_SCLK_ID, "1.0"))
+                        for start_tick, stop_tick in first_record["intervals_sclk_ticks"][:3]:
+                            start_tick, stop_tick = float(start_tick), float(stop_tick)
+                            for label, tick in (
+                                ("start_plus_1s", start_tick + one_second_ticks),
+                                ("midpoint", 0.5 * (start_tick + stop_tick)),
+                                ("stop_minus_1s", stop_tick - one_second_ticks),
+                            ):
+                                if tick < start_tick or tick > stop_tick:
+                                    continue
+                                et_value = float(spice.sct2e(CASSINI_SCLK_ID, tick))
+                                regenerated_tick = float(spice.sce2c(CASSINI_SCLK_ID, et_value))
+                                decoded = spice.scdecd(CASSINI_SCLK_ID, tick)
+                                for tolerance in (0.0, one_second_ticks):
+                                    result = unpack_ckgp_result(spice.ckgp(
+                                        CASSINI_SPACECRAFT_CK_ID, tick, tolerance, "J2000"
+                                    ))
+                                    detailed_probes.append({
+                                        "file": first_record["file"],
+                                        "probe": label,
+                                        "sclk_ticks": tick,
+                                        "decoded_sclk": decoded,
+                                        "et": et_value,
+                                        "regenerated_sclk_ticks": regenerated_tick,
+                                        "roundtrip_tick_error": regenerated_tick - tick,
+                                        "tolerance_ticks": tolerance,
+                                        "found": result[2],
+                                    })
+                    except Exception as exc:
+                        detailed_probes.append({"error": str(exc)})
         diagnostic = {
             "profile": profile_name,
             "selected_sample_et": sample_et,
@@ -487,6 +535,7 @@ def load_profile(profile_name: str, selected: dict[str, dict], downloads: list[d
             "ckgp_segment_midpoint_probes": probes,
             "ckgp_query_attempts": ckgp_attempts,
             "isolated_ckgp_tests": isolated_tests,
+            "detailed_ckgp_probes": detailed_probes,
             "state_vectors_imported": False,
         }
         print("CKGP_DIAGNOSTIC=" + json.dumps(diagnostic, sort_keys=True), flush=True)
