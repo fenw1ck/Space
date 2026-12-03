@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "utc-leap-seconds",
+  "description": "TAI - UTC in seconds from each listed date (day 1 of the month, 0h UTC). Starts at 1972 January 1; earlier UTC used variable-length seconds and is not covered.",
+  "valid_until_utc": "2027-06-28",
+  "entries": [
+    {
+      "year": 1972,
+      "month": 1,
+      "tai_minus_utc_s": 10.0
+    },
+    {
+      "year": 1972,
+      "month": 7,
+      "tai_minus_utc_s": 11.0
+    },
+    {
+      "year": 1973,
+      "month": 1,
+      "tai_minus_utc_s": 12.0
+    },
+    {
+      "year": 1974,
+      "month": 1,
+      "tai_minus_utc_s": 13.0
+    },
+    {
+      "year": 1975,
+      "month": 1,
+      "tai_minus_utc_s": 14.0
+    },
+    {
+      "year": 1976,
+      "month": 1,
+      "tai_minus_utc_s": 15.0
+    },
+    {
+      "year": 1977,
+      "month": 1,
+      "tai_minus_utc_s": 16.0
+    },
+    {
+      "year": 1978,
+      "month": 1,
+      "tai_minus_utc_s": 17.0
+    },
+    {
+      "year": 1979,
+      "month": 1,
+      "tai_minus_utc_s": 18.0
+    },
+    {
+      "year": 1980,
+      "month": 1,
+      "tai_minus_utc_s": 19.0
+    },
+    {
+      "year": 1981,
+      "month": 7,
+      "tai_minus_utc_s": 20.0
+    },
+    {
+      "year": 1982,
+      "month": 7,
+      "tai_minus_utc_s": 21.0
+    },
+    {
+      "year": 1983,
+      "month": 7,
+      "tai_minus_utc_s": 22.0
+    },
+    {
+      "year": 1985,
+      "month": 7,
+      "tai_minus_utc_s": 23.0
+    },
+    {
+      "year": 1988,
+      "month": 1,
+      "tai_minus_utc_s": 24.0
+    },
+    {
+      "year": 1990,
+      "month": 1,
+      "tai_minus_utc_s": 25.0
+    },
+    {
+      "year": 1991,
+      "month": 1,
+      "tai_minus_utc_s": 26.0
+    },
+    {
+      "year": 1992,
+      "month": 7,
+      "tai_minus_utc_s": 27.0
+    },
+    {
+      "year": 1993,
+      "month": 7,
+      "tai_minus_utc_s": 28.0
+    },
+    {
+      "year": 1994,
+      "month": 7,
+      "tai_minus_utc_s": 29.0
+    },
+    {
+      "year": 1996,
+      "month": 1,
+      "tai_minus_utc_s": 30.0
+    },
+    {
+      "year": 1997,
+      "month": 7,
+      "tai_minus_utc_s": 31.0
+    },
+    {
+      "year": 1999,
+      "month": 1,
+      "tai_minus_utc_s": 32.0
+    },
+    {
+      "year": 2006,
+      "month": 1,
+      "tai_minus_utc_s": 33.0
+    },
+    {
+      "year": 2009,
+      "month": 1,
+      "tai_minus_utc_s": 34.0
+    },
+    {
+      "year": 2012,
+      "month": 7,
+      "tai_minus_utc_s": 35.0
+    },
+    {
+      "year": 2015,
+      "month": 7,
+      "tai_minus_utc_s": 36.0
+    },
+    {
+      "year": 2017,
+      "month": 1,
+      "tai_minus_utc_s": 37.0
+    }
+  ],
+  "source": {
+    "source_id": "iers-bulletin-c-leap-second-dat",
+    "source_type": "technical_documentation",
+    "title": "IERS Leap_Second.dat (Bulletin C leap-second table)",
+    "responsible_institution": "International Earth Rotation and Reference Systems Service (IERS)",
+    "uri": "https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat",
+    "dataset_version": "astropy-iers-data 0.2026.11.30.0.36.9",
+    "notes": "Read from the copy bundled in astropy-iers-data via astropy.utils.iers.LeapSeconds.from_iers_leap_seconds(); valid_until_utc is the file's stated expiry. Rebuild when IERS issues a new Bulletin C."
+  }
+}

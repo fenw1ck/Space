@@ -1,0 +1,480 @@
+{
+ "generated_by": "tools/build-engine-fixtures.py using space_model.trajectory.interpolate_state",
+ "cases": [
+  {
+   "view": "ssb",
+   "object_id": "earth",
+   "reference_frame_id": "jpl-horizons-ssb-icrf-tdb",
+   "samples": [
+    {
+     "jd_tdb": 2461375.5,
+     "position_au": [
+      0.3618657586373916,
+      0.8368036957472195,
+      0.3628294063474408
+     ],
+     "velocity_au_per_day": [
+      -0.01626896349810322,
+      0.005754547398134432,
+      0.0024951191741659
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2463565.5,
+     "position_au": [
+      0.3833370233115412,
+      0.8321489331723876,
+      0.3608501514313383
+     ],
+     "velocity_au_per_day": [
+      -0.01610666222295676,
+      0.006145971522034923,
+      0.00266359957351188
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2465755.5,
+     "position_au": [
+      0.4178531120529357,
+      0.8178606438993792,
+      0.3543520651901356
+     ],
+     "velocity_au_per_day": [
+      -0.0159120946766613,
+      0.00654248328849538,
+      0.002836541113010565
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461383.0,
+     "position_au": [
+      0.23702585971414364,
+      0.8724086497761272,
+      0.3782655910312045
+     ],
+     "velocity_au_per_day": [
+      -0.016971460947914005,
+      0.0037351827370635106,
+      0.0016191277290847211
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2463580.5,
+     "position_au": [
+      0.13114095770900627,
+      0.8942431590800954,
+      0.38776786445571326
+     ],
+     "velocity_au_per_day": [
+      -0.017322031600553303,
+      0.0021079220277903724,
+      0.0009141562908773724
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2465752.911,
+     "position_au": [
+      0.45859279148519966,
+      0.8000668371427183,
+      0.34663792012865163
+     ],
+     "velocity_au_per_day": [
+      -0.015554937343083743,
+      0.007199690705485371,
+      0.0031211093904256913
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    }
+   ],
+   "outside_coverage_jd_tdb": [
+    2461375.0,
+    2465756.0
+   ]
+  },
+  {
+   "view": "ssb",
+   "object_id": "sol",
+   "reference_frame_id": "jpl-horizons-ssb-icrf-tdb",
+   "samples": [
+    {
+     "jd_tdb": 2461375.5,
+     "position_au": [
+      -0.0008826956811026319,
+      -0.004595900407580163,
+      -0.001897958013307933
+     ],
+     "velocity_au_per_day": [
+      5.799964026604096e-06,
+      2.849845244108837e-06,
+      1.097799644726648e-06
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2463565.5,
+     "position_au": [
+      -0.004391126393899594,
+      -6.863212290938803e-05,
+      0.0001141617583752056
+     ],
+     "velocity_au_per_day": [
+      -3.626865339669251e-06,
+      -4.558598396492006e-06,
+      -1.893576454781559e-06
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2465755.5,
+     "position_au": [
+      0.005557965170819442,
+      -0.004693829295543014,
+      -0.002180122021294179
+     ],
+     "velocity_au_per_day": [
+      5.299453255747015e-06,
+      6.180187947619767e-06,
+      2.498612417539538e-06
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461383.0,
+     "position_au": [
+      -0.0008393747763105547,
+      -0.004574285623225392,
+      -0.0018896158340740686
+     ],
+     "velocity_au_per_day": [
+      5.7518168073714e-06,
+      2.91382792235474e-06,
+      1.1266701110341645e-06
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2463580.5,
+     "position_au": [
+      -0.00444462256135853,
+      -0.00013765347962795544,
+      8.545841891012136e-05
+     ],
+     "velocity_au_per_day": [
+      -3.506245826621776e-06,
+      -4.643115717828267e-06,
+      -1.933087510094401e-06
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2465752.911,
+     "position_au": [
+      0.005544218414343284,
+      -0.004709810080470687,
+      -0.002186581732568157
+     ],
+     "velocity_au_per_day": [
+      5.319918420465099e-06,
+      6.164965854925899e-06,
+      2.491514437633043e-06
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    }
+   ],
+   "outside_coverage_jd_tdb": [
+    2461375.0,
+    2465756.0
+   ]
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "mars",
+   "reference_frame_id": "jpl-horizons-relative-icrf-tdb-heliocentric",
+   "samples": [
+    {
+     "jd_tdb": 2461375.5,
+     "position_au": [
+      -0.6718287296836887,
+      1.3366514952886133,
+      0.631210257848548
+     ],
+     "velocity_au_per_day": [
+      -0.012209220073738524,
+      -0.004303768373259505,
+      -0.0016447631505648026
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2463565.5,
+     "position_au": [
+      -1.6413233769417035,
+      0.20531320313956908,
+      0.13841622240476611
+     ],
+     "velocity_au_per_day": [
+      -0.0015325046897200717,
+      -0.011512400986269078,
+      -0.005239192088389516
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2465755.5,
+     "position_au": [
+      -0.9594612008635143,
+      -1.11235214333041,
+      -0.4843736509384098
+     ],
+     "velocity_au_per_day": [
+      0.011500880520858193,
+      -0.00668751708775699,
+      -0.0033772996532824453
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461383.0,
+     "position_au": [
+      -0.7620326055494909,
+      1.3018025690830144,
+      0.6176585993901379
+     ],
+     "velocity_au_per_day": [
+      -0.01183863889657985,
+      -0.004984616978771201,
+      -0.001967049779027392
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2463580.5,
+     "position_au": [
+      -1.6522703775559346,
+      0.031547524047876606,
+      0.05900854725034187
+     ],
+     "velocity_au_per_day": [
+      7.629243702269396e-05,
+      -0.011627897760475094,
+      -0.005335535849127429
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2465752.911,
+     "position_au": [
+      -0.9889758347864916,
+      -1.0947417915874786,
+      -0.47550091627158975
+     ],
+     "velocity_au_per_day": [
+      0.011298484254419122,
+      -0.006915579984291223,
+      -0.0034764566337454916
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    }
+   ],
+   "outside_coverage_jd_tdb": [
+    2461375.0,
+    2465756.0
+   ]
+  },
+  {
+   "view": "planet_centered.earth",
+   "object_id": "moon",
+   "reference_frame_id": "jpl-horizons-relative-icrf-tdb-earth",
+   "samples": [
+    {
+     "jd_tdb": 2461375.5,
+     "position_au": [
+      -0.0022839510585438982,
+      0.0009866558698297112,
+      0.0003784991656611836
+     ],
+     "velocity_au_per_day": [
+      -0.00028045595215936067,
+      -0.0004641988122847185,
+      -0.000258230278621035
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461377.0,
+     "position_au": [
+      -0.0025545190812251706,
+      0.00024340509533660182,
+      -2.439451194130582e-05
+     ],
+     "velocity_au_per_day": [
+      -7.859159249917064e-05,
+      -0.000516201846889614,
+      -0.00027332411066186306
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461378.5,
+     "position_au": [
+      -0.002520738228524444,
+      -0.0005309424282431419,
+      -0.0004253422252343264
+     ],
+     "velocity_au_per_day": [
+      0.00012142021824234836,
+      -0.0005063922141099872,
+      -0.000256251617725647
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461375.510416667,
+     "position_au": [
+      -0.0022868654370092256,
+      0.0009818174386592169,
+      0.00037580810690259435
+     ],
+     "velocity_au_per_day": [
+      -0.0002791045090971609,
+      -0.000464779435761447,
+      -0.0002584527106945846
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2461377.0208333335,
+     "position_au": [
+      -0.0025561267690153663,
+      0.00023264798675979946,
+      -3.0088509632591442e-05
+     ],
+     "velocity_au_per_day": [
+      -7.574651846551685e-05,
+      -0.0005164785693329724,
+      -0.00027329862455807317
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2461378.496404167,
+     "position_au": [
+      -0.0025211740091709753,
+      -0.0005291213593506072,
+      -0.00042442065061935
+     ],
+     "velocity_au_per_day": [
+      0.00012096066133486646,
+      -0.0005064850221865452,
+      -0.00025632753495237004
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    }
+   ],
+   "outside_coverage_jd_tdb": [
+    2461375.0,
+    2461379.0
+   ]
+  },
+  {
+   "view": "planet_centered.jupiter",
+   "object_id": "io",
+   "reference_frame_id": "jpl-horizons-relative-icrf-tdb-jupiter",
+   "samples": [
+    {
+     "jd_tdb": 2461375.5,
+     "position_au": [
+      -0.000685121657183263,
+      -0.002462307913924988,
+      -0.0011860803349579285
+     ],
+     "velocity_au_per_day": [
+      0.009727244831066672,
+      -0.0022225289609439274,
+      -0.000905990251997573
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461377.0,
+     "position_au": [
+      -0.0026343801331027983,
+      -0.0009103467017670397,
+      -0.00047639888074102466
+     ],
+     "velocity_au_per_day": [
+      0.003652295776039729,
+      -0.008407695740603169,
+      -0.003954635037246825
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461378.5,
+     "position_au": [
+      -0.0023723398353547864,
+      0.0014084878562079517,
+      0.0006344796953121623
+     ],
+     "velocity_au_per_day": [
+      -0.005444640903061221,
+      -0.007505345169726534,
+      -0.0036687313077770492
+     ],
+     "method": "exact_source_epoch"
+    },
+    {
+     "jd_tdb": 2461375.510416667,
+     "position_au": [
+      -0.0005833492297313553,
+      -0.002483764090634851,
+      -0.0011947015727264297
+     ],
+     "velocity_au_per_day": [
+      0.009810806738966352,
+      -0.0018966732967493378,
+      -0.0007491401508145553
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2461377.0208333335,
+     "position_au": [
+      -0.0025512103198749875,
+      -0.001082877948195154,
+      -0.0005574196685041503
+     ],
+     "velocity_au_per_day": [
+      0.004328168802821921,
+      -0.008147900889239747,
+      -0.0038198883927340133
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    },
+    {
+     "jd_tdb": 2461378.496404167,
+     "position_au": [
+      -0.002352570988778425,
+      0.0014353614724226403,
+      0.0006476203001690257
+     ],
+     "velocity_au_per_day": [
+      -0.005550616570442529,
+      -0.007441550538649912,
+      -0.0036399702782694424
+     ],
+     "method": "cubic_hermite_position_velocity_interpolation"
+    }
+   ],
+   "outside_coverage_jd_tdb": [
+    2461375.0,
+    2461379.0
+   ]
+  }
+ ]
+}

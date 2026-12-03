@@ -1,0 +1,1167 @@
+{
+ "generated_by": "tools/compare-viewer-accuracy.mjs",
+ "reference": "data/validation/horizons-reference-checks.json",
+ "reference_epoch_selection": "Stratified seeded random epochs (Python random, seed 20261203), at least 0.001 d from any artifact sample epoch.",
+ "results": [
+  {
+   "view": "ssb",
+   "object_id": "earth",
+   "name": "Earth",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 149655121.4595703,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 17299.48251261707,
+    "max": 40959.040312390665,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 17299.48251261707,
+    "max": 40959.040312390665,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 436819.46412299474,
+    "max": 1489554.1780356844,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 52477.50629849354,
+    "max": 100849.83583194543,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "jupiter",
+   "name": "Jupiter",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 781219731.8817929,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 389.4358712327695,
+    "max": 849.1506707453054,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 389.4358712327695,
+    "max": 849.1506707453054,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 154824.34463098165,
+    "max": 202413.7848290375,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 2365.778147983128,
+    "max": 3469.7956349103315,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "mars",
+   "name": "Mars",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 232083455.4250958,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 2032.0770886440487,
+    "max": 6623.439214982339,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 2032.0770886440487,
+    "max": 6623.439214982339,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 524661.1019673835,
+    "max": 1948334.2967480824,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 24967.233875905,
+    "max": 45652.44020689024,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "mercury",
+   "name": "Mercury",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 60829611.70617706,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 1934221.3176852046,
+    "max": 9014259.45807337,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 1934221.3176852046,
+    "max": 9014259.45807337,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 602610.528312372,
+    "max": 2051833.9076043176,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 58882.23418956546,
+    "max": 874171.2756829883,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "neptune",
+   "name": "Neptune",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 4464286282.411481,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 287.2973862684581,
+    "max": 361.18914669970866,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 287.2973862684581,
+    "max": 361.18914669970866,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 4857.7027598332415,
+    "max": 5711.169537298551,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 237.21124933733,
+    "max": 429.4882360254925,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "pluto",
+   "name": "Pluto",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 5566148436.982744,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 9694.27600522784,
+    "max": 13353.065282517773,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 9694.27600522784,
+    "max": 13353.065282517773,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 3105.664138517388,
+    "max": 6102.119292960219,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 6906.543036457623,
+    "max": 12150.475838703343,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "saturn",
+   "name": "Saturn",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 1366543345.9862978,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 448.3381197886455,
+    "max": 586.2864827369642,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 448.3381197886455,
+    "max": 586.2864827369642,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 51716.61299234277,
+    "max": 61173.624519539924,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 736.3445858557917,
+    "max": 1442.8065818605821,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "sol",
+   "name": "Sun",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 715875.7141248398,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.32225342723114264,
+    "max": 1.5031222973955394,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 0.32225342723114264,
+    "max": 1.5031222973955394,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 131.48157192807508,
+    "max": 214.25857730007513,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 2.1206278438755124,
+    "max": 3.7364920831437782,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "uranus",
+   "name": "Uranus",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 2847333707.617394,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 76.80244116878754,
+    "max": 190.73194891761213,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 76.80244116878754,
+    "max": 190.73194891761213,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 11803.471251056193,
+    "max": 13933.718704710054,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 195.19419901919207,
+    "max": 279.5690474029625,
+    "n": 72
+   }
+  },
+  {
+   "view": "ssb",
+   "object_id": "venus",
+   "name": "Venus",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 108164240.65523879,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 103108.45593675406,
+    "max": 144187.95696863637,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 103108.45593675406,
+    "max": 144187.95696863637,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 1685521.1150197417,
+    "max": 5667685.486918306,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 40568.29809953683,
+    "max": 159814.3746466889,
+    "n": 72
+   }
+  },
+  {
+   "view": "planet_centered.earth",
+   "object_id": "moon",
+   "name": "Moon",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 384256.7552289722,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.000014624424597554266,
+    "max": 0.00002685577892191615,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.000014624424597554266,
+    "max": 0.00002685577892191615,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 3.5634269693567284,
+    "max": 4.571648904200878,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 0.06347420025599657,
+    "max": 0.07219121028136338,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.mars",
+   "object_id": "phobos",
+   "name": "Phobos",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 9368.524097847197,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 8.352531236054762,
+    "max": 11.978323324522098,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 8.352531236054762,
+    "max": 11.978323324522098,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 161.78320741481147,
+    "max": 341.42114773223483,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 4.973253745270638,
+    "max": 9.201913654931717,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.mars",
+   "object_id": "deimos",
+   "name": "Deimos",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 23458.98863764471,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.09596844079333898,
+    "max": 0.11299236694460972,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.09596844079333898,
+    "max": 0.11299236694460972,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 50.513198227333156,
+    "max": 95.88750324145371,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 0.798767120682023,
+    "max": 1.9887400717770882,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.jupiter",
+   "object_id": "io",
+   "name": "Io",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 421317.7439620457,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.404615319215634,
+    "max": 0.5391779508640805,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.404615319215634,
+    "max": 0.5391779508640805,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 506.04401545258924,
+    "max": 1137.0561150189014,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 14.430992637064946,
+    "max": 18.346418542799572,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.jupiter",
+   "object_id": "europa",
+   "name": "Europa",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 670563.8164788623,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.04013114997657264,
+    "max": 0.05191367576676791,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.04013114997657264,
+    "max": 0.05191367576676791,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 403.58903163317575,
+    "max": 454.61032837907135,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 6.426179752358746,
+    "max": 7.198767767982976,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.jupiter",
+   "object_id": "ganymede",
+   "name": "Ganymede",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 1068165.414431001,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.0039027597896457837,
+    "max": 0.005001485189555797,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.0039027597896457837,
+    "max": 0.005001485189555797,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 157.17712441823718,
+    "max": 178.93103764426223,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 2.511690563725998,
+    "max": 2.8111001335874977,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.jupiter",
+   "object_id": "callisto",
+   "name": "Callisto",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 1888929.6023070817,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.00022585100895559346,
+    "max": 0.0003253568476093622,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.00022585100895559346,
+    "max": 0.0003253568476093622,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 49.988743002766455,
+    "max": 57.857742265850135,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 0.8003148265731432,
+    "max": 0.8997522777238668,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "mimas",
+   "name": "Mimas",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 186244.4888364655,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 1.4744783706959632,
+    "max": 3.2937256548495273,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 1.4744783706959632,
+    "max": 3.2937256548495273,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 757.8793918703659,
+    "max": 1054.1265220259093,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 25.507185140797382,
+    "max": 31.11565156341169,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "enceladus",
+   "name": "Enceladus",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 238228.57441408574,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.46551320773492233,
+    "max": 0.8397747396656922,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.46551320773492233,
+    "max": 0.8397747396656922,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 742.8024503227558,
+    "max": 1063.4652563410498,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 8.998760171274482,
+    "max": 17.676880640665452,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "tethys",
+   "name": "Tethys",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 294666.67344103596,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.16414037237931547,
+    "max": 0.28370060443263684,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.16414037237931547,
+    "max": 0.28370060443263684,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 348.92204776600624,
+    "max": 634.2412029613271,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 7.255219765738732,
+    "max": 11.31430302430899,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "dione",
+   "name": "Dione",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 377565.80702987284,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.04847549999343184,
+    "max": 0.0816749558082805,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.04847549999343184,
+    "max": 0.0816749558082805,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 279.3255190564088,
+    "max": 429.8255442026669,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 5.392747802048571,
+    "max": 6.779659154959102,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "rhea",
+   "name": "Rhea",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 526828.725741075,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.009042428233394264,
+    "max": 0.01544351547090592,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.009042428233394264,
+    "max": 0.01544351547090592,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 168.7030579857484,
+    "max": 221.06291007757494,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 2.7406117380771953,
+    "max": 3.461905639632153,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "titan",
+   "name": "Titan",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 1188505.8130562908,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.00021338679364269695,
+    "max": 0.0002960373362239749,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.00021338679364269695,
+    "max": 0.0002960373362239749,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 33.186266396531686,
+    "max": 43.47712333208049,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 0.5345429473120272,
+    "max": 0.6768905265421269,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.saturn",
+   "object_id": "iapetus",
+   "name": "Iapetus",
+   "sample_interval": "1 h",
+   "epochs": 24,
+   "typical_distance_km": 3662899.9140400826,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 0.17292570507681146,
+    "max": 0.3773738440325961,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 0.17292570507681146,
+    "max": 0.3773738440325961,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 1991.7150940530585,
+    "max": 2631.2901995311554,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 33.993851385634834,
+    "max": 41.517344335047376,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.uranus",
+   "object_id": "miranda",
+   "name": "Miranda",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 129821.76853025265,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 60721.73726595144,
+    "max": 94073.42875410292,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 60721.73726595144,
+    "max": 94073.42875410292,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 16991.554723357123,
+    "max": 38987.61328425481,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 3644.262823659013,
+    "max": 7517.734606206693,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.uranus",
+   "object_id": "ariel",
+   "name": "Ariel",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 190950.19900943173,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 11305.3809103001,
+    "max": 17290.822587545485,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 11305.3809103001,
+    "max": 17290.822587545485,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 49030.9393216727,
+    "max": 86065.9608163182,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 3510.2330802052898,
+    "max": 8674.125257465677,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.uranus",
+   "object_id": "umbriel",
+   "name": "Umbriel",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 265817.90125943715,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 2302.0236359331197,
+    "max": 3529.986773852852,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 2302.0236359331197,
+    "max": 3529.986773852852,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 45436.40082062051,
+    "max": 70746.82937719458,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 2372.4799514630645,
+    "max": 4268.132797569973,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.uranus",
+   "object_id": "titania",
+   "name": "Titania",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 436595.02859591803,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 201.12593675928244,
+    "max": 306.3174878624868,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 201.12593675928244,
+    "max": 306.3174878624868,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 22718.874036875342,
+    "max": 28088.513178998466,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 449.93259858568507,
+    "max": 735.4682872144737,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.uranus",
+   "object_id": "oberon",
+   "name": "Oberon",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 583191.5268441385,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 47.269776940247695,
+    "max": 72.00316491466334,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 47.269776940247695,
+    "max": 72.00316491466334,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 12809.544524591813,
+    "max": 15821.33393779552,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 207.24895557519434,
+    "max": 316.7522605340784,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.neptune",
+   "object_id": "triton",
+   "name": "Triton",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 354760.5682945225,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 738.5296333615407,
+    "max": 1185.0888642613988,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 738.5296333615407,
+    "max": 1185.0888642613988,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 38893.43709108654,
+    "max": 49498.85093299182,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 1205.2105100688045,
+    "max": 1646.0067393014353,
+    "n": 24
+   }
+  },
+  {
+   "view": "planet_centered.pluto",
+   "object_id": "charon",
+   "name": "Charon",
+   "sample_interval": "1 d",
+   "epochs": 24,
+   "typical_distance_km": 19596.53713390376,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 32.82752906006849,
+    "max": 47.054346226431726,
+    "n": 24
+   },
+   "new_marker_km": {
+    "median": 32.82752906006849,
+    "max": 47.054346226431726,
+    "n": 24
+   },
+   "old_path_km": {
+    "median": 1851.680950071409,
+    "max": 2323.188801895276,
+    "n": 24
+   },
+   "new_path_km": {
+    "median": 54.12899399514433,
+    "max": 81.207673772717,
+    "n": 24
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "earth",
+   "name": "Earth",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 149788510.1265573,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 17299.45337570816,
+    "max": 40959.29306395255,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 17299.45337570816,
+    "max": 40959.29306395255,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 327065.87428386667,
+    "max": 1073245.5522533841,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 21721.269173867848,
+    "max": 45503.96675292872,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "jupiter",
+   "name": "Jupiter",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 781447833.2827033,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 389.60050567433774,
+    "max": 848.8035166031419,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 389.60050567433774,
+    "max": 848.8035166031419,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 154984.81962065498,
+    "max": 202594.57595509462,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 2368.514958661032,
+    "max": 3472.3711648798053,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "mars",
+   "name": "Mars",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 232985416.5978684,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 2031.6673260950722,
+    "max": 6622.721623607908,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 2031.6673260950722,
+    "max": 6622.721623607908,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 524617.7496692748,
+    "max": 1713205.0273946843,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 6193.365163915153,
+    "max": 33346.72935208683,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "mercury",
+   "name": "Mercury",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 60455930.105610006,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 1934221.2913129106,
+    "max": 9014260.556598697,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 1934221.2913129106,
+    "max": 9014260.556598697,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 573878.107708837,
+    "max": 2223058.6421208996,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 67866.87846685536,
+    "max": 254793.12248331614,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "neptune",
+   "name": "Neptune",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 4464878274.534753,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 287.0950270092588,
+    "max": 361.2295425549661,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 287.0950270092588,
+    "max": 361.2295425549661,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 4840.661520812292,
+    "max": 5835.022805777126,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 236.92757660405576,
+    "max": 431.03739847873845,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "pluto",
+   "name": "Pluto",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 5566599591.407486,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 9694.280306773397,
+    "max": 13353.36031520015,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 9694.280306773397,
+    "max": 13353.36031520015,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 3127.1816347432405,
+    "max": 6162.039736138604,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 6910.552152910079,
+    "max": 12150.295167356691,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "saturn",
+   "name": "Saturn",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 1366465311.2998164,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 447.8067345406082,
+    "max": 586.5422383452333,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 447.8067345406082,
+    "max": 586.5422383452333,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 51607.59663224559,
+    "max": 61031.777916346335,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 736.5196084633607,
+    "max": 1440.5957475308019,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "uranus",
+   "name": "Uranus",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 2847316859.6632094,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 76.78455796765897,
+    "max": 190.44037967594247,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 76.78455796765897,
+    "max": 190.44037967594247,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 11770.463857096669,
+    "max": 14003.623249904933,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 193.40392066065317,
+    "max": 279.4825037802251,
+    "n": 72
+   }
+  },
+  {
+   "view": "heliocentric",
+   "object_id": "venus",
+   "name": "Venus",
+   "sample_interval": "30 d",
+   "epochs": 72,
+   "typical_distance_km": 108157943.11382568,
+   "marker_positions_identical": true,
+   "old_marker_km": {
+    "median": 103108.52222206077,
+    "max": 144187.4665989809,
+    "n": 72
+   },
+   "new_marker_km": {
+    "median": 103108.52222206077,
+    "max": 144187.4665989809,
+    "n": 72
+   },
+   "old_path_km": {
+    "median": 1433690.2532146166,
+    "max": 4833990.903571314,
+    "n": 72
+   },
+   "new_path_km": {
+    "median": 46568.13753297538,
+    "max": 92762.03345119614,
+    "n": 72
+   }
+  }
+ ]
+}
